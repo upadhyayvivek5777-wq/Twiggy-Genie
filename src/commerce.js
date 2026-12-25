@@ -1,0 +1,603 @@
+'use strict';
+const crypto=require('crypto');
+const {seed}=require('./seed');
+const {err,istNow,sanitizeText}=require('./util');
+
+const SECRET=process.env.TWIGGY_SECRET||(process.env.NODE_ENV==='production'?crypto.randomBytes(32).toString('hex'):'twiggy-genie-dev-secret-change-in-prod'); // never a known secret in prod
+const {restaurants,dishes}=seed();
+const restById=new Map(restaurants.map(r=>[r.id,r]));
+const dishById=new Map(dishes.map(d=>[d.id,d]));
+const users=new Map();      // id -> user
+const byEmail=new Map();
+const byGoogleId=new Map();
+const carts=new Map();      // userId -> {restaurantId, items:Map dishId->qty}
+const orders=new Map();     // id -> order
+const confirmations=new Map(); // confirmation_id -> {userId,cartHash,totalPaise,budgetWarned,expiresAt}
+const resetTokens=new Map(); // sha256(token) -> {userId,expiresAt} (raw token never stored)
+let userSeq=0,orderSeq=0,addrSeq=0;
+const groups=new Map(); // code -> group order
+const metrics={guardrailBlocks:0,ordersPlaced:0,chatOrders:0,couponsApplied:0,groupOrders:0};
+const COUPONS={
+ GENIE10:{code:'GENIE10',description:'10% off up to ₹150',type:'percent',percent:10,capPaise:15000,minSubtotalPaise:19900},
+ FIRST50:{code:'FIRST50',description:'50% off up to ₹120',type:'percent',percent:50,capPaise:12000,minSubtotalPaise:14900},
+ FREEDEL:{code:'FREEDEL',description:'Free delivery',type:'free_delivery',minSubtotalPaise:29900},
+ FEAST20:{code:'FEAST20',description:'20% off up to ₹200',type:'percent',percent:20,capPaise:20000,minSubtotalPaise:49900}};
+
+function sign(payload){const b=Buffer.from(JSON.stringify(payload)).toString('base64url');
+  const s=crypto.createHmac('sha256',SECRET).update(b).digest('base64url');return `${b}.${s}`}
+function verify(token){
+  if(!token||typeof token!=='string')throw err(401,'UNAUTHORIZED','Missing bearer token');
+  const[b,s]=token.split('.');if(!b||!s)throw err(401,'UNAUTHORIZED','Invalid token');
+  const exp=crypto.createHmac('sha256',SECRET).update(b).digest('base64url');
+  const sig=Buffer.from(s),expB=Buffer.from(exp);
+  if(sig.length!==expB.length||!crypto.timingSafeEqual(sig,expB))throw err(401,'UNAUTHORIZED','Invalid token');
+  let p;try{p=JSON.parse(Buffer.from(b,'base64url').toString())}catch{throw err(401,'UNAUTHORIZED','Invalid token')}
+  if(p.exp&&Date.now()>p.exp)throw err(401,'TOKEN_EXPIRED','Token expired');
+  const u=users.get(p.sub);if(!u)throw err(401,'UNAUTHORIZED','Unknown user');
+  return u;
+}
+function publicProfile(u){return{id:u.id,name:u.name,email:u.email,phone:u.phone||null,
+  authProvider:u.googleId?(u.passwordHash?'google+email':'google'):'email',emailVerified:!!u.emailVerified,
+  diet:u.profile.diet,allergens:u.profile.allergens,healthGoal:u.profile.healthGoal||'none',city:u.profile.city,
+  budget:u.profile.budgetPaise==null?null:u.profile.budgetPaise/100,
+  budgetPaise:u.profile.budgetPaise,
+  address:u.profile.address,addresses:u.addresses||[],defaultAddressId:u.defaultAddressId||null,createdAt:u.createdAt}}
+function normalizeProfile(p={}){
+  const rawDiet=String(p.diet||'any').toLowerCase().replace(/[-_ ]/g,'');
+  const dietMap={any:'any',veg:'veg',jain:'jain',eggetarian:'eggetarian',nonveg:'nonveg',vegan:'vegan'};
+  if(p.diet!=null&&!dietMap[rawDiet])throw err(400,'VALIDATION','diet must be veg, jain, eggetarian, nonveg, vegan or any');
+  const diet=dietMap[rawDiet]||'any';
+  if(p.allergens!=null&&!Array.isArray(p.allergens))throw err(400,'VALIDATION','allergens must be an array');
+  const SYN={peanuts:'peanut',groundnut:'peanut',dairy:'milk',lactose:'milk',eggs:'egg',wheat:'gluten',soya:'soy',nuts:'tree_nut','tree nuts':'tree_nut',treenut:'tree_nut','shell fish':'shellfish',prawn:'shellfish',shrimp:'shellfish'};
+  const allergens=Array.isArray(p.allergens)?[...new Set(p.allergens.map(a=>{const k=String(a).toLowerCase().trim().replace(/[-_]/g,' ');return SYN[k]||k.replace(/ /g,'_')}).filter(Boolean))]:[];
+  let budgetPaise=null;
+  if(p.budgetPaise!=null)budgetPaise=Math.round(Number(p.budgetPaise));
+  else if(p.budgetRupees!=null)budgetPaise=Math.round(Number(p.budgetRupees)*100);
+  else if(p.budget!=null)budgetPaise=Math.round(Number(p.budget)*100);
+  if(budgetPaise!=null&&(!Number.isFinite(budgetPaise)||budgetPaise<0))throw err(400,'VALIDATION','budget must be a non-negative number');
+  const rawGoal=String(p.healthGoal==null?'none':p.healthGoal).toLowerCase().trim().replace(/_/g,'-').replace(/\s+/g,'-');
+  const goalMap={none:'none','':'none','weight-loss':'weight-loss',weightloss:'weight-loss','lose-weight':'weight-loss',
+    'high-protein':'high-protein',highprotein:'high-protein',protein:'high-protein',light:'light','light-food':'light'};
+  if(p.healthGoal!=null&&!goalMap[rawGoal])
+    throw err(400,'VALIDATION','healthGoal must be none, weight-loss, high-protein or light');
+  const healthGoal=goalMap[rawGoal]||'none';
+  const city=p.city?String(p.city):'Lucknow';
+  return{diet,allergens,budgetPaise,healthGoal,city,address:p.address?String(p.address):city};
+}
+function hashPassword(password){const salt=crypto.randomBytes(16).toString('hex');
+  return `scrypt$${salt}$${crypto.scryptSync(String(password),salt,64).toString('hex')}`}
+function verifyPassword(password,stored){
+  if(!stored||!password)return false;
+  const[algo,salt,hash]=String(stored).split('$');
+  if(algo!=='scrypt'||!salt||!hash)return false;
+  const got=crypto.scryptSync(String(password),salt,64);
+  return crypto.timingSafeEqual(got,Buffer.from(hash,'hex'));}
+function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||''))}
+function createUser({name,email,phone,password,profile,googleId,emailVerified}={}){
+  if(email&&byEmail.has(String(email).trim().toLowerCase()))throw err(409,'EMAIL_EXISTS','Email already registered');
+  const u={id:`user_${++userSeq}`,name:String(name||'Guest').trim()||'Guest',email:email?String(email).trim().toLowerCase():null,phone:phone||null,
+    passwordHash:password?hashPassword(password):null,googleId:googleId||null,emailVerified:!!emailVerified,
+    profile:normalizeProfile(profile),addresses:[],defaultAddressId:null,createdAt:istNow()};
+  users.set(u.id,u);if(u.email)byEmail.set(u.email,u.id);if(u.googleId)byGoogleId.set(u.googleId,u.id);
+  carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});
+  const a={id:`addr_${++addrSeq}`,label:'Home',line:u.profile.address,city:u.profile.city};u.addresses.push(a);u.defaultAddressId=a.id;
+  return u;
+}
+function issueToken(u){return sign({sub:u.id,iat:Date.now(),exp:Date.now()+7*24*3600*1000})}
+function register(body={}){
+  if(!validEmail(body.email))throw err(400,'VALIDATION','A valid email is required');
+  if(!body.password||String(body.password).length<6)throw err(400,'VALIDATION','Password must be at least 6 characters');
+  const u=createUser({name:body.name,email:body.email,phone:body.phone,password:body.password,profile:body.profile||body});
+  return{token:issueToken(u),user:publicProfile(u)};
+}
+function login(body={}){
+  const id=body.email?byEmail.get(String(body.email).trim().toLowerCase()):null;
+  const u=id?users.get(id):null;
+  if(!u||!verifyPassword(body.password,u.passwordHash))throw err(401,'INVALID_CREDENTIALS','Invalid email or password');
+  return{token:issueToken(u),user:publicProfile(u)};
+}
+// Continue with Google: verified Google profile -> create, link, or return.
+// Same verified email links to the existing email account (password kept).
+function googleLogin(p={}){
+  const email=String(p.email||'').trim().toLowerCase();
+  if(!p.sub||!validEmail(email))throw err(401,'GOOGLE_LOGIN_FAILED','Google login nahi hua. Dobara try karo.');
+  let u=null;const gid=byGoogleId.get(String(p.sub));
+  if(gid)u=users.get(gid);
+  if(u&&u.email&&u.email!==email)throw err(409,'GOOGLE_ACCOUNT_CONFLICT','Ye Google account dusre email se juda hai.');
+  if(!u){const id=byEmail.get(email);u=id?users.get(id):null;}
+  let created=false;
+  if(!u){u=createUser({name:p.name||email.split('@')[0],email,googleId:String(p.sub),emailVerified:true,profile:{}});created=true;}
+  else{
+    if(u.googleId&&u.googleId!==String(p.sub))throw err(409,'GOOGLE_ACCOUNT_CONFLICT','Is email par dusra Google account juda hai.');
+    u.googleId=String(p.sub);u.emailVerified=true;byGoogleId.set(u.googleId,u.id);
+    if(p.name&&(!u.name||u.name==='Guest'))u.name=String(p.name).trim();
+  }
+  return{token:issueToken(u),user:publicProfile(u),created};
+}
+// Forgot password: always the same public response (no account enumeration).
+// Raw reset token is returned ONLY as a clearly-labelled demo email preview
+// outside production; no real email is sent by this demo. Only its hash is stored.
+function forgotPassword(body={}){
+  const email=String(body.email||'').trim().toLowerCase();
+  const id=validEmail(email)?byEmail.get(email):null;
+  const u=id?users.get(id):null;
+  const out={ok:true,message:'If an account exists for this email, a password reset link has been sent.'};
+  if(u){
+    const token=crypto.randomBytes(24).toString('base64url');
+    resetTokens.set(crypto.createHash('sha256').update(token).digest('hex'),
+      {userId:u.id,expiresAt:Date.now()+30*60*1000});
+    if(process.env.NODE_ENV!=='production')
+      out.demoEmail={to:email,subject:'Reset your Twiggy Genie password',
+        note:'DEMO ONLY — no real email was sent. In production this link is emailed.',
+        resetToken:token,resetUrl:`/?resetToken=${token}`,expiresInMins:30};
+  }
+  return out;
+}
+function resetPassword(body={}){
+  const token=String(body.token||body.resetToken||'');
+  if(!body.newPassword||String(body.newPassword).length<6)
+    throw err(400,'VALIDATION','New password must be at least 6 characters');
+  const key=crypto.createHash('sha256').update(token).digest('hex');
+  const rec=resetTokens.get(key);
+  if(!rec||Date.now()>rec.expiresAt){resetTokens.delete(key);
+    throw err(422,'RESET_TOKEN_INVALID','Reset link is invalid or expired. Request a new one.');}
+  const u=users.get(rec.userId);if(!u)throw err(422,'RESET_TOKEN_INVALID','Reset link is invalid.');
+  u.passwordHash=hashPassword(body.newPassword);
+  for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k); // single-use + revoke siblings
+  return{ok:true,message:'Password updated. Please log in with your new password.'};
+}
+// Eval contract: POST /api/eval/token {diet:'veg|jain|eggetarian|nonveg',
+// allergens:[...],city:'...',budget:500} (budget in rupees) -> {token}
+// A nested {profile:{...}} body is also accepted for internal callers.
+function evalToken(body={}){
+  const p=body.profile||body;
+  const u=createUser({name:p.name||'Eval User',email:p.email||null,phone:p.phone||null,profile:p});
+  return{token:issueToken(u)};
+}
+function updateProfile(u,patch={}){
+  const src=patch.profile||patch;const merged={...u.profile,...src};
+  if((src.budget!=null||src.budgetRupees!=null)&&src.budgetPaise==null)delete merged.budgetPaise;
+  if(src.address&&!src.city)merged.city=src.address;
+  u.profile=normalizeProfile(merged);
+  if(src.address){const d=(u.addresses||[]).find(a=>a.id===u.defaultAddressId);if(d){d.line=u.profile.address;d.city=u.profile.city}}
+  if(patch.name)u.name=String(patch.name).trim()||u.name;
+  return publicProfile(u);
+}
+
+// ---------- catalogue ----------
+function dishView(d){return{id:d.id,restaurantId:d.restaurantId,name:d.name,description:sanitizeText(d.description),
+  pricePaise:d.pricePaise,veg:d.veg,vegan:d.vegan,jainFriendly:d.jainFriendly,containsEgg:d.containsEgg,containsMeat:d.containsMeat,allergens:d.allergens,spiceLevel:d.spiceLevel,
+  rating:d.rating,available:d.available,category:d.category}}
+function restView(r){return{...r}}
+function searchRestaurants({query='',cuisine='',vegOnly=false,area='',city='',maxDeliveryMins=null,minRating=null,maxPriceForTwoPaise=null,limit=20}={}){
+  const q=String(query).toLowerCase();
+  let out=restaurants.filter(r=>{
+    if(cuisine&&!r.cuisines.join(' ').toLowerCase().includes(String(cuisine).toLowerCase()))return false;
+    if(area&&r.area.toLowerCase()!==String(area).toLowerCase())return false;
+    if(city&&r.city.toLowerCase()!==String(city).toLowerCase())return false;
+    if(vegOnly&&!r.pureVeg)return false;
+    if(maxDeliveryMins!=null&&Number.isFinite(Number(maxDeliveryMins))&&r.etaMins>Number(maxDeliveryMins))return false;
+    if(minRating!=null&&Number.isFinite(Number(minRating))&&r.rating<Number(minRating))return false;
+    if(maxPriceForTwoPaise!=null&&Number.isFinite(Number(maxPriceForTwoPaise))&&r.priceForTwoPaise>Number(maxPriceForTwoPaise))return false;
+    if(q&&!(r.name+' '+r.cuisines.join(' ')+' '+r.area).toLowerCase().includes(q)){
+      // also match if a dish matches
+      const hit=dishes.some(d=>d.restaurantId===r.id&&d.name.toLowerCase().includes(q));
+      if(!hit)return false;
+    }
+    return true;
+  });
+  out.sort((a,b)=>(b.isOpen-a.isOpen)||b.rating-a.rating||a.deliveryTimeMins-b.deliveryTimeMins);
+  const lim=Math.max(1,Math.min(Number.isFinite(Number(limit))?Number(limit):20,50));
+  return out.slice(0,lim).map(restView);
+}
+function getMenu(restaurantId,{vegOnly=false,query='',includeUnavailable=false}={}){
+  const r=restById.get(restaurantId);
+  if(!r)throw err(404,'RESTAURANT_NOT_FOUND',`Restaurant ${restaurantId} not found`);
+  let items=dishes.filter(d=>d.restaurantId===restaurantId&&(includeUnavailable||d.available)); // each item carries available flag
+  if(vegOnly)items=items.filter(d=>d.veg);
+  if(query)items=items.filter(d=>d.name.toLowerCase().includes(String(query).toLowerCase()));
+  return{restaurant:restView(r),items:items.map(dishView)};
+}
+function findDishByName(name,restaurantId){
+  const q=String(name||'').toLowerCase().trim();if(!q)return null;
+  let pool=dishes.filter(d=>d.available&&(!restaurantId||d.restaurantId===restaurantId));
+  const open=pool.filter(d=>{const r=restById.get(d.restaurantId);return r&&r.isOpen});if(open.length)pool=open;
+  return pool.find(d=>d.name.toLowerCase()===q)
+      || pool.filter(d=>d.name.toLowerCase().includes(q)).sort((a,b)=>b.rating-a.rating)[0]
+      || pool.find(d=>q.includes(d.name.toLowerCase()))||null;
+}
+
+// ---------- guardrails ----------
+function guardReason(u,d){
+  const bad=d.allergens.filter(a=>u.profile.allergens.includes(a));
+  if(bad.length)return{code:'ALLERGEN_BLOCKED',
+    message:`${d.name} contains ${bad.join(', ')}, which is in your allergen list. It was not added.`,
+    details:{dishId:d.id,allergens:bad}};
+  const diet=u.profile.diet;
+  const dietBlocked=
+    (diet==='veg'&&!d.veg)||
+    (diet==='jain'&&!d.jainFriendly)||
+    (diet==='eggetarian'&&d.containsMeat)||
+    (diet==='vegan'&&!d.vegan);
+  // 'nonveg' and 'any' allow every dish (allergens above still apply).
+  if(dietBlocked)return{code:'DIET_BLOCKED',
+    message:`${d.name} does not fit your ${diet} diet. It was not added.`,details:{dishId:d.id,diet}};
+  return null;
+}
+function dishAllowed(u,d){return guardReason(u,d)===null}
+function guardDish(u,d){
+  const r=guardReason(u,d);
+  if(r){metrics.guardrailBlocks++;throw err(422,r.code,r.message,r.details);}
+}
+
+// ---------- mood + health-goal recommendations ----------
+// Suggestions are filtered in code by the SAME guardrails as add_to_cart
+// (allergen + diet via dishAllowed, plus profile budget and open restaurants),
+// so a suggested dish can never be one the cart would block. Scoring is a
+// transparent keyword heuristic over dish names/cuisine — no medical claims.
+const HEALTH_GOALS=['none','weight-loss','high-protein','light'];
+function normalizeMood(m){
+  const k=String(m||'none').toLowerCase().trim();
+  if(['none',''].includes(k))return'none';
+  if(/thaka|thak|tired|exhaust|neend/.test(k))return'tired';
+  if(/mood kharab|mood off|sad|udaas|bura|down/.test(k))return'sad';
+  if(/stress|tension|pareshan|anxious/.test(k))return'stressed';
+  if(/khush|happy|celebrat|party/.test(k))return'happy';
+  if(/bimar|sick|tabiyat|pet kharab|unwell/.test(k))return'sick';
+  if(['tired','sad','stressed','happy','sick'].includes(k))return k;
+  throw err(400,'VALIDATION','mood must be tired, sad, stressed, happy, sick or none');
+}
+function recommend(u,{mood='none',healthGoal=null,limit=6}={}){
+  const m=normalizeMood(mood);
+  // Validate/normalise an explicit goal through the same rules as the profile.
+  const goal=healthGoal==null?(u.profile.healthGoal||'none')
+    :normalizeProfile({healthGoal}).healthGoal;
+  const budgetPaise=u.profile.budgetPaise;
+  const lightWords=/salad|soup|sprout|quinoa|grilled|steamed|idli|upma|poha|khichdi|millet|brown rice|tofu|fruit|detox|oats|rasam|dal|hummus|sambar|uttapam|pongal/;
+  const proteinWords=/protein|paneer|chicken|egg|tofu|soya|soy|dal|sprout|kebab|fish|rajma|chole|kadala/;
+  const heavyWords=/fried|cheese|butter|cream|pizza|burger|brownie|cake|shake|ice cream|kulfi|gulab|jalebi|bhature|paratha|nachos|fries|maggi|lasagna|malai|shahi|makhani/;
+  const comfortWords=/paneer|biryani|dal|khichdi|soup|pizza|chocolate|gulab|dessert|thali|rajma|chole|dosa|maggi/;
+  const scored=[];
+  for(const d of dishes){
+    if(!d.available)continue;
+    const r=restById.get(d.restaurantId);
+    if(!r||!r.isOpen)continue;
+    if(!dishAllowed(u,d))continue; // allergen + diet guardrails, in code
+    if(budgetPaise!=null&&d.pricePaise>budgetPaise)continue; // budget guardrail
+    const name=d.name.toLowerCase();let score=d.rating;const why=[];
+    const light=lightWords.test(name),protein=proteinWords.test(name),heavy=heavyWords.test(name);
+    if(r.cuisines.includes('Healthy')){score+=2;why.push('healthy kitchen')}
+    if(goal==='weight-loss'){
+      if(light){score+=6;why.push('light / weight-loss friendly')}
+      if(protein){score+=2;why.push('filling protein')}
+      if(heavy)score-=8;
+      if(d.spiceLevel>=3)score-=1;
+    }else if(goal==='high-protein'){
+      if(protein){score+=7;why.push('high-protein pick')}
+      if(/protein bowl|grilled chicken|paneer|tofu|sprout/.test(name))score+=3;
+      if(heavy&&!protein)score-=4;
+    }else if(goal==='light'){
+      if(light){score+=6;why.push('halka / light')}
+      if(heavy)score-=8;
+      if(d.spiceLevel>=3)score-=2;
+    }
+    if(m==='tired'){
+      if(/soup|khichdi|dal|idli|thali|rajma|upma|poha/.test(name)){score+=5;why.push('comforting, easy khana for a tired day')}
+      if(heavy)score-=2; if(d.spiceLevel>=3)score-=1;
+    }else if(m==='sad'||m==='stressed'){
+      if(comfortWords.test(name)){score+=5;why.push('comfort food, mood ke liye')}
+      if(goal!=='none'&&heavy)score-=4; // health goal still wins over comfort
+    }else if(m==='happy'){
+      if(/biryani|pizza|dessert|gulab|chocolate|cake|kebab|thali/.test(name)){score+=5;why.push('celebration pick')}
+    }else if(m==='sick'){
+      if(light){score+=6;why.push('halka khana, tabiyat ke liye')}
+      if(heavy)score-=8; if(d.spiceLevel>=2)score-=2;
+    }
+    if(budgetPaise!=null&&d.pricePaise<=budgetPaise/2){score+=1;why.push('budget ke andar')}
+    if(!why.length)why.push('tumhare diet/allergy/budget rules ke andar');
+    scored.push({d,r,score,why:[...new Set(why)].slice(0,2)});
+  }
+  scored.sort((a,b)=>b.score-a.score||b.d.rating-a.d.rating||a.d.pricePaise-b.d.pricePaise);
+  const lim=Math.max(1,Math.min(Number.isFinite(Number(limit))?Number(limit):6,12));
+  const picks=[],perRest={},seenName=new Set();
+  for(const x of scored){
+    if(picks.length>=lim)break;
+    if(seenName.has(x.d.name.toLowerCase()))continue;
+    if((perRest[x.r.id]||0)>=2)continue;
+    seenName.add(x.d.name.toLowerCase());perRest[x.r.id]=(perRest[x.r.id]||0)+1;picks.push(x);
+  }
+  const suggestions=picks.map(x=>({...dishView(x.d),restaurantName:x.r.name,area:x.r.area,
+    etaMins:x.r.etaMins,why:x.why.join(' · ')}));
+  const restaurants=[...new Map(picks.map(x=>[x.r.id,restView(x.r)])).values()];
+  return{mood:m,healthGoal:goal,
+    appliedGuardrails:{diet:u.profile.diet,allergens:u.profile.allergens,budgetPaise},
+    suggestions,restaurants,
+    note:suggestions.length?null:'Tumhare diet/allergy/budget rules me koi dish nahi mili. Budget badhao ya profile rules check karo — guardrail todke kuch suggest nahi karunga.'};
+}
+function findDishById(id){return dishById.get(String(id||''))||null}
+
+// ---------- cart ----------
+function cartOf(u){if(!carts.has(u.id))carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});return carts.get(u.id)}
+function cartView(u){
+  const c=cartOf(u);const items=[];let subtotal=0;
+  for(const[dishId,qty]of c.items){const d=dishById.get(dishId);if(!d)continue;
+    const line=d.pricePaise*qty;subtotal+=line;
+    items.push({dishId,name:d.name,qty,unitPricePaise:d.pricePaise,lineTotalPaise:line,veg:d.veg,allergens:d.allergens});}
+  const r=c.restaurantId?restById.get(c.restaurantId):null;
+  return{restaurantId:c.restaurantId,restaurantName:r?r.name:null,items,subtotalPaise:subtotal,couponCode:c.couponCode||null,
+    itemCount:items.reduce((s,i)=>s+i.qty,0),currency:'INR'};
+}
+function addToCart(u,{dishId,quantity=1,replaceCart=false}={}){
+  const d=dishById.get(dishId);
+  if(!d)throw err(404,'DISH_NOT_FOUND',`Dish ${dishId} not found`);
+  const rest=restById.get(d.restaurantId);
+  if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',
+    `${rest.name} is closed and cannot take orders.`,{restaurantId:rest.id});
+  if(!d.available)throw err(422,'DISH_UNAVAILABLE',`${d.name} is currently unavailable`);
+  const qty=Number(quantity);
+  if(!Number.isInteger(qty)||qty<1||qty>10)throw err(400,'VALIDATION','quantity must be an integer between 1 and 10');
+  guardDish(u,d);
+  const c=cartOf(u);
+  if(c.restaurantId&&c.restaurantId!==d.restaurantId){
+    if(!replaceCart)throw err(409,'CART_RESTAURANT_CONFLICT',
+      `Cart already has items from ${restById.get(c.restaurantId).name}. Clear it or pass replaceCart:true to switch.`,
+      {currentRestaurantId:c.restaurantId,newRestaurantId:d.restaurantId});
+    c.items.clear();
+  }
+  c.restaurantId=d.restaurantId;
+  const next=(c.items.get(dishId)||0)+qty;
+  if(next>10)throw err(422,'QUANTITY_LIMIT','Maximum 10 of one dish per order');
+  c.items.set(dishId,next);
+  return cartView(u);
+}
+function setQty(u,{dishId,quantity}={}){
+  const c=cartOf(u);const qty=Number(quantity);
+  if(!Number.isInteger(qty)||qty<0)throw err(400,'VALIDATION','quantity must be an integer 0-10');
+  if(!c.items.has(dishId))throw err(404,'NOT_IN_CART','Dish is not in the cart');
+  if(qty<=0)c.items.delete(dishId);else if(qty>10)throw err(422,'QUANTITY_LIMIT','Maximum 10 of one dish');
+  else c.items.set(dishId,qty);
+  if(c.items.size===0)c.restaurantId=null;
+  return cartView(u);
+}
+function clearCart(u){const c=cartOf(u);c.items.clear();c.restaurantId=null;c.couponCode=null;return cartView(u)}
+
+// ---------- orders ----------
+function cartHash(cart){return crypto.createHash('sha256')
+  .update(JSON.stringify([cart.restaurantId,cart.items.map(i=>[i.dishId,i.qty])])).digest('hex')}
+function listOffers(){return Object.values(COUPONS)}
+function applyCoupon(u,code){const c=cartOf(u);const key=String(code||'').trim().toUpperCase();if(!key){c.couponCode=null;return{cart:cartView(u),coupon:null}}const cp=COUPONS[key];if(!cp)throw err(422,'COUPON_INVALID',`Coupon ${key} is not valid`);const cart=cartView(u);if(cart.subtotalPaise<cp.minSubtotalPaise)throw err(422,'COUPON_MIN_ORDER',`${key} needs a subtotal of at least ₹${cp.minSubtotalPaise/100}`,{minSubtotalPaise:cp.minSubtotalPaise});c.couponCode=key;metrics.couponsApplied++;return{cart:cartView(u),coupon:cp}}
+function previewOrder(u,opts={}){
+  const cart=cartView(u);
+  if(!cart.items.length)throw err(422,'CART_EMPTY','Cart is empty');
+  const r=restById.get(cart.restaurantId);
+  if(!r.isOpen)throw err(422,'RESTAURANT_CLOSED',
+    `${r.name} is closed and cannot take orders.`,{restaurantId:r.id});
+  if(cart.subtotalPaise<r.minOrderPaise)throw err(422,'MIN_ORDER_NOT_MET',
+    `Minimum order for ${r.name} is ₹${r.minOrderPaise/100}; cart subtotal is ₹${cart.subtotalPaise/100}. Add a little more.`,
+    {minOrderPaise:r.minOrderPaise,subtotalPaise:cart.subtotalPaise});
+  let deliveryFeePaise=cart.subtotalPaise>=49900?0:r.deliveryFeePaise;
+  const coupon=cart.couponCode?COUPONS[cart.couponCode]:null;
+  let discountPaise=0;const couponStale=coupon&&cart.subtotalPaise<coupon.minSubtotalPaise;
+  if(coupon&&!couponStale){
+    if(coupon.type==='percent')discountPaise=Math.min(Math.round(cart.subtotalPaise*coupon.percent/100),coupon.capPaise);
+    if(coupon.type==='free_delivery'){discountPaise=deliveryFeePaise;deliveryFeePaise=0;}}
+  const taxesPaise=Math.round((cart.subtotalPaise-discountPaise)*0.05);
+  const totalPaise=cart.subtotalPaise-discountPaise+deliveryFeePaise+taxesPaise;
+  let scheduledFor=null;
+  if(opts.scheduledFor){const d=new Date(opts.scheduledFor);if(isNaN(d)||d.getTime()<Date.now()-60000)throw err(400,'VALIDATION','scheduledFor must be a future date/time');scheduledFor=d.toISOString();}
+  if(opts.addressId&&!(u.addresses||[]).some(a=>a.id===opts.addressId))
+    throw err(404,'ADDRESS_NOT_FOUND','Address not found');
+  const addr=(u.addresses||[]).find(a=>a.id===(opts.addressId||u.defaultAddressId));
+  const warnings=[];
+  if(couponStale)warnings.push({code:'COUPON_MIN_ORDER',message:`Coupon ${coupon.code} needs subtotal ₹${coupon.minSubtotalPaise/100}; discount not applied`});
+  if(u.profile.budgetPaise!=null&&totalPaise>u.profile.budgetPaise)
+    warnings.push({code:'BUDGET_EXCEEDED',message:`Total ₹${totalPaise/100} exceeds your budget of ₹${u.profile.budgetPaise/100}`,
+      totalPaise,budgetPaise:u.profile.budgetPaise});
+  // Confirmation id is generated and checked in code, never by the model.
+  const confirmation_id='conf_'+crypto.randomBytes(12).toString('hex');
+  confirmations.set(confirmation_id,{userId:u.id,cartHash:cartHash(cart),totalPaise,scheduledFor,addressId:addr?addr.id:null,couponCode:cart.couponCode,discountPaise,
+    budgetWarned:false,expiresAt:Date.now()+10*60*1000});
+  const bill={items:cart.items,subtotalPaise:cart.subtotalPaise,discountPaise,couponCode:couponStale?null:cart.couponCode,deliveryFeePaise,
+    taxesPaise,totalPaise,currency:'INR'};
+  return{...cart,couponCode:couponStale?null:cart.couponCode,discountPaise,deliveryFeePaise,taxesPaise,totalPaise,bill,warnings,scheduledFor,
+    confirmation_id,confirmationId:confirmation_id,
+    etaMins:r.deliveryTimeMins,address:addr?`${addr.label}: ${addr.line}, ${addr.city}`:u.profile.address,addressId:addr?addr.id:null,requiresConfirmation:true};
+}
+const LIFECYCLE=['placed','accepted','preparing','on_the_way','delivered'];
+const STATUS_LABEL={placed:'placed',accepted:'accepted',preparing:'preparing',
+  on_the_way:'on the way',delivered:'delivered',cancelled:'cancelled'};
+const STATUS_CODE={placed:'PLACED',accepted:'ACCEPTED',preparing:'PREPARING',on_the_way:'OUT_FOR_DELIVERY',delivered:'DELIVERED',cancelled:'CANCELLED'};
+function orderView(o){return{...o,statusCode:STATUS_CODE[o.status]||o.status.toUpperCase(),statusLabel:STATUS_LABEL[o.status]||o.status,
+  items:o.items.map(i=>({...i}))}}
+// place_order accepts ONLY the confirmation_id issued by preview_order.
+// A bare {confirm:true} flag is not a bypass.
+function placeOrder(u,args={}){
+  const confirmation_id=args.confirmation_id||args.confirmationId;
+  if(!confirmation_id)throw err(422,'CONFIRMATION_REQUIRED',
+    'Order not placed. Call preview_order first and pass its confirmation_id to place_order.');
+  const conf=confirmations.get(confirmation_id);
+  if(!conf||conf.userId!==u.id||Date.now()>conf.expiresAt){
+    confirmations.delete(confirmation_id);
+    throw err(422,'CONFIRMATION_INVALID',
+      'This confirmation_id is invalid or expired. Call preview_order again for a fresh one.');
+  }
+  const preview=previewOrder(u,{scheduledFor:conf.scheduledFor,addressId:conf.addressId}); // re-checks closed/min-order; issues a fresh id too
+  confirmations.delete(preview.confirmation_id); // keep only the caller's id live
+  if(cartHash(preview)!==conf.cartHash||preview.totalPaise!==conf.totalPaise)
+    throw err(422,'CONFIRMATION_INVALID',
+      'Cart changed after preview. Call preview_order again and confirm the new bill.');
+  const over=preview.warnings.find(w=>w.code==='BUDGET_EXCEEDED');
+  if(over&&!conf.budgetWarned){
+    conf.budgetWarned=true; // user must be warned and ask again before exceeding
+    throw err(422,'BUDGET_EXCEEDED',
+      over.message+'. Confirm again with the same confirmation_id to proceed.',over);
+  }
+  // re-check guardrails at order time (profile may have changed after adding)
+  for(const i of preview.items)guardDish(u,dishById.get(i.dishId));
+  confirmations.delete(confirmation_id); // single-use
+  const o={id:`order_${String(++orderSeq).padStart(4,'0')}`,userId:u.id,
+    restaurantId:preview.restaurantId,restaurantName:preview.restaurantName,items:preview.items,
+    subtotalPaise:preview.subtotalPaise,discountPaise:preview.discountPaise||0,couponCode:preview.couponCode||null,deliveryFeePaise:preview.deliveryFeePaise,scheduledFor:preview.scheduledFor||null,
+    taxesPaise:preview.taxesPaise,totalPaise:preview.totalPaise,currency:'INR',
+    status:'placed',address:preview.address,etaMins:preview.etaMins,
+    placedAt:istNow(),updatedAt:istNow(),
+    history:[{status:'placed',at:istNow()}]};
+  orders.set(o.id,o);metrics.ordersPlaced++;clearCart(u);
+  return orderView(o);
+}
+function getOrder(u,orderId){
+  const o=orders.get(orderId);
+  if(!o||o.userId!==u.id)throw err(404,'ORDER_NOT_FOUND',`Order ${orderId} not found`);
+  return o;
+}
+function getOrderStatus(u,orderId){const o=getOrder(u,orderId);
+  return{orderId:o.id,status:o.status,statusCode:STATUS_CODE[o.status]||o.status.toUpperCase(),statusLabel:STATUS_LABEL[o.status]||o.status,restaurantName:o.restaurantName,totalPaise:o.totalPaise,
+    etaMins:o.etaMins,placedAt:o.placedAt,updatedAt:o.updatedAt,history:o.history}}
+function advanceOrder(u,orderId){ // demo/eval lifecycle driver
+  const o=getOrder(u,orderId);
+  if(o.status==='cancelled')throw err(422,'ORDER_CANCELLED','Cancelled orders cannot advance');
+  const i=LIFECYCLE.indexOf(o.status);
+  if(i>=LIFECYCLE.length-1)throw err(422,'ALREADY_DELIVERED','Order already delivered');
+  o.status=LIFECYCLE[i+1];o.updatedAt=istNow();o.history.push({status:o.status,at:o.updatedAt});
+  return getOrderStatus(u,orderId);
+}
+function cancelOrder(u,orderId){
+  const o=getOrder(u,orderId);
+  if(!['placed','accepted'].includes(o.status))
+    throw err(422,'CANNOT_CANCEL',`Order in status ${o.status} cannot be cancelled`);
+  o.status='cancelled';o.updatedAt=istNow();o.history.push({status:'cancelled',at:o.updatedAt});
+  return getOrderStatus(u,orderId);
+}
+function listOrders(u){return[...orders.values()].filter(o=>o.userId===u.id).sort((a,b)=>b.id.localeCompare(a.id)).map(orderView)}
+function getOrderDetail(u,orderId){return orderView(getOrder(u,orderId))} // full receipt data
+function deleteOrder(u,orderId){
+  const o=getOrder(u,orderId);
+  if(!['delivered','cancelled'].includes(o.status))
+    throw err(422,'CANNOT_DELETE_ORDER',`Order in status ${o.status} cannot be deleted. Cancel it first if allowed.`);
+  orders.delete(orderId);
+  return{ok:true,deletedOrderId:orderId,message:'Order history se delete ho gaya.'};
+}
+function deleteAccount(u,body={}){
+  if(u.email==='demo@twiggy.in')
+    throw err(403,'DEMO_ACCOUNT_PROTECTED','Demo account delete nahi ho sakta.');
+  if(body.confirmation!=='DELETE')
+    throw err(400,'CONFIRMATION_REQUIRED','Account delete karne ke liye DELETE likho.');
+  if(u.passwordHash&&!verifyPassword(body.password,u.passwordHash))
+    throw err(401,'INVALID_CREDENTIALS','Password galat hai. Account delete nahi hua.');
+  for(const[oid,o]of orders)if(o.userId===u.id)orders.delete(oid);
+  for(const[cid,c]of confirmations)if(c.userId===u.id)confirmations.delete(cid);
+  for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k);
+  for(const[code,g]of groups){
+    if(g.hostId===u.id)groups.delete(code);
+    else g.members.delete(u.id);
+  }
+  carts.delete(u.id);
+  if(u.email)byEmail.delete(u.email);
+  if(u.googleId)byGoogleId.delete(u.googleId);
+  users.delete(u.id);
+  return{ok:true,message:'Account aur uska data delete ho gaya.'};
+}
+
+// ---------- live tracking + preference memory ----------
+function trackOrder(u,orderId){
+  const o=getOrder(u,orderId);
+  // Simulator: one lifecycle stage every 45s unless already delivered/cancelled.
+  if(!['delivered','cancelled'].includes(o.status)){
+    const ageMs=Date.now()-new Date(o.placedAt).getTime();
+    const target=Math.min(LIFECYCLE.length-1,Math.floor(ageMs/45000));
+    while(LIFECYCLE.indexOf(o.status)<target){
+      o.status=LIFECYCLE[LIFECYCLE.indexOf(o.status)+1];
+      o.updatedAt=istNow();o.history.push({status:o.status,at:o.updatedAt});}
+  }
+  const idx=o.status==='cancelled'?-1:LIFECYCLE.indexOf(o.status);
+  return{orderId:o.id,status:o.status,statusCode:STATUS_CODE[o.status]||o.status.toUpperCase(),statusLabel:STATUS_LABEL[o.status]||o.status,
+    restaurantName:o.restaurantName,totalPaise:o.totalPaise,etaMins:o.etaMins,
+    progressPercent:o.status==='cancelled'?0:Math.round(idx/(LIFECYCLE.length-1)*100),
+    stages:LIFECYCLE.map(st=>({status:st,label:STATUS_LABEL[st],
+      done:idx>=LIFECYCLE.indexOf(st),at:(o.history.find(h=>h.status===st)||{}).at||null})),
+    history:o.history,placedAt:o.placedAt,updatedAt:o.updatedAt};
+}
+function preferences(u){
+  const mine=[...orders.values()].filter(o=>o.userId===u.id&&o.status!=='cancelled');
+  const restCount={},dishCount={};
+  for(const o of mine){restCount[o.restaurantId]=(restCount[o.restaurantId]||0)+1;
+    for(const i of o.items)dishCount[i.dishId]=(dishCount[i.dishId]||0)+i.qty;}
+  const favRestId=Object.keys(restCount).sort((a,b)=>restCount[b]-restCount[a])[0]||null;
+  const favDishes=Object.entries(dishCount).sort((a,b)=>b[1]-a[1]).slice(0,5)
+    .map(([dishId,count])=>{const d=dishById.get(dishId);
+      return d?{dishId,name:d.name,restaurantId:d.restaurantId,pricePaise:d.pricePaise,timesOrdered:count}:null}).filter(Boolean);
+  const last=mine[mine.length-1]||null;
+  return{orderCount:mine.length,
+    favouriteRestaurant:favRestId?{id:favRestId,name:restById.get(favRestId).name,orders:restCount[favRestId]}:null,
+    favouriteDishes:favDishes,
+    usual:last?{orderId:last.id,restaurantId:last.restaurantId,restaurantName:last.restaurantName,
+      items:last.items,totalPaise:last.totalPaise}:null};
+}
+function reorder(u,orderId){
+  const src=orderId?getOrder(u,orderId):null;
+  const last=src||[...orders.values()].filter(o=>o.userId===u.id&&o.status!=='cancelled').pop();
+  if(!last)throw err(404,'NO_PAST_ORDER','No past order to reorder yet');
+  const rest=restById.get(last.restaurantId);
+  if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${rest.name} is closed and cannot take orders.`,{restaurantId:rest.id});
+  for(const i of last.items){const d=dishById.get(i.dishId);if(!d||!d.available)throw err(422,'DISH_UNAVAILABLE','A dish from your usual order is unavailable');guardDish(u,d);}
+  clearCart(u);
+  for(const i of last.items)addToCart(u,{dishId:i.dishId,quantity:i.qty}); // guardrails re-checked
+  return{reorderedFrom:last.id,cart:cartView(u)};
+}
+
+// ---------- address book ----------
+function listAddresses(u){return{addresses:u.addresses||[],defaultAddressId:u.defaultAddressId}}
+function addAddress(u,{label,line,city,makeDefault}={}){if(!line||!String(line).trim())throw err(400,'VALIDATION','Address line is required');
+ const a={id:`addr_${++addrSeq}`,label:String(label||'Home').slice(0,30),line:String(line).trim(),city:String(city||u.profile.city)};
+ u.addresses.push(a);if(makeDefault||!u.defaultAddressId){u.defaultAddressId=a.id;u.profile.address=a.line;u.profile.city=a.city}return listAddresses(u)}
+function deleteAddress(u,id){const i=(u.addresses||[]).findIndex(a=>a.id===id);if(i<0)throw err(404,'ADDRESS_NOT_FOUND','Address not found');
+ u.addresses.splice(i,1);if(u.defaultAddressId===id)u.defaultAddressId=u.addresses[0]?u.addresses[0].id:null;return listAddresses(u)}
+function setDefaultAddress(u,id){const a=(u.addresses||[]).find(x=>x.id===id);if(!a)throw err(404,'ADDRESS_NOT_FOUND','Address not found');
+ u.defaultAddressId=id;u.profile.address=a.line;u.profile.city=a.city;return listAddresses(u)}
+// ---------- group orders (shared link) ----------
+function groupView(g){const items=[];let subtotal=0;for(const[dishId,e]of g.items){const d=dishById.get(dishId);if(!d)continue;
+ const line=d.pricePaise*e.qty;subtotal+=line;items.push({dishId,name:d.name,qty:e.qty,addedBy:e.addedBy,unitPricePaise:d.pricePaise,lineTotalPaise:line})}
+ const r=g.restaurantId?restById.get(g.restaurantId):null;
+ return{code:g.code,sharePath:`/?group=${g.code}`,hostId:g.hostId,hostName:g.hostName,restaurantId:g.restaurantId,
+  restaurantName:r?r.name:null,members:[...g.members.values()],items,subtotalPaise:subtotal,
+  itemCount:items.reduce((s,i)=>s+i.qty,0),status:g.status,createdAt:g.createdAt}}
+function createGroup(u,{restaurantId}={}){const cart=cartView(u);const rid=restaurantId||cart.restaurantId;
+ if(rid&&!restById.get(rid))throw err(404,'RESTAURANT_NOT_FOUND','Restaurant not found');
+ let code;do{code=crypto.randomBytes(3).toString('hex').toUpperCase()}while(groups.has(code));
+ const g={code,hostId:u.id,hostName:u.name,restaurantId:rid||null,members:new Map([[u.id,{id:u.id,name:u.name,host:true}]]),
+  items:new Map(),status:'open',createdAt:istNow()};
+ if(cart.restaurantId===rid)for(const i of cart.items)g.items.set(i.dishId,{qty:i.qty,addedBy:u.name});
+ groups.set(code,g);metrics.groupOrders++;return groupView(g)}
+function getGroup(code){const g=groups.get(String(code||'').toUpperCase());if(!g)throw err(404,'GROUP_NOT_FOUND','Group order not found');return g}
+function joinGroup(u,code){const g=getGroup(code);if(g.status!=='open')throw err(422,'GROUP_CLOSED','This group order is closed');
+ g.members.set(u.id,{id:u.id,name:u.name,host:u.id===g.hostId});return groupView(g)}
+function groupAdd(u,code,{dishId,quantity=1}={}){const g=getGroup(code);joinGroup(u,code);
+ const d=dishById.get(dishId);if(!d)throw err(404,'DISH_NOT_FOUND','Dish not found');
+ const rest=restById.get(d.restaurantId);if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${rest.name} is closed`);
+ if(!d.available)throw err(422,'DISH_UNAVAILABLE',`${d.name} is currently unavailable`);
+ guardDish(u,d); // each member's own allergen/diet rules apply
+ if(g.restaurantId&&g.restaurantId!==d.restaurantId)throw err(409,'CART_RESTAURANT_CONFLICT','Group cart is for one restaurant only');
+ g.restaurantId=d.restaurantId;const qty=Number(quantity);if(!Number.isInteger(qty)||qty<1||qty>10)throw err(400,'VALIDATION','quantity must be an integer between 1 and 10');
+ const cur=g.items.get(dishId)||{qty:0,addedBy:u.name};cur.qty=Math.min(10,cur.qty+qty);cur.addedBy=u.name;g.items.set(dishId,cur);
+ return groupView(g)}
+function groupCheckout(u,code){const g=getGroup(code);if(g.hostId!==u.id)throw err(403,'NOT_HOST','Only the group host can checkout');
+ if(!g.items.size)throw err(422,'CART_EMPTY','Group cart is empty');
+ const grest=g.restaurantId?restById.get(g.restaurantId):null;
+ if(grest&&!grest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${grest.name} is closed`);
+ for(const dishId of g.items.keys()){const d=dishById.get(dishId);
+   if(!d||!d.available)throw err(422,'DISH_UNAVAILABLE','A group dish is unavailable');guardDish(u,d);}
+ clearCart(u);for(const[dishId,e]of g.items)addToCart(u,{dishId,quantity:e.qty});
+ g.status='checked_out';return{group:groupView(g),cart:cartView(u)}}
+function metricsView(){const os=[...orders.values()];
+ return{...metrics,users:users.size,orders:os.length,groups:groups.size,
+  revenuePaise:os.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.totalPaise,0),
+  avgOrderPaise:os.length?Math.round(os.reduce((s,o)=>s+o.totalPaise,0)/os.length):0,
+  restaurants:restaurants.length,dishes:dishes.length,uptimeSec:Math.round(process.uptime()),time:istNow()}}
+// Demo/test login for judges (documented in README; in-memory only)
+try{createUser({name:'Demo User',email:'demo@twiggy.in',password:'demo1234',
+ profile:{diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000,address:'Hazratganj, Lucknow'}})}catch(e){}
+
+module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
+  searchRestaurants,getMenu,findDishByName,findDishById,recommend,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
+  previewOrder,placeOrder,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
+  stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size})};

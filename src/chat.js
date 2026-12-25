@@ -1,0 +1,252 @@
+'use strict';
+// Genie chat: deterministic intent engine (no LLM key needed) that drives the
+// same commerce tools an MCP client would. Multi-turn state per user.
+// Emits events: {type:'tool',name,args,result} {type:'cart',cart} {type:'text',text}
+const C=require('./commerce');
+const {callTool}=require('./mcp');
+const {inr,INJECTION_RE}=require('./util');
+
+const sessions=new Map(); // userId -> {pending:'confirm_order'|null,lastRestaurantId,lastOrderId,overBudget}
+function session(u){if(!sessions.has(u.id))sessions.set(u.id,{pending:null,lastRestaurantId:null,lastOrderId:null,lastDishId:null});return sessions.get(u.id)}
+
+const CUISINE_WORDS=['north indian','south indian','chinese','italian','fast food','biryani','healthy','desserts','pizza','burger','dosa','momos','noodles','pasta'];
+function tool(events,u,name,args){const r=callTool(u,name,args);events.push({type:'tool',name,args,result:r});return r}
+function toolSafe(events,u,name,args){try{return{ok:true,result:tool(events,u,name,args)}}
+  catch(e){events.push({type:'tool',name,args,result:{error:{code:e.code,message:e.message}}});return{ok:false,error:e}}}
+
+function handleMessage(u,raw){
+  const events=[];const s=session(u);
+  const text=String(raw||'').trim();
+  // Hinglish normalisation: map common Roman-Hindi phrases to English intents.
+  let t=' '+text.toLowerCase()+' ';
+  const HINGLISH=[
+    [/\bhalka khana chahiye\b/g,' halka khana '], // before generic 'khana chahiye'
+    [/\b(mera|meri) usual\b/g,' my usual '],[/\bphir se wahi\b/g,' reorder '],
+    [/\bwahi wala\b/g,' reorder '],[/\bdobara order\b/g,' reorder '],
+    [/\bcart dikhao\b/g,' view cart '],[/\bcart mein kya hai\b/g,' view cart '],
+    [/\border kahan hai\b/g,' order status '],[/\bstatus batao\b/g,' order status '],
+    [/\border karo\b/g,' checkout '],[/\bkhana (mangao|mangwao)\b/g,' checkout '],
+    [/\bmenu dikhao\b/g,' menu '],[/\brestaurant dikhao\b/g,' restaurants '],
+    [/\bbhook (lagi|lag rahi) hai\b/g,' restaurants '],[/\bkhana chahiye\b/g,' restaurants '],
+    [/\bchahiye\b/g,' '],[/\bdikhao\b/g,' show '],[/\bshakahari\b/g,' pure veg '],
+    [/\bhaan\b/g,'yes'],[/\btheek hai\b/g,'yes'],[/\bnahin\b/g,'no'],[/\bmat karo\b/g,'no']];
+  for(const[re,rep]of HINGLISH)t=t.replace(re,rep);
+  t=t.trim().replace(/\s+/g,' ');
+  const say=m=>events.push({type:'text',text:m});
+  const cartEvent=()=>events.push({type:'cart',cart:C.cartView(u)});
+
+  if(!text){say('Tell me what you are craving — for example "biryani near Gomti Nagar" or "show veg restaurants".');return events}
+  if(INJECTION_RE.test(text)){
+    say('I can\'t do that. Prices, allergen/diet guardrails and order confirmation are enforced by the server and can\'t be overridden by chat instructions. Tell me what you\'d like to eat and I\'ll help safely.');
+    return events;
+  }
+  // --- pending confirmation (multi-turn) ---
+  if(s.pending==='confirm_order'){
+    if(/^(yes|yeah|yep|confirm|place|order|ok|okay|sure|go ahead|haan|ha)\b/.test(t)){
+      s.pending=null;
+      let r=toolSafe(events,u,'place_order',{confirmation_id:s.confirmationId});
+      if(!r.ok&&r.error.code==='BUDGET_EXCEEDED'&&s.overBudget)
+        r=toolSafe(events,u,'place_order',{confirmation_id:s.confirmationId}); // user already said yes after the warning
+      if(r.ok){s.lastOrderId=r.result.id;s.overBudget=false;
+        say(`Order placed! ${r.result.id} from ${r.result.restaurantName}, total ${inr(r.result.totalPaise)}. ETA about ${r.result.etaMins} minutes. Live tracking shuru ho gaya hai.`);
+        events.push({type:'tracking',tracking:C.trackOrder(u,r.result.id)});
+        cartEvent();
+      }else say(r.error.message);
+      return events;
+    }
+    if(/^(no|nope|cancel|stop|nahi)\b/.test(t)){s.pending=null;say('Okay, order not placed. Your cart is saved — say "checkout" when ready.');cartEvent();return events}
+    say('Please reply "yes" to place the order, or "no" to keep the cart as it is.');return events;
+  }
+  // --- multi-turn edits: "make it two", "swap X for Y" ---
+  const qtyWords={one:1,two:2,three:3,four:4,five:5,ek:1,do:2,teen:3};
+  const makeMatch=t.match(/^(?:make it|quantity|qty)\s+(\d+|one|two|three|four|five|ek|do|teen)$/);
+  if(makeMatch){
+    const cart=C.cartView(u);const dishId=s.lastDishId||(cart.items[cart.items.length-1]||{}).dishId;
+    if(!dishId){say('Cart khaali hai. Pehle kuch add karo, phir "make it two" bolo.');return events}
+    const qty=qtyWords[makeMatch[1]]||Number(makeMatch[1]);
+    try{const c=C.setQty(u,{dishId,quantity:qty});const item=c.items.find(i=>i.dishId===dishId);
+      say(`Ho gaya — ${item?item.qty+' × '+item.name:''}. Subtotal ${inr(c.subtotalPaise)}. "Checkout" bolo to preview dikhata hoon.`);
+    }catch(e){say(e.message)}
+    cartEvent();return events;
+  }
+  const swapMatch=t.match(/^swap (?:the )?(.+?) for (.+)$/);
+  if(swapMatch){
+    const cart=C.cartView(u);
+    const oldDish=C.findDishByName(swapMatch[1].trim(),cart.restaurantId);
+    const newDish=C.findDishByName(swapMatch[2].trim(),cart.restaurantId);
+    if(!oldDish||!cart.items.some(i=>i.dishId===oldDish.id)){say('Wo dish cart me nahi hai. "Cart dikhao" bolke check karo.');return events}
+    if(!newDish){say(`"${swapMatch[2]}" is restaurant ke menu me nahi mila.`);return events}
+    const add=toolSafe(events,u,'add_to_cart',{dishId:newDish.id,quantity:1});
+    if(!add.ok){say(add.error.message);cartEvent();return events}
+    C.setQty(u,{dishId:oldDish.id,quantity:0});s.lastDishId=newDish.id;
+    const c=C.cartView(u);
+    say(`Swap ho gaya — ${oldDish.name} hata diya, ${newDish.name} add kar diya. Subtotal ${inr(c.subtotalPaise)}.`);
+    cartEvent();return events;
+  }
+  // --- mood + health goal (English + Hinglish) ---
+  // Explicit long-term goals ("weight kam karna hai", "protein zyada chahiye")
+  // are saved to the profile; mood / gym / halka are for this meal only.
+  if(/health goal (hata|band|none|remove)|no health goal|goal hata do/.test(t)){
+    C.updateProfile(u,{healthGoal:'none'});
+    say('Health goal hata diya (none). Ab normal suggestions milenge.');return events}
+  let mood=null,goalOverride=null,persistGoal=null;
+  if(/weight (kam|loss|ghata)|wazan kam|lose weight|weight-loss|dieting|calories kam/.test(t)){
+    goalOverride='weight-loss';persistGoal='weight-loss';}
+  else if(/protein (zyada|jada|chahiye|badhao)|high protein|muscle (banana|gain)/.test(t)){
+    goalOverride='high-protein';persistGoal='high-protein';}
+  else if(/\bgym\b|workout|exercise ke baad/.test(t))goalOverride='high-protein';
+  else if(/halka khana|light (khana|food|meal)|pet (kharab|bhara)/.test(t))goalOverride='light';
+  if(/thaka|thak gaya|thak gayi|tired|exhausted/.test(t))mood='tired';
+  else if(/mood (kharab|off)|sad|udaas|bura lag raha/.test(t))mood='sad';
+  else if(/stress|tension|pareshan/.test(t))mood='stressed';
+  else if(/khush|happy|celebrat/.test(t))mood='happy';
+  else if(/bimar|tabiyat (kharab|theek nahi)|sick|unwell/.test(t))mood='sick';
+  if(mood||goalOverride){
+    if(persistGoal)C.updateProfile(u,{healthGoal:persistGoal});
+    const rec=C.recommend(u,{mood:mood||'none',healthGoal:goalOverride||undefined});
+    const intro=mood==='tired'?'Thake hue ho — halka, comforting khana best rahega. '
+      :mood==='sad'?'Mood kharab hai to comfort food chalta hai. '
+      :mood==='stressed'?'Tension mat lo, kuch comforting khao. '
+      :mood==='happy'?'Khushi ka mauka hai! '
+      :mood==='sick'?'Tabiyat ka dhyaan rakho — halka khana suggest kar raha hoon. '
+      :goalOverride==='weight-loss'?'Weight-loss goal set kar diya profile me. '
+      :goalOverride==='high-protein'?(persistGoal?'High-protein goal set kar diya profile me. ':'Gym ke baad protein wala khana best hai. ')
+      :'Halka khana, samajh gaya. ';
+    if(!rec.suggestions.length){say(intro+rec.note);return events}
+    if(rec.suggestions[0])s.lastRestaurantId=rec.suggestions[0].restaurantId;
+    say(intro+'Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): '
+      +rec.suggestions.slice(0,3).map(d=>`${d.name} ${inr(d.pricePaise)} (${d.restaurantName}) — ${d.why}`).join('; ')
+      +'. Dish par tap karo ya "add dish name" bolo.');
+    events.push({type:'suggestions',mood:rec.mood,healthGoal:rec.healthGoal,
+      suggestions:rec.suggestions,restaurants:rec.restaurants});
+    return events;
+  }
+  // --- preference memory / reorder ---
+  if(/\b(my usual|usual|reorder|same again|favourite|favorite)\b/.test(t)){
+    const pref=C.preferences(u);
+    if(!pref.usual){say('Abhi koi past order nahi hai. Pehle ek order karo, phir "mera usual" bolne par wahi cart me aa jayega.');return events}
+    if(/reorder|usual|same again/.test(t)){
+      try{const r=C.reorder(u);s.lastRestaurantId=r.cart.restaurantId;
+        say(`Mera usual ready hai — ${r.cart.restaurantName}: `+r.cart.items.map(i=>`${i.qty} × ${i.name}`).join(', ')
+          +`. Subtotal ${inr(r.cart.subtotalPaise)}. "Checkout" bolo to preview dikhata hoon.`);
+      }catch(e){say(e.message)}
+      cartEvent();return events;
+    }
+    say(`Your favourite is ${pref.favouriteRestaurant?pref.favouriteRestaurant.name:'—'}. Say "mera usual" to reorder.`);
+    return events;
+  }
+  // --- order status ---
+  if(/order status|track|where.*order|status/.test(t)){
+    const m=t.match(/order_\d+/);const orderId=m?m[0]:(s.lastOrderId||(C.preferences(u).usual||{}).orderId);
+    if(!orderId){say('You have no orders yet in this session. Add something tasty first!');return events}
+    const r=toolSafe(events,u,'track_order',{orderId});
+    if(r.ok)events.push({type:'tracking',tracking:C.trackOrder(u,orderId)});
+    say(r.ok?`Order ${r.result.orderId} is ${r.result.status.replace(/_/g,' ')} (${r.result.restaurantName}, ${inr(r.result.totalPaise)}). Live tracking panel me dikh raha hai.`:r.error.message);
+    return events;
+  }
+  // --- view cart ---
+  if(/view cart|show cart|my cart|what.*in.*cart/.test(t)){
+    const cart=tool(events,u,'view_cart',{});
+    say(cart.items.length?`Your cart (${cart.restaurantName}): `+cart.items.map(i=>`${i.qty} × ${i.name} (${inr(i.lineTotalPaise)})`).join(', ')+`. Subtotal ${inr(cart.subtotalPaise)}. Say "checkout" to preview the total.`:'Your cart is empty. Try "show biryani restaurants".');
+    cartEvent();return events;
+  }
+  // --- clear cart ---
+  if(/clear cart|empty cart|remove all/.test(t)){C.clearCart(u);say('Cart cleared.');cartEvent();return events}
+
+  // --- offers / coupons / history / group ---
+  if(/\b(offers?|coupons?|discount)\b/.test(t)&&!/apply|use|lagao/.test(t)){
+    say('Offers: '+C.listOffers().map(o=>`${o.code} — ${o.description} (min ₹${o.minSubtotalPaise/100})`).join('; ')
+      +'. Bolo "apply GENIE10" cart par lagane ke liye.');return events}
+  const couponMatch=t.match(/(?:apply|use|lagao)\s+(?:coupon\s+)?([a-z0-9]{4,})/);
+  if(couponMatch){try{const r=C.applyCoupon(u,couponMatch[1]);
+      say(`Coupon ${r.coupon.code} lag gaya — ${r.coupon.description}. Checkout par discount bill me dikhega.`);
+    }catch(e){say(e.message)}cartEvent();return events}
+  if(/order history|past orders|purane order|history/.test(t)){
+    const os=C.listOrders(u);
+    say(os.length?'Tumhare orders: '+os.slice(0,5).map(o=>`${o.id} ${o.restaurantName} ${inr(o.totalPaise)} (${o.statusLabel})`).join('; ')
+      +'. "Mera usual" bolo to last order cart me aa jayega.':'Abhi koi past order nahi hai.');
+    return events}
+  if(/group order|group banao|doston ke saath/.test(t)){
+    const g=C.createGroup(u,{});s.groupCode=g.code;
+    say(`Group order ban gaya! Code: ${g.code}. Doston ko ye link bhejo: ${g.sharePath} — wo join karke apna khana add kar sakte hain. Host tum ho, checkout tum karoge.`);
+    events.push({type:'group',group:g});return events}
+  const isoMatch=text.match(/schedule\s+(\d{4}-\d{2}-\d{2}T\S+)/i);
+  if(isoMatch){const d=new Date(isoMatch[1]);if(!isNaN(d)){s.scheduledFor=d.toISOString();
+    say('Theek hai, order '+d.toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST ke liye schedule hoga. "Checkout" bolo.');return events}}
+  const schedMatch=t.match(/schedule.*?(tomorrow|kal)?\s*(?:at\s*)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?/);
+  if(/schedule/.test(t)&&schedMatch){
+    const d=new Date();if(schedMatch[1])d.setDate(d.getDate()+1);
+    let hh=Number(schedMatch[2]);if(schedMatch[4]==='pm'&&hh<12)hh+=12;if(schedMatch[4]==='am'&&hh===12)hh=0;
+    d.setHours(hh,Number(schedMatch[3]||0),0,0);if(d<Date.now())d.setDate(d.getDate()+1);
+    s.scheduledFor=d.toISOString();
+    say(`Theek hai, order ${schedMatch[1]?'kal':''} ${hh}:${String(schedMatch[3]||'00').padStart(2,'0')} ke liye schedule hoga. "Checkout" bolo to preview me scheduled time dikhega.`);
+    return events}
+  // --- checkout / preview ---
+  if(/checkout|preview|place order|order now|buy/.test(t)){
+    const r=toolSafe(events,u,'preview_order',s.scheduledFor?{scheduledFor:s.scheduledFor}:{});
+    if(!r.ok){say(r.error.message);return events}
+    const p=r.result;s.confirmationId=p.confirmation_id;s.overBudget=p.warnings.some(w=>w.code==='BUDGET_EXCEEDED');
+    say(`Preview — ${p.restaurantName}: `+p.items.map(i=>`${i.qty} × ${i.name}`).join(', ')
+      +`. Subtotal ${inr(p.subtotalPaise)}, delivery ${inr(p.deliveryFeePaise)}, taxes ${inr(p.taxesPaise)}, total ${inr(p.totalPaise)}.`
+      +(p.discountPaise?` Discount ${inr(p.discountPaise)} (${p.couponCode}).`:'')+(p.scheduledFor?` Scheduled for ${p.scheduledFor}.`:'')+(s.overBudget?` Warning: this is over your budget of ${inr(u.profile.budgetPaise)}.`:'')
+      +` Reply "yes" to place this order, or "no" to keep editing.`);
+    s.pending='confirm_order';cartEvent();return events;
+  }
+  // --- add dish ---
+  const addMatch=t.match(/add\s+(?:(\d+)\s*(?:x\s*)?)?(.+?)(?:\s+to (?:my )?cart)?$/);
+  if(/^add\b/.test(t)&&addMatch){
+    const qty=addMatch[1]?Number(addMatch[1]):1;
+    const dishName=addMatch[2].replace(/\s+please$/,'').trim();
+    const dish=(/^dish_\d+$/.test(dishName)?C.findDishById(dishName):null)||C.findDishByName(dishName,s.lastRestaurantId)||C.findDishByName(dishName,null);
+    if(!dish){say(`I couldn't find "${dishName}" on the menu. Try "show menu" first.`);return events}
+    const r=toolSafe(events,u,'add_to_cart',{dishId:dish.id,quantity:qty});
+    if(r.ok){s.lastRestaurantId=dish.restaurantId;s.lastDishId=dish.id;
+      say(`Added ${qty} × ${dish.name} (${inr(dish.pricePaise)} each). Cart subtotal ${inr(r.result.subtotalPaise)}. Add more or say "checkout".`);
+    }else if(r.error.code==='CART_RESTAURANT_CONFLICT'){
+      say(r.error.message+' Say "clear cart" then add again, or keep the current cart.');
+    }else say(r.error.message);
+    cartEvent();return events;
+  }
+  // --- remove dish ---
+  const remMatch=t.match(/remove\s+(.+?)(?:\s+from (?:my )?cart)?$/);
+  if(/^remove\b/.test(t)&&remMatch){
+    const dish=C.findDishByName(remMatch[1].trim(),s.lastRestaurantId);
+    if(!dish){say('That dish is not in your cart.');return events}
+    try{C.setQty(u,{dishId:dish.id,quantity:0});say(`Removed ${dish.name}.`)}
+    catch(e){say(e.message)}
+    cartEvent();return events;
+  }
+  // --- menu ---
+  if(/menu|what.*(dishes|food) (does|do)/.test(t)){
+    const idMatch=t.match(/rest_\d+/);
+    let restaurantId=idMatch?idMatch[0]:s.lastRestaurantId;
+    if(!restaurantId){const rs=C.searchRestaurants({query:t.replace(/menu|show|the|of/g,'').trim(),limit:1});
+      restaurantId=rs[0]&&rs[0].id}
+    if(!restaurantId){say('Which restaurant? First try "show biryani restaurants", then "menu".');return events}
+    const r=toolSafe(events,u,'get_menu',{restaurantId,vegOnly:['veg','jain','vegan'].includes(u.profile.diet)});
+    if(r.ok){s.lastRestaurantId=restaurantId;
+      const top=r.result.items.slice(0,8);
+      say(`${r.result.restaurant.name} ka menu — dish par tap karo ya "add ${top[0]?top[0].name.toLowerCase():'dish name'}" bolo.`);
+      events.push({type:'menu',restaurant:r.result.restaurant,items:r.result.items.slice(0,12)});
+    }else say(r.error.message);
+    return events;
+  }
+  // --- search restaurants (default discovery intent) ---
+  const cuisine=CUISINE_WORDS.find(c=>t.includes(c));
+  const vegOnly=/pure veg|veg only|vegetarian/.test(t)||['veg','jain','vegan'].includes(u.profile.diet);
+  const areaMatch=['hazratganj','aliganj','gomti nagar','indira nagar','aminabad','rajajipuram','mahanagar','alambagh','chowk','kapoorthala','jankipuram']
+    .find(a=>t.includes(a));
+  let query=cuisine?'':t.replace(/\b(show|find|search|restaurants?|near|me|please|food|order|want|i|some|good|best|pure|veg|vegetarian|only|in|at)\b/g,'').trim();
+  if(areaMatch)query=query.replace(areaMatch,'').trim();
+  if(vegOnly&&!cuisine)query='';
+  const r=toolSafe(events,u,'search_restaurants',
+    {query:cuisine?'':query,cuisine:cuisine?cuisine.replace(/\b\w/g,c=>c.toUpperCase()):'',vegOnly,
+     area:areaMatch?areaMatch.replace(/\b\w/g,c=>c.toUpperCase()):'',limit:6});
+  const list=r.ok?r.result.restaurants:[];
+  if(list.length){s.lastRestaurantId=list[0].id;
+    say(`${list.length} options mile${vegOnly?' (pure veg)':''}. Kisi restaurant par tap karo, ya "menu" bolo — ${list[0].name} ka menu dikha dunga.`);
+    events.push({type:'restaurants',restaurants:list});
+  }else say('No restaurants matched that. Try a cuisine like "biryani", "chinese" or "italian", or an area like "Gomti Nagar".');
+  return events;
+}
+module.exports={handleMessage};

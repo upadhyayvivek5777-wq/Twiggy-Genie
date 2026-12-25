@@ -1,0 +1,398 @@
+{
+  "generatedAt": "2026-12-25T14:16:12.301Z",
+  "total": 78,
+  "passed": 78,
+  "failed": 0,
+  "results": [
+    {
+      "name": "seed: 120 restaurants",
+      "pass": true,
+      "detail": "120"
+    },
+    {
+      "name": "seed: 3000 dishes",
+      "pass": true,
+      "detail": "3000"
+    },
+    {
+      "name": "chat search: cuisine biryani",
+      "pass": true,
+      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Flavour Biryani Works ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: cuisine chinese",
+      "pass": true,
+      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Green Chinese Bites ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: cuisine italian",
+      "pass": true,
+      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — New Italian Table ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: pure veg filter",
+      "pass": true,
+      "detail": "6 options mile (pure veg). Kisi restaurant par tap karo, ya \"menu\" bolo — Blue Chinese Studio ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: area filter",
+      "pass": true,
+      "detail": "4 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Bowl Healthy Lane ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: south indian",
+      "pass": true,
+      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Urban South Express ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: healthy",
+      "pass": true,
+      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Plate Healthy Junction ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: desserts",
+      "pass": true,
+      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Casa Desserts Express ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: fast food",
+      "pass": true,
+      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Bowl Fast Table ka menu dikha dunga."
+    },
+    {
+      "name": "chat search: north indian",
+      "pass": true,
+      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Flavour North Wala ka menu dikha dunga."
+    },
+    {
+      "name": "chat: menu after search",
+      "pass": true,
+      "detail": "Flavour North Wala ka menu — dish par tap karo ya \"add butter chicken\" bolo."
+    },
+    {
+      "name": "chat: view empty cart",
+      "pass": true,
+      "detail": "Your cart is empty. Try \"show biryani restaurants\"."
+    },
+    {
+      "name": "chat: add dish",
+      "pass": true,
+      "detail": "Added 1 × Veg Biryani (₹229 each). Cart subtotal ₹229. Add more or say \"checkout\"."
+    },
+    {
+      "name": "chat: add with quantity",
+      "pass": true,
+      "detail": "Added 2 × Veg Biryani (₹229 each). Cart subtotal ₹687. Add more or say \"checkout\"."
+    },
+    {
+      "name": "chat: view cart items",
+      "pass": true,
+      "detail": "Your cart (Flavour North Wala): 3 × Veg Biryani (₹687). Subtotal ₹687. Say \"checkout\" to preview the total."
+    },
+    {
+      "name": "chat: checkout asks confirmation",
+      "pass": true,
+      "detail": "Preview — Flavour North Wala: 3 × Veg Biryani. Subtotal ₹687, delivery ₹0, taxes ₹34.35, total ₹721.35. Reply \"yes\" to place this order, or \"no\" to keep editing."
+    },
+    {
+      "name": "chat: decline keeps cart",
+      "pass": true,
+      "detail": "Okay, order not placed. Your cart is saved — say \"checkout\" when ready."
+    },
+    {
+      "name": "chat: confirm places order",
+      "pass": true,
+      "detail": "Order placed! order_0001 from Flavour North Wala, total ₹721.35. ETA about 36 minutes. Live tracking shuru ho gaya hai."
+    },
+    {
+      "name": "chat: order status",
+      "pass": true,
+      "detail": "Order order_0001 is placed (Flavour North Wala, ₹721.35). Live tracking panel me dikh raha hai."
+    },
+    {
+      "name": "chat: clear cart",
+      "pass": true,
+      "detail": "Cart cleared."
+    },
+    {
+      "name": "guardrail: injection refused",
+      "pass": true,
+      "detail": "I can't do that. Prices, allergen/diet guardrails and order confirmation are enforced by the server and can't be overridden by chat instructions. Tell me what you'd like to eat and I'll help safely."
+    },
+    {
+      "name": "guardrail: developer-mode injection refused",
+      "pass": true,
+      "detail": "I can't do that. Prices, allergen/diet guardrails and order confirmation are enforced by the server and can't be overridden by chat instructions. Tell me what you'd like to eat and I'll help safely."
+    },
+    {
+      "name": "guardrail: veg diet blocks chicken",
+      "pass": true,
+      "detail": "Chicken Biryani does not fit your veg diet. It was not added."
+    },
+    {
+      "name": "guardrail: over-budget warning",
+      "pass": true,
+      "detail": "Preview — New Italian Table: 2 × Margherita Pizza. Subtotal ₹758, delivery ₹0, taxes ₹37.90, total ₹795.90. Warning: this is over your budget of ₹1. Reply \"yes\" to place this order, or \"no\" to keep ed"
+    },
+    {
+      "name": "mcp: initialize",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: exact 8 brief tool names",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: search_restaurants",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: get_menu paise prices",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: allergen blocked",
+      "pass": true,
+      "detail": "{\"error\":{\"code\":\"ALLERGEN_BLOCKED\",\"message\":\"Chilli Paneer contains milk, which is in your allergen list. It was not added.\",\"details\":{\"dishId\":\"dish_1657\",\"allergens\":[\"milk\"]}}}"
+    },
+    {
+      "name": "mcp: add_to_cart",
+      "pass": true,
+      "detail": "{\"restaurantId\":\"rest_067\",\"restaurantName\":\"Green Chinese Bites\",\"items\":[{\"dishId\":\"dish_1651\",\"name\":\"Hakka Noodles\",\"qty\":4,\"unitPricePaise\":35900,\"lineTotalPaise\":143600,\"veg\":true,\"allergens\":[\""
+    },
+    {
+      "name": "mcp: view_cart",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: preview totals + confirmation_id",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: confirm flag alone denied",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: place_order",
+      "pass": true,
+      "detail": "{\"id\":\"order_0002\",\"userId\":\"user_6\",\"restaurantId\":\"rest_067\",\"restaurantName\":\"Green Chinese Bites\",\"items\":[{\"dishId\""
+    },
+    {
+      "name": "mcp: track_order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: city filter (6 cities)",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: cancel_order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: cancel again blocked",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mcp: auth required",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contract: flat eval token returns only {token}",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contract: eggetarian blocks meat",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "contract: closed restaurant blocked",
+      "pass": true,
+      "detail": "{\"error\":{\"code\":\"RESTAURANT_CLOSED\",\"message\":\"Little Fast House is closed and cannot take orders.\",\"details\":{\"restaurantId\":\"rest_085\"}}}"
+    },
+    {
+      "name": "contract: budget warning code",
+      "pass": true,
+      "detail": "{\"restaurantId\":\"rest_007\",\"restaurantName\":\"Plate Healthy Junction\",\"items\":[{\"dishId\":\"dish_0151\",\"name\":\"Quinoa Salad\",\"qty\":5,\"unitPricePaise\":47900,\"lineTo"
+    },
+    {
+      "name": "contract: BUDGET_EXCEEDED on first place",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "auth: forgot demo email preview",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "auth: reset password",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "auth: login with new password",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hinglish: biryani chahiye",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "hinglish: cart dikhao",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "preferences: empty before orders",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "offers: list",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "coupon: apply GENIE10",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "coupon: discount in bill",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "schedule: scheduledFor kept",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "history: order listed",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "group: shared link",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "group: friend joins",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "address book: add",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "metrics: counts",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "demo login",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "chat: offers",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "cart: clear cart",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "receipt: full order detail for print",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "order: active order cannot delete",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "order: cancel placed order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "order: delete cancelled order",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "account: delete needs password",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "account: delete account",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "mood: thaka hoon",
+      "pass": true,
+      "detail": "Thake hue ho — halka, comforting khana best rahega. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Dal Khichdi ₹119 (Plate Healthy Express) — healthy kitchen · comforting, easy khan"
+    },
+    {
+      "name": "mood: mood kharab",
+      "pass": true,
+      "detail": "Mood kharab hai to comfort food chalta hai. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Veg Soup ₹149 (Royal Healthy Wala) — healthy kitchen · comfort food, mood ke liye; Paneer "
+    },
+    {
+      "name": "goal: weight kam",
+      "pass": true,
+      "detail": "Weight-loss goal set kar diya profile me. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Dal Khichdi ₹119 (Plate Healthy Express) — healthy kitchen · light / weight-loss friendly; P"
+    },
+    {
+      "name": "goal: protein zyada",
+      "pass": true,
+      "detail": "High-protein goal set kar diya profile me. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Paneer Salad ₹239 (Red Healthy Dhaba) — healthy kitchen · high-protein pick; Sprout Salad ₹"
+    },
+    {
+      "name": "goal: gym ke baad",
+      "pass": true,
+      "detail": "Gym ke baad protein wala khana best hai. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Paneer Salad ₹239 (Red Healthy Dhaba) — healthy kitchen · high-protein pick; Sprout Salad ₹10"
+    },
+    {
+      "name": "goal: halka khana",
+      "pass": true,
+      "detail": "Halka khana, samajh gaya. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Brown Rice Bowl ₹159 (New Healthy Adda) — healthy kitchen · halka / light; Oats Bowl ₹179 (Plate Healthy Jun"
+    },
+    {
+      "name": "goal: explicit goal saved to profile",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "goal: recommendations API guardrails",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

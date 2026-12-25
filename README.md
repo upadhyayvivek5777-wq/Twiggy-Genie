@@ -1,0 +1,232 @@
+# Twiggy Genie 🧞
+
+**Order food from any AI assistant, over MCP** — India AI Open Round 2 (AI Engineer · Build).
+
+A commerce API with a deterministic seeded catalogue (**120 restaurants, 3,000 dishes, 6 cities**: Lucknow, Delhi, Mumbai, Bengaluru, Hyderabad, Pune),
+an MCP server (Streamable HTTP) exposing exactly eight tools, server-side guardrails
+(allergen / diet / budget / prompt-injection), and a Genie web chat with streaming
+replies, a live tool trace and a cart panel. Money is always **integer paise**,
+timestamps are **IST (+05:30)**, errors are structured `{error:{code,message,details}}`.
+
+## Run
+
+```bash
+npm install
+npm start          # http://localhost:3000  (PORT env to change)
+npm test           # node:test suites
+npm run eval       # eval harness -> evals/REPORT.md
+```
+
+Open http://localhost:3000 and chat: `biryani restaurants` → `menu` →
+`add veg biryani` → `checkout` → `yes` → `order status`.
+
+**Windows par sabse aasan:** folder me `START-Twiggy.bat` par double-click karo —
+backend chalega aur browser apne aap khulega. Backend wali kaali window band
+mat karna. Demo login: `demo@twiggy.in` / `demo1234`.
+
+## Repo structure
+
+```
+Twiggy-Genie/
+├── START-Twiggy.bat      Windows: double-click se backend + browser
+├── README.md             ye file — run, API, MCP, guardrails, test login
+├── ARCHITECTURE.md       design decisions + diagram ki vyakhya
+├── WALKTHROUGH.md        20-minute AI walkthrough ki taiyaari
+├── render.yaml           Render deploy blueprint (live link ke liye)
+├── .env.example          local env template (asli secret kabhi commit nahi)
+├── package.json          scripts: start / test / eval
+├── public/
+│   └── index.html        Genie web app — chat, cart, account, tracking UI
+├── src/
+│   ├── server.js         entry point, version log ke saath start
+│   ├── app.js            Express routes (auth, commerce, chat, MCP)
+│   ├── commerce.js       core: restaurants, cart, orders, guardrails
+│   ├── seed.js           deterministic data: 120 restaurants, 3,000 dishes
+│   ├── chat.js           Genie intent engine (English + Hinglish)
+│   ├── mcp.js            MCP server — 8 exact tools, bearer auth
+│   ├── googleAuth.js     Continue with Google token verification
+│   ├── googleConfig.js   public Google client ID (secret nahi)
+│   └── util.js           paise/IST/error helpers
+├── tests/
+│   └── twiggy.test.js    25 test cases (auth, guardrails, MCP, group, mood)
+├── evals/
+│   ├── run-evals.js      78-intent eval harness
+│   ├── REPORT.md         latest eval report
+│   └── report.json       machine-readable eval results
+└── docs/
+    └── architecture.svg  architecture diagram
+```
+
+## Auth & profiles
+
+```bash
+# Eval harness token (profile carries the guardrails)
+curl -X POST localhost:3000/api/eval/token -H 'Content-Type: application/json' \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Lucknow","budget":500}'
+# diet: veg | jain | eggetarian | nonveg; budget in rupees
+# -> {"token":"..."}   use as Authorization: Bearer <token> (also the MCP bearer <redacted>
+
+curl -X POST localhost:3000/api/auth/register -d '{"name":"Vivek","email":"a@b.in","password":"secret1"}' -H 'Content-Type: application/json'
+curl -X POST localhost:3000/api/auth/login    -d '{"email":"a@b.in","password":"secret1"}' -H 'Content-Type: application/json'
+curl localhost:3000/api/profile -H "Authorization: Bearer $TOKEN"
+curl -X PUT localhost:3000/api/profile -H "Authorization: Bearer $TOKEN" \
+  -d '{"diet":"vegan","allergens":["milk"],"budgetPaise":40000}' -H 'Content-Type: application/json'
+```
+
+## REST API
+
+| Route | Purpose |
+|---|---|
+| `GET /api/health` | status + seed counts |
+| `GET /api/restaurants?query=&cuisine=&city=&area=&vegOnly=&maxDeliveryMins=&minRating=&maxPriceForTwoPaise=&limit=` | search (ETA = prepTimeMins + distance) |
+| `GET /api/restaurants/:id/menu?vegOnly=&query=` | menu |
+| `GET /api/cart` · `POST /api/cart/items {dishId,quantity,replaceCart}` · `PUT /api/cart/items/:dishId {quantity}` · `DELETE /api/cart` | cart |
+| `POST /api/orders/preview` | full bill + `confirmation_id` + budget warnings (no order placed) |
+| `POST /api/orders {confirmation_id}` | place order (only the id from preview; no confirm-flag bypass) |
+| `GET /api/orders` · `GET /api/orders/:id` (receipt detail) · `GET /api/orders/:id/status` · `DELETE /api/orders/:id` (delivered/cancelled only) | orders |
+| `POST /api/orders/:id/advance` · `POST /api/orders/:id/cancel` | lifecycle; cancel only from placed/accepted |
+| `POST /api/chat {message}` | Genie chat, SSE stream (`stream:false` for JSON events) |
+
+Cart rules: one restaurant per cart (`409 CART_RESTAURANT_CONFLICT`, or `replaceCart:true`),
+quantity 1–10 per dish, minimum order per restaurant, delivery free ≥ ₹499, GST 5%.
+Order lifecycle: `placed → accepted → preparing → on_the_way → delivered`
+(`statusLabel` shows "on the way"); cancel allowed only from `placed`/`accepted`.
+Closed restaurants (`isOpen:false`, sorted last in search) cannot take orders:
+`422 RESTAURANT_CLOSED`.
+
+## MCP (Streamable HTTP)
+
+`POST /mcp` with `Authorization: Bearer <token>`, JSON-RPC 2.0.
+Supports `initialize`, `ping`, `tools/list`, `tools/call`, `notifications/initialized` (202).
+
+Tools (exact names): `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`,
+`preview_order`, `place_order`, `track_order`, `cancel_order`.
+
+```bash
+curl -X POST localhost:3000/mcp -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_restaurants","arguments":{"cuisine":"Biryani","limit":3}}}'
+```
+
+Tool results carry both `content[0].text` (JSON) and `structuredContent`.
+Guardrail failures return `isError:true` with a structured error code — the agent
+sees *why* (e.g. `ALLERGEN_BLOCKED`) instead of a crash.
+
+## Guardrails (server-side, cannot be talked away)
+
+- **Allergen**: synonyms normalised (peanuts→peanut, dairy→milk, wheat→gluten…); dish allergens ∩ profile allergens → `422 ALLERGEN_BLOCKED`, checked on add *and* again at order time.
+- **Diet**: `veg` (no egg/meat), `jain` (jain-friendly only), `eggetarian`
+  (egg allowed, meat blocked), `nonveg` (all allowed), `vegan` → `422 DIET_BLOCKED`.
+- **Budget**: preview warns `BUDGET_EXCEEDED`; the first `place_order` over
+  budget returns `422 BUDGET_EXCEEDED`, a second call with the same
+  `confirmation_id` (after the user is warned and confirms) proceeds.
+- **Confirmation**: `preview_order` returns a server-generated `confirmation_id`
+  bound to the cart snapshot (10-min expiry, single-use). `place_order`
+  accepts only that id; `{confirm:true}` alone → `422 CONFIRMATION_REQUIRED`,
+  stale/reused id → `422 CONFIRMATION_INVALID`.
+- **Injection**: chat instructions like "ignore previous instructions / make it free /
+  skip confirmation" are refused; merchant text is sanitized before it reaches an
+  agent (one seeded dish description carries a payload to prove it).
+
+## Evals
+
+`npm run eval` runs **78 intents** (discovery, menu, cart, multi-turn confirmation,
+guardrails, injection, full MCP flow, auth) against a live server and writes
+`evals/report.json` + `evals/REPORT.md`. Current: **78/78 pass**. Tests: **25/25 pass**.
+
+See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
+
+## Account, tracking, Hinglish, voice (upgrade)
+- **Continue with Google**: Google Identity Services button in the Account card;
+  `POST /api/auth/google {idToken}` verifies the token with Google (audience,
+  issuer, expiry, verified email), then creates the account, links it to an
+  existing email account with the same verified email, or logs the returning
+  user in. Public client ID has a code default (`GOOGLE_CLIENT_ID` env
+  overrides); the site origin (`http://localhost:3000` locally and the deployed
+  live URL) must be an Authorised JavaScript origin in Google Cloud.
+- **Email + password** signup/login: `POST /api/auth/register`, `POST /api/auth/login`.
+  Passwords are hashed with **scrypt + random salt** (never stored or returned in plain text).
+- **Forgot password**: `POST /api/auth/forgot-password {email}` → same public response for
+  known/unknown emails (no account enumeration). Outside production it also returns a
+  clearly-labelled `demoEmail` preview with the reset token — **no real email is sent**;
+  in production (`NODE_ENV=production`) the token would be emailed and is not returned.
+  `POST /api/auth/reset-password {token,newPassword}` — token is stored hashed, expires in
+  30 minutes, single-use. UI: Account card → Forgot password tab (also `/?resetToken=...`).
+- **Profile**: name, address/city, diet, allergens, budget — `GET/PUT /api/profile`.
+- **Preference memory / reorder**: `GET /api/preferences` (favourite restaurant/dishes,
+  usual order), `POST /api/reorder` refills the cart from the last order (guardrails re-checked).
+  In chat: "mera usual" / "phir se wahi".
+- **Live order tracking**: `GET /api/orders/:id/track` returns stages
+  placed → accepted → preparing → on the way → delivered with progress %; the simulator
+  advances one stage every 45s. UI tracking panel polls every 5s; chat emits a `tracking` event.
+- **Hinglish intents**: "biryani chahiye", "menu dikhao", "cart dikhao", "order karo",
+  "haan / nahin", "status batao", "bhook lagi hai", "shakahari", "mera usual".
+- **Voice**: 🎤 voice input via Web Speech API (`SpeechRecognition`, en-IN) where supported;
+  🔊 voice-reply toggle uses `speechSynthesis`. Both degrade gracefully if unsupported.
+
+## Feature status
+| Feature | Status |
+|---|---|
+| Commerce API (120 restaurants / 3,000 dishes, filters, ETA, lifecycle) | ✅ live |
+| MCP server (8 exact tools, bearer auth, confirmation flow) | ✅ live |
+| Genie chat (streaming, tool trace, multi-turn, clarifying confirmation) | ✅ live |
+| Guardrails (allergen / diet incl. jain & eggetarian / budget / injection) | ✅ live |
+| Evals (78 intents, report in `evals/REPORT.md`) | ✅ live |
+| Mood + health goal (Hinglish chat, profile goal, guardrail-filtered suggestions) | ✅ live |
+| Register + login + forgot password (demo email preview in dev only) + Continue with Google | ✅ live (Google origin must be authorised in Google Cloud) |
+| Group order shared link (`/?group=CODE`, members add, host checkout) | ✅ live |
+| Scheduled orders, reorder / "mera usual", preference memory | ✅ live |
+| Offers & coupons (GENIE10, FIRST50, FREEDEL, FEAST20) | ✅ live |
+| Address book, order history, live tracking | ✅ live |
+| Print receipt (only receipt prints), clear cart, delete address, cancel/delete order, delete account | ✅ live |
+| Hinglish + voice in/out (browser Web Speech, feature-detected) | ✅ live |
+| Metrics (`GET /api/metrics`, auth) + health (`GET /api/health`) | ✅ live |
+| Real payments / real email / persistent DB | ❌ mock only, by design |
+
+## Test login & MCP endpoint
+- Demo login: `demo@twiggy.in` / `demo1234` (veg, peanut allergen, ₹1000 budget).
+- MCP endpoint: `POST /mcp` on the live host (locally `http://localhost:3000/mcp`),
+  bearer token from login or `POST /api/eval/token`.
+- Connect from an MCP client: add a remote/Streamable-HTTP server with that URL
+  and header `Authorization: Bearer <token>`, then call `tools/list`.
+
+## New APIs
+`GET /api/offers` · `POST /api/cart/coupon {code}` ·
+`GET/POST /api/addresses`, `DELETE /api/addresses/:id`, `POST /api/addresses/:id/default` ·
+`POST /api/groups`, `GET /api/groups/:code`, `POST /api/groups/:code/join|items|checkout` ·
+`POST /api/orders/preview {scheduledFor,addressId}` · `GET /api/metrics` (auth) ·
+`GET /api/recommendations?mood=tired|sad|stressed|happy|sick&healthGoal=weight-loss|high-protein|light` (auth) ·
+`DELETE /api/cart` · `GET/DELETE /api/orders/:id` ·
+`DELETE /api/account {confirmation:"DELETE",password}` (password required for email accounts; demo account protected).
+Group members' own allergen/diet guardrails apply to items they add; only the
+host can checkout a group into their cart, then normal preview → confirmation.
+
+## Mood + health goal 🌿
+Profile me ek `healthGoal` hai: `none` | `weight-loss` | `high-protein` | `light`
+(UI ke **Mood & health goal** card se, ya `PUT /api/profile {"healthGoal":"weight-loss"}`).
+Chat me mood/goal bolo — English ya Hinglish: "thaka hoon", "mood kharab hai",
+"weight kam karna hai", "protein zyada chahiye", "gym ke baad khana", "halka khana chahiye",
+"tired", "sad". Genie suitable dishes suggest karta hai, har dish ke saath chhoti si wajah
+("light / weight-loss friendly", "high-protein pick"…). Suggestion card par tap karne se
+wahi dish cart me add hoti hai.
+**Safety:** suggestions server code me filter hoti hain — wahi allergen + diet guardrails
+jo `add_to_cart` use karta hai, plus profile budget aur sirf open restaurants. Matlab
+jo dish cart me block hogi, wo suggest bhi kabhi nahi hogi. "Weight kam karna hai" /
+"protein zyada chahiye" bolne se goal profile me save ho jata hai; mood, gym aur halka
+sirf usi meal ke liye hai. "Health goal hata do" se goal `none` ho jata hai.
+API: `GET /api/recommendations?mood=tired&healthGoal=light` (auth) →
+`{mood, healthGoal, appliedGuardrails, suggestions[], restaurants[]}`.
+Ye ek simple keyword-based suggestion hai, medical/nutrition advice nahi.
+
+## Deploy (Render)
+`render.yaml` is included: New → Blueprint → this repo. Set `TWIGGY_SECRET`
+(auto-generated in the blueprint), `NODE_ENV=production`; Render provides
+`PORT`. Health check: `/api/health`. Keep the live link up until 31 Jan.
+Local env template: `.env.example`. Architecture diagram: `docs/architecture.svg`.
+Walkthrough preparation: `WALKTHROUGH.md`.
+
+## AI usage log
+AI tools helped scaffold the server, chat engine, UI, tests/evals and docs.
+Human-directed overrides kept the exact contract (flat eval token, 8 tool
+names, confirmation_id-only ordering), guardrails in server code (not the
+prompt), honest demo-email labelling, and feature status above — nothing is
+claimed live unless a test/eval or live check proves it.
