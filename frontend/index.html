@@ -203,7 +203,51 @@ h1{background:linear-gradient(90deg,#e56f00,#ff8a2a 55%,#00a8d8);-webkit-backgro
 .stepper button{border-radius:999px;font-weight:700}
 button{border-radius:14px}
 .chip{padding:9px 15px}
+
+/* ===== App-like design: splash + bottom navigation ===== */
+body{padding-bottom:96px}
+#splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:28px;
+ background:radial-gradient(700px 460px at 50% -10%,rgba(255,138,42,.35),transparent 65%),linear-gradient(165deg,#fff3e0,#ffffff 55%,#eef8ff);
+ transition:opacity .45s ease,visibility .45s}
+#splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#splash .splash-logo{width:104px;height:104px;border-radius:30px;display:grid;place-items:center;font-size:58px;
+ background:linear-gradient(145deg,#ff9a3d,#ff6b00);box-shadow:0 22px 48px rgba(255,107,0,.35);animation:splashPop .6s ease}
+#splash h2{font-size:clamp(32px,6vw,46px);letter-spacing:-.03em;
+ background:linear-gradient(90deg,#e56f00,#ff8a2a 55%,#00a8d8);-webkit-background-clip:text;background-clip:text;color:transparent}
+#splash p{margin:0;color:var(--mut);font-size:16px;max-width:420px}
+.splash-bar{width:min(260px,70vw);height:8px;border-radius:999px;background:#f7e8d5;overflow:hidden}
+.splash-bar i{display:block;height:100%;width:40%;border-radius:inherit;background:linear-gradient(90deg,#ff8a2a,#00a8d8);animation:splashLoad 1.3s ease-in-out infinite}
+#splash button{font-size:16px;padding:14px 30px;border-radius:999px}
+@keyframes splashPop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes splashLoad{0%{transform:translateX(-110%)}100%{transform:translateX(280%)}}
+.bottom-nav{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:60;
+ width:min(680px,calc(100% - 20px));display:grid;grid-template-columns:repeat(5,1fr);gap:4px;
+ padding:8px;border-radius:24px;background:rgba(255,255,255,.94);backdrop-filter:blur(16px);
+ border:1px solid #f0ddc8;box-shadow:0 18px 44px rgba(120,72,20,.20)}
+.bottom-nav button{min-height:56px;padding:6px 2px;border-radius:17px;background:transparent;color:var(--mut);
+ box-shadow:none;font-size:12px;font-weight:750;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.bottom-nav button .nav-ico{font-size:21px;line-height:1}
+.bottom-nav button.active{background:linear-gradient(145deg,#ffa04f,#ff8a2a);color:#1b1208}
+.bottom-nav button:hover:not(:disabled){transform:translateY(-1px)}
+.nav-badge{background:#e56f00;color:#fff;border-radius:999px;padding:0 7px;font-size:11px;font-weight:900}
+.bottom-nav button.active .nav-badge{background:#1b1208;color:#ffd9b8}
+.profile-hero{text-align:center;padding:30px 18px}
+.profile-avatar{width:88px;height:88px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:42px;
+ background:linear-gradient(145deg,#ffe3c2,#fff3e0);border:2px solid #f0c98f}
+.profile-rows{display:grid;gap:10px;margin-top:16px;text-align:left}
+.profile-row{display:flex;justify-content:space-between;gap:14px;background:#fffaf3;border:1px solid #f3e2cd;border-radius:14px;padding:13px 15px;font-size:15px}
+.profile-row b{color:#b85c00}
+@media(max-width:760px){.stepper{display:none}header .sub{display:none}}
+@media print{.bottom-nav,#splash{display:none!important}body{padding-bottom:0}}
 </style></head><body>
+<div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
+ <div class="splash-logo" aria-hidden="true">🧞</div>
+ <h2>Twiggy Genie</h2>
+ <p>Welcome! Order food safely with an AI assistant — within your diet, allergy and budget rules.</p>
+ <div class="splash-bar" aria-hidden="true"><i></i></div>
+ <button type="button" onclick="hideSplash()">Get started →</button>
+ <span class="mut small">Login first, then search, order and track live.</span>
+</div>
 <header>
  <div class="logo" aria-hidden="true">🧞</div>
  <div><h1>Twiggy Genie</h1><div class="sub">Safe food ordering with an AI assistant · MCP · Hinglish + voice</div></div>
@@ -229,10 +273,10 @@ button{border-radius:14px}
  <div class="next-row"><button type="button" onclick="showView('search')">🔎 Search food →</button>
  <button type="button" class="ghost" onclick="showView('chat')">🧞 Ask the AI</button>
  <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login / Create account</h2><p class="help">Login first, then search for food. One click with Google, or use your email and password.</p>
-  <div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Backend check ho raha hai…</div>
+  <div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Checking the backend…</div>
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
-  <p class="mut small" id="googleNote" aria-live="polite">Continue with Google load ho raha hai…</p>
-  <p class="mut small" style="text-align:center">— ya email se —</p>
+  <p class="mut small" id="googleNote" aria-live="polite">Loading Continue with Google…</p>
+  <p class="mut small" style="text-align:center">— or use email —</p>
   <div class="tabs" role="tablist" aria-label="Account options">
    <button type="button" role="tab" id="tab-login" onclick="authTab('login')">Login</button>
    <button type="button" role="tab" id="tab-signup" onclick="authTab('signup')">Create account</button>
@@ -240,44 +284,44 @@ button{border-radius:14px}
   </div>
   <div id="authMsg" class="auth-msg" aria-live="polite"></div>
   <form id="auth-login" onsubmit="event.preventDefault();doLogin()">
-   <label for="li-email">Email likho</label><input id="li-email" type="email" autocomplete="email" value="demo@twiggy.in" placeholder="demo@twiggy.in">
-   <label for="li-pass">Password likho</label><input id="li-pass" type="password" autocomplete="current-password" value="demo1234" placeholder="demo1234">
+   <label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" value="demo@twiggy.in" placeholder="demo@twiggy.in">
+   <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" value="demo1234" placeholder="demo1234">
    <div class="form-action"><button type="submit" id="loginBtn">✅ Login →</button></div>
-   <div class="demo-box"><b>Demo account ready hai</b><br><span class="mut small">demo@twiggy.in / demo1234 — upar bhar diya hai, bas Login dabao. Ya ek click:</span>
-   <div class="form-action"><button type="button" class="ghost" onclick="demoLogin()">⚡ Demo login — ek click</button></div></div>
+   <div class="demo-box"><b>Demo account is ready</b><br><span class="mut small">demo@twiggy.in / demo1234 — already filled above, just tap Login. Or one click:</span>
+   <div class="form-action"><button type="button" class="ghost" onclick="demoLogin()">⚡ Demo login — one click</button></div></div>
   </form>
   <form id="auth-signup" class="hidden" onsubmit="event.preventDefault();doSignup()">
    <label for="su-name">Account name</label><input id="su-name" autocomplete="name">
    <label for="su-email">Signup email</label><input id="su-email" type="email" autocomplete="email">
    <label for="su-pass">Password (min 6)</label><input id="su-pass" type="password" autocomplete="new-password">
-   <label for="su-pass2">Password dobara likho</label><input id="su-pass2" type="password" autocomplete="new-password">
+   <label for="su-pass2">Confirm password</label><input id="su-pass2" type="password" autocomplete="new-password">
    <div class="form-action"><button type="submit" id="signupBtn">✅ Create account →</button></div>
   </form>
   <form id="auth-forgot" class="hidden" onsubmit="event.preventDefault();doForgot()">
    <label for="fp-email">Reset email</label><input id="fp-email" type="email" autocomplete="email">
-   <div class="form-action"><button type="submit" id="forgotBtn">Reset code bhejo →</button></div>
+   <div class="form-action"><button type="submit" id="forgotBtn">Send reset code →</button></div>
    <p class="note" id="fp-note" aria-live="polite"></p>
-   <label for="fp-token">Reset token (demo email se)</label><input id="fp-token" autocomplete="one-time-code">
+   <label for="fp-token">Reset token (from the demo email)</label><input id="fp-token" autocomplete="one-time-code">
    <label for="fp-newpass">New password</label><input id="fp-newpass" type="password" autocomplete="new-password">
    <div class="form-action"><button type="button" id="resetBtn" onclick="doReset()">✅ Set new password</button></div>
   </form>
   <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview; no real email is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
-<div class="view" id="view-dashboard"><div class="hero" aria-label="Khana categories"><button type="button" class="hero-tile h1t" onclick="quickSearch('biryani restaurants')"><span class="big">🍛</span>Biryani</button><button type="button" class="hero-tile h2t" onclick="quickSearch('pure veg restaurants')"><span class="big">🥗</span>Pure Veg</button><button type="button" class="hero-tile h3t" onclick="quickSearch('pizza restaurants')"><span class="big">🍕</span>Pizza</button><button type="button" class="hero-tile h4t" onclick="quickSearch('chinese restaurants')"><span class="big">🍜</span>Chinese</button></div><div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
+<div class="view" id="view-dashboard"><div class="hero" aria-label="Food categories"><button type="button" class="hero-tile h1t" onclick="quickSearch('biryani restaurants')"><span class="big">🍛</span>Biryani</button><button type="button" class="hero-tile h2t" onclick="quickSearch('pure veg restaurants')"><span class="big">🥗</span>Pure Veg</button><button type="button" class="hero-tile h3t" onclick="quickSearch('pizza restaurants')"><span class="big">🍕</span>Pizza</button><button type="button" class="hero-tile h4t" onclick="quickSearch('chinese restaurants')"><span class="big">🍜</span>Chinese</button></div><div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="dashGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
  <p class="help">Order food safely with an AI assistant — within your diet, allergy and budget rules.<br>
  Login first, then search, chat with AI, review your cart, pay with Paytm (DEMO) and track live — step by step, one clear page at a time.</p>
- <div class="loc-row"><label for="locSelect" style="margin:0">📍 Meri location (city):</label>
+ <div class="loc-row"><label for="locSelect" style="margin:0">📍 My location (city):</label>
  <select id="locSelect" onchange="saveLocation()">
  <option>Lucknow</option><option>Delhi</option><option>Mumbai</option>
  <option>Bengaluru</option><option>Hyderabad</option><option>Pune</option></select>
  <span class="mut small">The AI will find restaurants in this city</span></div><div class="next-row"><button type="button" onclick="showView('search')">🔎 Search food →</button>
  <button type="button" class="ghost" onclick="showView('chat')">🧞 Ask the AI</button>
- <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="guide-title"><h2 id="guide-title">👀 Step by step — login se order tak</h2>
+ <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="guide-title"><h2 id="guide-title">👀 Step by step — from login to order</h2>
   <div class="steps">
    <div class="step"><span class="num">1</span><span><b>Step 1 — Login / Register:</b> the first page is login. Tap <b>Continue with Google</b>, or login with email and password. New here? Use the <b>Create account</b> tab. Demo: demo@twiggy.in / demo1234.</span></div>
    <div class="step"><span class="num">2</span><span><b>Step 2 — Welcome Dashboard:</b> after login, your welcome page opens with your name and city.</span></div>
    <div class="step"><span class="num">3</span><span><b>Step 3 — Search:</b> search for food, or in <b>Step 4 — AI Chat</b> say “I want biryani” (Hinglish works too: “biryani chahiye”) and restaurants will appear.</span></div>
-   <div class="step"><span class="num">4</span><span><b>Restaurant dabao</b> — menu khulega, dish dabao to <b>Step 5 — Cart</b> me add hoga.</span></div>
+   <div class="step"><span class="num">4</span><span><b>Tap a restaurant</b> — the menu opens; tap a dish to add it to <b>Step 5 — Cart</b>.</span></div>
    <div class="step"><span class="num">5</span><span><b>Step 6 — Payment:</b> tap Checkout in your cart, check the bill on the Paytm (DEMO) page and pay. No real money is charged.</span></div>
    <div class="step"><span class="num">6</span><span><b>Step 7 — Tracking:</b> watch your order move live, step by step. The <b>Admin</b> page shows all demo orders.</span></div>
   </div>
@@ -290,13 +334,13 @@ button{border-radius:14px}
   <label for="allergens">Allergens (comma separated)</label><input id="allergens" placeholder="peanut, milk">
   <label for="budget">Budget (₹)</label><input id="budget" type="number" min="0" placeholder="500">
   <div class="form-action"><button type="button" onclick="saveProfile()">Save profile</button></div>
-  <p class="mut small">Allergen, diet aur budget rules server par enforce hote hain — chat aur MCP dono me.</p>
+  <p class="mut small">Allergy, diet and budget rules are enforced on the server — in chat and MCP.</p>
   <div class="danger-zone">
    <h3>⚠ Delete account</h3>
    <p class="help">Your account, cart, addresses and order history will be deleted. This cannot be undone.</p>
-   <label for="delete-account-password">Password (login account ke liye)</label>
+   <label for="delete-account-password">Password (for your login account)</label>
    <input id="delete-account-password" type="password" autocomplete="current-password">
-   <label for="delete-account-confirm">Confirm karne ke liye DELETE likho</label>
+   <label for="delete-account-confirm">Type DELETE to confirm</label>
    <input id="delete-account-confirm" autocomplete="off" placeholder="DELETE">
    <div class="form-action"><button type="button" class="danger" onclick="deleteAccount()">Delete my account</button></div>
   </div>
@@ -341,7 +385,7 @@ button{border-radius:14px}
   <button id="sendBtn">Send</button>
  </form>
 <p class="voice-hint">🎤 Tap the mic and say “I want biryani” — Hinglish works too. Turn on 🔊 Voice reply and Genie will speak back.</p>
-</section><div class="next-row"><button type="button" class="ghost" onclick="showView('search')">← Search</button><button type="button" onclick="showView('cart')">🛒 Cart dekho →</button></div></div>
+</section><div class="next-row"><button type="button" class="ghost" onclick="showView('search')">← Search</button><button type="button" onclick="showView('cart')">🛒 View cart →</button></div></div>
 <div class="view" id="view-cart"><div class="grid2"><div><section class="card" aria-labelledby="cart-title"><h2 id="cart-title">🛒 Your Cart</h2><p class="help">Review your items, then check out.</p><div id="cart"><p class="empty">Your cart is empty. Ask for a dish in chat.</p></div>
   <label for="coupon">Coupon code</label>
   <div class="inline-field"><input id="coupon" placeholder="GENIE10">
@@ -352,11 +396,11 @@ button{border-radius:14px}
   <button type="button" onclick="checkoutBtn()">Checkout → Payment</button></div>
   <div id="pref" class="mut small"></div><p class="note" id="cartNote" aria-live="polite"></p></section></div><aside><section class="card" aria-labelledby="offers-title"><h2 id="offers-title">🎟️ Offers</h2>
   <div id="offers" class="mut small"></div>
-  <p class="help order-note">Coupon code cart me lagao.</p>
+  <p class="help order-note">Apply the coupon code in your cart.</p>
  </section><section class="card" aria-labelledby="group-title"><h2 id="group-title">👥 Group order</h2>
-  <p class="help">Doston ke saath ek hi order banao.</p>
-  <div class="actions"><button type="button" onclick="createGroup()">👥 Group order banao</button></div>
-  <label for="groupCode">Group code (dost ka)</label>
+  <p class="help">Create one shared order with friends.</p>
+  <div class="actions"><button type="button" onclick="createGroup()">👥 Create group order</button></div>
+  <label for="groupCode">Group code (from a friend)</label>
   <div class="inline-field"><input id="groupCode" placeholder="ABC123">
   <button type="button" class="ghost" onclick="joinGroup()">Join</button></div>
   <div id="groupBox" class="small"></div></section></aside></div></div>
@@ -366,17 +410,17 @@ button{border-radius:14px}
  <p style="margin:4px 0 0">This is a demo only — <b>no real money is charged</b> and no real Paytm transaction happens.</p></div>
  <div style="padding:18px 18px 0"><div id="payBill"><p class="empty">Tap Checkout on the Cart page first — your bill will appear here.</p></div></div>
  <div class="pay-methods" role="radiogroup" aria-label="Payment method (demo)">
-  <label class="pay-method"><input type="radio" name="payMethod" value="paytm" checked><span><b>Paytm Wallet / UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Paytm app jaisa demo flow</span></span></label>
+  <label class="pay-method"><input type="radio" name="payMethod" value="paytm" checked><span><b>Paytm Wallet / UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">A demo flow like the Paytm app</span></span></label>
   <label class="pay-method"><input type="radio" name="payMethod" value="upi"><span><b>UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">GPay / PhonePe / Paytm UPI (demo)</span></span></label>
   <label class="pay-method"><input type="radio" name="payMethod" value="card"><span><b>Debit / Credit Card</b> <span class="demo-badge">DEMO</span><br><span class="mut small">No card number will be asked</span></span></label>
-  <label class="pay-method"><input type="radio" name="payMethod" value="cod"><span><b>Cash on Delivery</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Khana aane par cash (demo)</span></span></label>
+  <label class="pay-method"><input type="radio" name="payMethod" value="cod"><span><b>Cash on Delivery</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Pay cash when food arrives (demo)</span></span></label>
   <button type="button" class="pay-btn" id="payBtn" onclick="payNow()" disabled>Pay with Paytm (DEMO)</button>
   <p class="note" id="payNote" aria-live="polite"></p>
   <div id="paySuccess"></div>
-  <div class="next-row"><button type="button" class="ghost" onclick="showView('cart')">← Cart par wapas</button></div>
+  <div class="next-row"><button type="button" class="ghost" onclick="showView('cart')">← Back to cart</button></div>
  </div></div></div></div>
 <div class="view" id="view-tracking"><div class="grid2"><div><section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Live Tracking — where is my order?</h2>
-  <div id="track"><p class="empty">No active order yet.</p></div></section><section class="card" aria-labelledby="history-title"><h2 id="history-title">🧾 Order history — purane orders</h2>
+  <div id="track"><p class="empty">No active order yet.</p></div></section><section class="card" aria-labelledby="history-title"><h2 id="history-title">🧾 Order history</h2>
   <div id="history"><p class="empty">No orders yet.</p></div></section></div><aside><section class="card" aria-labelledby="address-title"><h2 id="address-title">🏠 Delivery Address</h2><p class="help">Your saved addresses will appear here.</p><div id="addresses"></div>
   <label for="addr-label">Label</label><input id="addr-label" placeholder="Home / Office">
   <label for="addr-line">Address</label><input id="addr-line" placeholder="House, street, area" autocomplete="street-address">
@@ -389,7 +433,31 @@ button{border-radius:14px}
  <p class="note" id="adminNote" aria-live="polite"></p>
  <div id="adminBox"><p class="empty">Tap Refresh to load stats.</p></div></section><section class="card" aria-labelledby="mcp-title"><h2 id="mcp-title">🔌 MCP</h2>
   <p class="mut small">POST <code>/mcp</code> · tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order</p></section></div>
+
+<div class="view" id="view-profile"><div class="view-narrow">
+<section class="card profile-hero"><div class="profile-avatar" aria-hidden="true">👤</div>
+ <h2 id="profName" style="font-size:26px">Guest</h2>
+ <p class="help" id="profEmail">Login to see your profile, orders and preferences.</p>
+ <div class="profile-rows">
+  <div class="profile-row"><span>📍 City</span><b id="profCity">Lucknow</b></div>
+  <div class="profile-row"><span>🥗 Diet</span><b id="profDiet">Any</b></div>
+  <div class="profile-row"><span>⚠ Allergies</span><b id="profAllergens">None set</b></div>
+  <div class="profile-row"><span>💰 Budget</span><b id="profBudget">Not set</b></div>
+ </div>
+ <div class="next-row"><button type="button" id="profLoginBtn" onclick="showView('login')">🔐 Login / Create account</button>
+ <button type="button" class="ghost" onclick="showView('dashboard')">✏️ Edit profile &amp; safety rules</button></div>
+ <div class="next-row"><button type="button" class="ghost" onclick="showView('tracking')">🧾 My orders &amp; tracking</button>
+ <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin</button>
+ <button type="button" class="danger hidden" id="profLogoutBtn" onclick="logout()">Logout</button></div>
+</section></div></div>
 </main>
+<nav class="bottom-nav" aria-label="App navigation">
+ <button type="button" data-nav="home" onclick="showView('dashboard')"><span class="nav-ico">🏠</span>Home</button>
+ <button type="button" data-nav="search" onclick="showView('search')"><span class="nav-ico">🔎</span>Search</button>
+ <button type="button" data-nav="cart" onclick="showView('cart')"><span class="nav-ico">🛒</span><span>Cart <span class="nav-badge hidden" id="cartBadgeBottom"></span></span></button>
+ <button type="button" data-nav="profile" onclick="showView('profile')"><span class="nav-ico">👤</span>Profile</button>
+ <button type="button" data-nav="admin" onclick="showView('admin')"><span class="nav-ico">🛠</span>Admin</button>
+</nav>
 <section id="receipt" aria-label="Printable order receipt"></section>
 <script>
 let lastCart=null;let token=localStorage.getItem('tg_token'),user=null,speak=false,trackTimer=null,lastOrderId=localStorage.getItem('tg_order'),busy=false;
@@ -422,7 +490,16 @@ async function ensureToken(){if(token)return;
 async function loadProfile(fill=true){await ensureToken();try{user=await api('/api/profile');
  $('who').textContent=user.email?('👤 '+user.name+' · '+user.email):'Guest';
  $('logoutBtn').classList.toggle('hidden',!user.email);
- setCityUI(user.city);const ab=$('alreadyBtn');if(ab)ab.style.display=user.email?'':'none';
+ setCityUI(user.city);
+ $('profName').textContent=user.email?user.name:'Guest';
+ $('profEmail').textContent=user.email?user.email:'Login to see your profile, orders and preferences.';
+ $('profCity').textContent=user.city||'Lucknow';
+ $('profDiet').textContent=user.diet||'Any';
+ $('profAllergens').textContent=(user.allergens&&user.allergens.length)?user.allergens.join(', '):'None set';
+ $('profBudget').textContent=user.budget?('₹'+user.budget):'Not set';
+ $('profLoginBtn').classList.toggle('hidden',!!user.email);
+ $('profLogoutBtn').classList.toggle('hidden',!user.email);
+ const ab=$('alreadyBtn');if(ab)ab.style.display=user.email?'':'none';
  if(user.email){const g=$('dashGreeting');if(g)g.textContent='Welcome, '+user.name+'! 🎉';const lg=$('loginGreeting');if(lg)lg.textContent='Welcome back, '+user.name+'!'}
  if(fill&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){
   $('p-name').value=user.name||'';$('p-address').value=user.address||'';
@@ -450,8 +527,8 @@ async function initGoogle(){try{
 initGoogle();
 authTab('login');
 async function doLogin(){const email=$('li-email').value.trim().toLowerCase(),pass=$('li-pass').value;
- if(!email||!pass){authMsg('❌ Email aur password dono likho. Demo: demo@twiggy.in / demo1234','err');return}
- const btn=$('loginBtn');btn.disabled=true;btn.textContent='⏳ Login ho raha hai…';authMsg('⏳ Login ho raha hai…','info');
+ if(!email||!pass){authMsg('❌ Enter both email and password. Demo: demo@twiggy.in / demo1234','err');return}
+ const btn=$('loginBtn');btn.disabled=true;btn.textContent='⏳ Logging in…';authMsg('⏳ Logging in…','info');
  try{const j=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email,password:pass})});
   token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
   authMsg('✅ Login successful! Welcome, '+j.user.name+' 🎉','ok');checkBackend();showView('dashboard');
@@ -459,30 +536,30 @@ async function doLogin(){const email=$('li-email').value.trim().toLowerCase(),pa
  finally{btn.disabled=false;btn.textContent='✅ Login →'}}
 async function demoLogin(){$('li-email').value='demo@twiggy.in';$('li-pass').value='demo1234';await doLogin()}
 async function doSignup(){const name=$('su-name').value.trim(),email=$('su-email').value.trim().toLowerCase();
- if(!name||!email||!$('su-pass').value){authMsg('❌ Naam, email aur password — teeno likho.','err');return}
- if($('su-pass').value.length<6){authMsg('❌ Password kam se kam 6 letter ka rakho.','err');return}
+ if(!name||!email||!$('su-pass').value){authMsg('❌ Enter name, email and password.','err');return}
+ if($('su-pass').value.length<6){authMsg('❌ Password must be at least 6 characters.','err');return}
  if($('su-pass').value!==$('su-pass2').value){authMsg('❌ Both passwords do not match. Please type again.','err');return}
- const btn=$('signupBtn');btn.disabled=true;btn.textContent='⏳ Account ban raha hai…';
+ const btn=$('signupBtn');btn.disabled=true;btn.textContent='⏳ Creating your account…';
  try{const j=await api('/api/auth/register',{method:'POST',body:JSON.stringify({name,email,password:$('su-pass').value})});
   token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
-  authMsg('✅ Account ban gaya! Welcome, '+j.user.name+' 🎉','ok');showView('dashboard');
+  authMsg('✅ Account created! Welcome, '+j.user.name+' 🎉','ok');showView('dashboard');
  }catch(e){authMsg('❌ Could not create account: '+e.message,'err')}
  finally{btn.disabled=false;btn.textContent='✅ Create account →'}}
 async function doForgot(){const email=$('fp-email').value.trim().toLowerCase();
- if(!email){authMsg('❌ Pehle apna email likho.','err');return}
- const btn=$('forgotBtn');btn.disabled=true;btn.textContent='⏳ Code bhej raha hai…';
+ if(!email){authMsg('❌ Enter your email first.','err');return}
+ const btn=$('forgotBtn');btn.disabled=true;btn.textContent='⏳ Sending the code…';
  try{const j=await api('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email})});
   $('fp-note').textContent=j.message+(j.demoEmail?('\n\n📧 DEMO EMAIL (no real email was sent)\nTo: '+j.demoEmail.to+'\nThe reset code is filled in below.'+'\nThe code is valid for '+j.demoEmail.expiresInMins+' minutes'):'');
   if(j.demoEmail)$('fp-token').value=j.demoEmail.resetToken;
   authMsg('✅ Reset code received and filled in below. Type a new password and set it.','ok');
  }catch(e){authMsg('❌ '+e.message,'err')}
- finally{btn.disabled=false;btn.textContent='Reset code bhejo →'}}
-async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value){authMsg('❌ Reset code aur naya password dono likho.','err');return}
+ finally{btn.disabled=false;btn.textContent='Send reset code →'}}
+async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value){authMsg('❌ Enter the reset code and a new password.','err');return}
  try{const j=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:$('fp-token').value.trim(),newPassword:$('fp-newpass').value})});
   authMsg('✅ '+j.message+' Now login from the Login tab.','ok');authTab('login');
  }catch(e){authMsg('❌ Could not set password: '+e.message,'err')}}
 function logout(){token=null;localStorage.removeItem('tg_token');location.reload()}
-function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c&&c.itemCount?'('+c.itemCount+')':'';$('clearCartBtn').disabled=!c||!c.items.length;
+function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c&&c.itemCount?'('+c.itemCount+')':'';const bb=$('cartBadgeBottom');if(bb){bb.textContent=c&&c.itemCount?c.itemCount:'';bb.classList.toggle('hidden',!(c&&c.itemCount))}$('clearCartBtn').disabled=!c||!c.items.length;
  if(!c||!c.items.length){cartEl.innerHTML='<p class="empty">Your cart is empty. Ask for a dish in chat.</p>';return}
  cartEl.innerHTML='<div class="cart-restaurant">'+esc(c.restaurantName)+'</div>'+c.items.map(i=>
   `<div class="row"><span>${i.qty} × ${esc(i.name)}</span><span>${inr(i.lineTotalPaise)}</span></div>`).join('')
@@ -528,12 +605,12 @@ async function send(text){if(busy)return;busy=true;$('sendBtn').disabled=true;tr
  loadProfile(false);loadHistory();}catch(e){add('msg bot','Something went wrong: '+e.message+' Please try again.')}finally{busy=false;$('sendBtn').disabled=false}}
 
 async function clearCart(){if(!lastCart||!lastCart.items.length)return;
- if(!confirm('Cart ke saare items delete kar dein?'))return;
+ if(!confirm('Delete all items from your cart?'))return;
  try{await ensureToken();renderCart(await api('/api/cart',{method:'DELETE'}));
  $('coupon').value='';add('msg bot','Cart cleared.')}catch(e){add('msg bot',e.message)}}
 async function applyCoupon(){try{await ensureToken();const r=await api('/api/cart/coupon',{method:'POST',body:JSON.stringify({code:$('coupon').value})});
- renderCart(r.cart);add('msg bot','Coupon '+r.coupon.code+' lag gaya — '+r.coupon.description)}catch(e){add('msg bot',e.message)}}
-async function checkoutBtn(){try{await ensureToken();$('cartNote').textContent='Bill ban raha hai…';
+ renderCart(r.cart);add('msg bot','Coupon '+r.coupon.code+' applied — '+r.coupon.description)}catch(e){add('msg bot',e.message)}}
+async function checkoutBtn(){try{await ensureToken();$('cartNote').textContent='Preparing your bill…';
  const v=$('scheduleAt').value;const body={};
  if(v)body.scheduledFor=new Date(v).toISOString();
  const p=await api('/api/orders/preview',{method:'POST',body:JSON.stringify(body)});
@@ -547,7 +624,7 @@ function renderGroup(g){myGroup=g;$('groupCode').value=g.code;
  +'<br><span class="mut">Share link: '+location.origin+g.sharePath+'</span>'
  +'<div class="actions"><button type="button" class="ghost" onclick="copyGroup()">Copy link</button>'
  +'<button type="button" class="ghost" onclick="refreshGroup()">Refresh</button>'
- +'<button type="button" class="ghost" onclick="groupAddCart()">Mera cart group me bhejo</button>'
+ +'<button type="button" class="ghost" onclick="groupAddCart()">Send my cart to the group</button>'
  +'<button type="button" onclick="groupCheckout()">Group checkout</button></div>'}
 async function createGroup(){try{await ensureToken();renderGroup(await api('/api/groups',{method:'POST',body:'{}'}));
  add('msg bot','Group created. Share the link with friends so they can join and add food.')}catch(e){add('msg bot',e.message)}}
@@ -609,7 +686,7 @@ async function deleteOrder(orderId){if(!confirm('Ye order history se delete kar 
   $('track').innerHTML='<p class="empty">No active order yet.</p>'}
  }catch(e){add('msg bot',e.message)}}
 async function deleteAccount(){
- if($('delete-account-confirm').value.trim()!=='DELETE'){add('msg bot','Account delete karne ke liye DELETE likho.');return}
+ if($('delete-account-confirm').value.trim()!=='DELETE'){add('msg bot','Type DELETE to delete your account.');return}
  if(!confirm('Pakka? Account aur saara data delete ho jayega.'))return;
  try{await ensureToken();await api('/api/account',{method:'DELETE',body:JSON.stringify({
   confirmation:'DELETE',password:$('delete-account-password').value})});
@@ -649,9 +726,11 @@ const resetToken=new URLSearchParams(location.search).get('resetToken');
 if(resetToken){authTab('forgot');$('fp-token').value=resetToken}
 
 let currentView='login',previewData=null,pendingPayment=null;
+const NAVMAP={dashboard:'home',search:'search',chat:'search',cart:'cart',payment:'cart',tracking:'cart',profile:'profile',login:'profile',admin:'admin'};
 function showView(name){currentView=name;
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
  document.querySelectorAll('.stepper button').forEach(b=>b.classList.toggle('active',b.dataset.step===name));
+ document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===NAVMAP[name]));
  window.scrollTo({top:0,behavior:'smooth'});
  if(name==='admin')loadAdmin();
  if(name==='dashboard'&&user&&user.email)$('dashGreeting').textContent='Welcome, '+user.name+'! 🎉';
@@ -673,12 +752,12 @@ function renderBill(p){previewData=p;pendingPayment=null;
  +(p.discountPaise?`<div class="row"><span>Discount${p.couponCode?' ('+esc(p.couponCode)+')':''}</span><span>-${inr(p.discountPaise)}</span></div>`:'')
  +`<div class="row"><span>Delivery fee</span><span>${inr(p.deliveryFeePaise)}</span></div>`
  +`<div class="row"><span>Taxes (5%)</span><span>${inr(p.taxesPaise)}</span></div>`
- +`<div class="row total"><span>Total pay karna hai</span><span>${inr(p.totalPaise)}</span></div>`
+ +`<div class="row total"><span>Total to pay</span><span>${inr(p.totalPaise)}</span></div>`
  +(p.address?`<p class="mut small">📍 Delivery: ${esc(p.address)}</p>`:'')
  +(p.warnings&&p.warnings.length?'<p class="note">⚠ '+p.warnings.map(w=>esc(w.message)).join('<br>')+'</p>':'');
  $('payBtn').disabled=false;$('payBtn').textContent='Pay with Paytm (DEMO) · '+inr(p.totalPaise);
  $('payNote').textContent='';$('paySuccess').innerHTML='';}
-async function payNow(){if(!previewData)return;$('payBtn').disabled=true;$('payNote').textContent='Demo payment ho raha hai…';
+async function payNow(){if(!previewData)return;$('payBtn').disabled=true;$('payNote').textContent='Processing demo payment…';
  try{await ensureToken();
   if(!pendingPayment){const method=document.querySelector('input[name=payMethod]:checked').value;
    pendingPayment=await api('/api/payment/demo',{method:'POST',
@@ -687,14 +766,14 @@ async function payNow(){if(!previewData)return;$('payBtn').disabled=true;$('payN
    body:JSON.stringify({confirmation_id:previewData.confirmation_id,paymentId:pendingPayment.id})});
   $('payNote').textContent='';
   $('paySuccess').innerHTML='<div class="step" style="margin-top:12px"><span class="num">✅</span><span>'
-   +'<b>Demo payment safal!</b> '+esc(pendingPayment.provider)+' · '+inr(pendingPayment.amountPaise)
+   +'<b>Demo payment successful!</b> '+esc(pendingPayment.provider)+' · '+inr(pendingPayment.amountPaise)
    +'<br>Order <b>'+esc(order.id)+'</b> placed successfully. No real money was charged (DEMO).'
-   +'<div class="next-row"><button type="button" onclick="showView(\'tracking\')">📍 Live tracking dekho →</button></div></span></div>';
+   +'<div class="next-row"><button type="button" onclick="showView(\'tracking\')">📍 View live tracking →</button></div></span></div>';
   previewData=null;pendingPayment=null;renderCart(null);
   try{renderTrack(await api('/api/orders/'+order.id+'/track'))}catch(e){}
   loadHistory();loadProfile(false);
  }catch(e){$('payNote').textContent=e.message
-   +(/budget/i.test(e.message)?' Samajh gaya to dobara Pay dabao, order ho jayega.':'');
+   +(/budget/i.test(e.message)?' If you agree, tap Pay again to place the order.':'');
   $('payBtn').disabled=false;}}
 async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin/overview');
   $('adminNote').textContent=a.note;const m=a.metrics;
@@ -714,8 +793,10 @@ async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin
   +a.users.map(x=>'<div class="row"><span>'+esc(x.name)+'</span><span class="mut">'+esc(x.email)+'</span></div>').join('');
  }catch(e){$('adminNote').textContent=e.message;$('adminBox').innerHTML='<p class="empty">Please login first to view Admin.</p>'
   +'<div class="next-row"><button type="button" onclick="showView(\'login\')">🔐 Go to login page</button></div>'}}
+function hideSplash(){const sp=$('splash');if(sp)sp.classList.add('hide')}
+setTimeout(hideSplash,1800);
 showView('login');
-loadProfile().then(async()=>{add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
+loadProfile().then(async()=>{showView(user&&user.email?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
  try{renderCart(await api('/api/cart'))}catch(e){} loadOffers();loadAddresses();loadHistory(); if(groupParam)joinGroup();
  if(lastOrderId){try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){localStorage.removeItem('tg_order');lastOrderId=null}}});
 </script></body></html>

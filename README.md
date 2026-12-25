@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.7 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.8 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -38,8 +38,10 @@ npm install        # sirf pehli baar
 npm run dev        # http://127.0.0.1:5173
 ```
 
-Browser me **http://127.0.0.1:5173** kholo. Website **step by step, ek-ek
-page** par chalti hai (upar stepper dikhega), white attractive UI me:
+Browser me **http://127.0.0.1:5173** kholo. Website ek **app ki tarah**
+chalti hai: pehle **splash welcome screen**, fir **login page** (login ho to
+seedha Home), neeche hamesha **bottom navigation — Home, Search, Cart,
+Profile, Admin**, white attractive English UI me, step by step:
 
 1. **🔐 Login / Register** — pehla page. Continue with Google, email login,
    Sign up (register) ya Forgot password. Demo: `demo@twiggy.in` / `demo1234`.
