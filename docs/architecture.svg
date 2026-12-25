@@ -3,7 +3,7 @@
 <g font-size="15">
 <rect x="30" y="80" width="200" height="90" rx="14" fill="#1a1e27" stroke="#ff7a1a"/><text x="50" y="115" fill="#fff">Genie Web Chat</text><text x="50" y="140" fill="#9aa4b5">SSE · voice · Hinglish</text>
 <rect x="30" y="220" width="200" height="90" rx="14" fill="#1a1e27" stroke="#ffb347"/><text x="50" y="255" fill="#fff">AI Assistants</text><text x="50" y="280" fill="#9aa4b5">MCP Streamable HTTP</text>
-<rect x="330" y="140" width="260" height="120" rx="14" fill="#232936" stroke="#2ecc71"/><text x="355" y="180" fill="#fff" font-weight="700">Express API (backend/app.js)</text><text x="355" y="208" fill="#9aa4b5">chat.js · mcp.js · auth</text><text x="355" y="232" fill="#9aa4b5">8 exact MCP tools</text>
+<rect x="330" y="140" width="260" height="120" rx="14" fill="#232936" stroke="#2ecc71"/><text x="355" y="180" fill="#fff" font-weight="700">Express API (backend/src/app.js)</text><text x="355" y="208" fill="#9aa4b5">chat.js · mcp.js · auth</text><text x="355" y="232" fill="#9aa4b5">8 exact MCP tools</text>
 <rect x="690" y="70" width="260" height="110" rx="14" fill="#1a1e27" stroke="#ff7a1a"/><text x="715" y="105" fill="#fff" font-weight="700">Commerce Core</text><text x="715" y="132" fill="#9aa4b5">guardrails · coupons · groups</text><text x="715" y="156" fill="#9aa4b5">confirmation_id · lifecycle</text>
 <rect x="690" y="230" width="260" height="110" rx="14" fill="#1a1e27" stroke="#ffb347"/><text x="715" y="265" fill="#fff" font-weight="700">Seeded Data</text><text x="715" y="292" fill="#9aa4b5">120 restaurants · 3,000 dishes</text><text x="715" y="316" fill="#9aa4b5">in-memory · paise · IST</text>
 <path d="M230 125 H330 M230 265 L330 220 M590 180 H690 M820 180 V230" stroke="#ff7a1a" stroke-width="3" fill="none"/>

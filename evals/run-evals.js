@@ -1,7 +1,7 @@
 'use strict';
 // Eval harness: >=25 intents across chat, MCP and guardrails. Writes report.json + REPORT.md
 const fs=require('fs');const path=require('path');
-const app=require('../backend/app');
+const app=require('../backend/src/app');
 let base;
 async function call(method,p,{token,body}={}){
   const r=await fetch(base+p,{method,headers:{'Content-Type':'application/json',

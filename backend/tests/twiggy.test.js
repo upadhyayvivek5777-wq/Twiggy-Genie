@@ -1,6 +1,6 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert');
-const app=require('../backend/app');
+const app=require('../src/app');
 let base,server;
 test.before(async()=>{await new Promise(r=>{server=app.listen(0,()=>{base=`http://127.0.0.1:${server.address().port}`;r()})})});
 test.after(()=>server.close());
@@ -457,8 +457,8 @@ test('mood card appears once in UI',async()=>{
 });
 
 test('continue with google: verifier checks + create/link/returning (mocked Google)',async()=>{
-  const {verifyGoogleIdToken}=require('../backend/googleAuth');
-  const {googleClientId,DEFAULT_GOOGLE_CLIENT_ID}=require('../backend/googleConfig');
+  const {verifyGoogleIdToken}=require('../src/googleAuth');
+  const {googleClientId,DEFAULT_GOOGLE_CLIENT_ID}=require('../src/googleConfig');
   assert.ok(DEFAULT_GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com'));
   assert.equal(googleClientId({}),DEFAULT_GOOGLE_CLIENT_ID);
   assert.equal(googleClientId({GOOGLE_CLIENT_ID:' x.apps.googleusercontent.com '}),'x.apps.googleusercontent.com');
@@ -472,7 +472,7 @@ test('continue with google: verifier checks + create/link/returning (mocked Goog
   await assert.rejects(()=>verifyGoogleIdToken('tok',cid,mockFetch({...good,email_verified:'false'})),/not verified/);
   await assert.rejects(()=>verifyGoogleIdToken('tok',cid,mockFetch({...good,exp:1})),/expired/);
   await assert.rejects(()=>verifyGoogleIdToken('',cid,mockFetch(good)),/missing/);
-  const C=require('../backend/commerce');
+  const C=require('../src/commerce');
   const first=C.googleLogin(prof);
   assert.equal(first.created,true);assert.equal(first.user.authProvider,'google');assert.ok(first.token);
   const again=C.googleLogin(prof);
@@ -493,7 +493,7 @@ test('continue with google: verifier checks + create/link/returning (mocked Goog
   assert.equal(health.json.googleOAuth,'configured');assert.ok(health.json.version);
 });
 test('auth UI has register/login/forgot/google once each',async()=>{
-  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../frontend/index.html','utf8');
+  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
   for(const k of ['Continue with Google','google.accounts.id.renderButton',"text:'continue_with'",
     '/api/auth/google','/api/auth/register','/api/auth/login','/api/auth/forgot-password',
     '/api/auth/reset-password','su-pass2','Forgot password'])assert.ok(html.includes(k),k);

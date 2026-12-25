@@ -1,8 +1,9 @@
 @echo off
-cd /d %~dp0
+cd /d %~dp0backend
 echo Twiggy Genie start ho raha hai...
+echo Frontend folder: ..\frontend   Backend folder: backend\src
 if not exist node_modules (
-  echo Pehli baar hai, npm install chal raha hai...
+  echo Pehli baar hai, backend me npm install chal raha hai...
   call npm install
 )
 start "Twiggy Genie Backend" cmd /k "npm start"

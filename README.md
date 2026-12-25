@@ -12,20 +12,22 @@ timestamps are **IST (+05:30)**, errors are structured `{error:{code,message,det
 
 | Folder | Kya hai | Andar kya hai |
 |---|---|---|
-| **`frontend/`** | **Frontend** — jo screen par dikhta hai | `index.html` — Genie chat, restaurant/menu, cart, login/register/forgot/Google, order tracking wali poori website |
-| **`backend/`** | **Backend** — peeche ka kaam, jo screen par nahi dikhta | `server.js` start, `app.js` API routes, `commerce.js` cart/order/guardrails, `chat.js` Genie jawab, `mcp.js` 8 MCP tools, `seed.js` 120 restaurant / 3,000 dish data, Google login check |
+| **`frontend/`** | **Frontend** — jo screen par dikhta hai | `index.html` — Genie chat, restaurant/menu, cart, login/register/forgot/Google, order tracking wali poori website (single file, install nahi chahiye) |
+| **`backend/`** | **Backend** — peeche ka kaam, jo screen par nahi dikhta | `package.json` + `src/` ke andar `server.js` start, `app.js` API routes, `commerce.js` cart/order/guardrails, `chat.js` Genie jawab, `mcp.js` 8 MCP tools, `seed.js` 120 restaurant / 3,000 dish data, Google login check; `tests/` me test cases |
 
-Dono ek hi project me hain aur **ek hi command se chalte hain** (`npm start`
-ya `START-Twiggy.bat`): backend chalta hai aur wahi `frontend/index.html`
-ko browser me dikhata hai. Alag-alag start karne ki zaroorat nahi hai.
+Dono alag-alag folder me hain, AgroSetu jaise. Chalana ek hi hai:
+`START-Twiggy.bat` double-click karo, ya backend folder se `npm start` —
+backend chalta hai aur wahi `frontend/index.html` ko browser me dikhata hai.
 
 ## Run
 
 ```bash
+cd backend
 npm install
 npm start          # http://localhost:3000  (PORT env to change)
-npm test           # node:test suites
-npm run eval       # eval harness -> evals/REPORT.md
+npm test           # 25 test cases (backend/tests/)
+npm run eval       # 78-intent eval harness -> evals/REPORT.md
+# root folder se bhi npm start / npm test / npm run eval chalega
 ```
 
 Open http://localhost:3000 and chat: `biryani restaurants` → `menu` →
@@ -43,22 +45,24 @@ Twiggy-Genie/
 ├── README.md             ye file — run, API, MCP, guardrails, test login
 ├── ARCHITECTURE.md       design decisions + diagram ki vyakhya
 ├── render.yaml           Render deploy blueprint (live link ke liye)
-├── .env.example          local env template (asli secret kabhi commit nahi)
-├── package.json          scripts: start / test / eval
+├── package.json          root se bhi start / test / eval (backend ko chalata hai)
 ├── frontend/             FRONTEND — jo screen par dikhta hai
 │   └── index.html        Genie web app — chat, cart, account, tracking UI
 ├── backend/              BACKEND — peeche ka kaam (API, order, MCP)
-│   ├── server.js         entry point, version log ke saath start
-│   ├── app.js            Express routes (auth, commerce, chat, MCP)
-│   ├── commerce.js       core: restaurants, cart, orders, guardrails
-│   ├── seed.js           deterministic data: 120 restaurants, 3,000 dishes
-│   ├── chat.js           Genie intent engine (English + Hinglish)
-│   ├── mcp.js            MCP server — 8 exact tools, bearer auth
-│   ├── googleAuth.js     Continue with Google token verification
-│   ├── googleConfig.js   public Google client ID (secret nahi)
-│   └── util.js           paise/IST/error helpers
-├── tests/
-│   └── twiggy.test.js    25 test cases (auth, guardrails, MCP, group, mood)
+│   ├── package.json      backend ke scripts: start / test / eval
+│   ├── .env.example      local env template (asli secret kabhi commit nahi)
+│   ├── src/
+│   │   ├── server.js     entry point, version log ke saath start
+│   │   ├── app.js        Express routes (auth, commerce, chat, MCP) + frontend serve
+│   │   ├── commerce.js   core: restaurants, cart, orders, guardrails
+│   │   ├── seed.js       deterministic data: 120 restaurants, 3,000 dishes
+│   │   ├── chat.js       Genie intent engine (English + Hinglish)
+│   │   ├── mcp.js        MCP server — 8 exact tools, bearer auth
+│   │   ├── googleAuth.js Continue with Google token verification
+│   │   ├── googleConfig.js public Google client ID (secret nahi)
+│   │   └── util.js       paise/IST/error helpers
+│   └── tests/
+│       └── twiggy.test.js 25 test cases (auth, guardrails, MCP, group, mood)
 ├── evals/
 │   ├── run-evals.js      78-intent eval harness
 │   ├── REPORT.md         latest eval report

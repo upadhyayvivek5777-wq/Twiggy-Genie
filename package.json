@@ -2,13 +2,13 @@
   "name": "twiggy-genie",
   "version": "1.0.0",
   "description": "Twiggy Genie: order food from any AI assistant over MCP, with server-side guardrails",
-  "main": "backend/server.js",
+  "main": "backend/src/server.js",
   "directories": {
-    "test": "tests"
+    "test": "backend/tests"
   },
   "scripts": {
-    "test": "node --test tests/*.test.js",
-    "start": "node backend/server.js",
+    "test": "node --test backend/tests/*.test.js",
+    "start": "node backend/src/server.js",
     "eval": "node evals/run-evals.js"
   },
   "keywords": [],
