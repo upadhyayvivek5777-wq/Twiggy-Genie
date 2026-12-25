@@ -396,6 +396,34 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
 #toast.show{opacity:1;transform:translate(-50%,0)}
 #toast.err{background:#7a1020;border-color:#ff7a90}
 #toast.ok{background:#065f46;border-color:#34d399}
+
+/* ===== First-impression polish (v2026-12-25.21) — visual only, flow unchanged ===== */
+#splash{background:
+ radial-gradient(560px 380px at 12% 8%,rgba(255,183,71,.35),transparent 62%),
+ radial-gradient(640px 420px at 88% 12%,rgba(0,194,168,.28),transparent 62%),
+ radial-gradient(820px 520px at 50% -12%,rgba(11,107,255,.34),transparent 66%),
+ linear-gradient(165deg,#dceeff,#ffffff 58%,#e9fff6)}
+#splash:before{content:"🍛  🍕  🍜  🥗  🍔  🍰";position:absolute;top:26px;left:0;right:0;font-size:clamp(22px,4.5vw,34px);letter-spacing:14px;opacity:.85;animation:foodFloat 3.2s ease-in-out infinite}
+#splash:after{content:"✨ 🧞 ✨";position:absolute;bottom:30px;left:0;right:0;font-size:20px;letter-spacing:10px;opacity:.7}
+@keyframes foodFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+#splash .splash-logo{animation:splashPop .6s ease,genieBob 2.6s ease-in-out .7s infinite;border:3px solid rgba(255,255,255,.75)}
+@keyframes genieBob{0%,100%{transform:translateY(0) rotate(-1.5deg)}50%{transform:translateY(-8px) rotate(1.5deg)}}
+#splash h2{font-size:clamp(40px,7vw,58px);font-weight:950}
+#splash p{font-size:17.5px;line-height:1.55;color:#33506f;font-weight:600}
+#splash button{font-size:17px;padding:16px 38px;box-shadow:0 16px 36px rgba(11,107,255,.38)}
+.welcome-hero{position:relative;overflow:hidden;background:
+ radial-gradient(420px 220px at 6% 0%,rgba(255,183,71,.32),transparent 60%),
+ radial-gradient(460px 240px at 96% 0%,rgba(0,194,168,.26),transparent 60%),
+ linear-gradient(160deg,#e1efff,#ffffff 58%,#e6fbf6)!important}
+.welcome-hero:before{content:"🍛 🍕 🍜 🥗";position:absolute;top:12px;right:16px;font-size:20px;letter-spacing:6px;opacity:.8}
+.welcome-hero .big-emoji{font-size:76px;animation:genieBob 3s ease-in-out infinite}
+.welcome-hero h2{font-size:clamp(26px,4vw,34px);font-weight:950;letter-spacing:-.02em}
+#view-login .card[aria-labelledby="account-title"]{border:2px solid #bcd8ff;box-shadow:0 22px 50px rgba(8,72,184,.14)}
+#view-login h2#account-title{font-size:26px;font-weight:950}
+.cat .circle{background:linear-gradient(160deg,#ffffff,#eef6ff)}
+.rest-thumb{background:linear-gradient(150deg,#e1efff,#e6fbf6 65%,#fff3e0)}
+h2{letter-spacing:-.015em}
+@media(prefers-reduced-motion:reduce){#splash:before,#splash .splash-logo,.welcome-hero .big-emoji{animation:none}}
 </style></head><body>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
