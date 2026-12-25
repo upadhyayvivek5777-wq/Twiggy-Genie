@@ -65,6 +65,7 @@ aur neeche saaf **Next: … →** button hai.
 | TC-52 | Payment | Method badlo (Paytm/UPI/Card/COD), bill expire, bina bill Payment page | Button par wahi method ka naam dikhe, duplicate transaction na bane, expire par Cart jaane ka button dikhe, COD paid total me na gine | Automated + Live |
 | TC-53 | Mood Thali | Mood choose (celebration/comfort/light/spicy/family) + budget + people, chat me "thali banao teekha 900 budget 2 log" | 4 hisse wali thali (Starter, Main, Bread/Rice, Sweet/Drink) ek restaurant se, budget/diet/allergy ke andar, Thali Score + spice balance dikhe, full thali cart me jaye, galat mood/budget saaf English error | Automated + Live |
 | TC-54 | Selection check | Eval token duplicate email/allergen string, MCP tools/list + CORS, restaurant description, profile allergy badal kar preview, track stages | Har baar fresh isolated user, exact 8 tools (koi chhupa alias nahi), CORS header, injection text sanitized, preview par ALLERGEN_BLOCKED, stages PLACED→OUT_FOR_DELIVERY→DELIVERED | Automated + Live |
+| TC-55 | Har page | Splash, Login, Register, Forgot, Google, OTP, Home, Search, AI Chat, Cart, Payment, Tracking, Admin, Profile — har page guide + Genie AI strip + Next, har button handler, duplicate id, JS syntax, English empty/error state | Sab page alag, koi handler missing nahi, duplicate nahi, khali/galti par saaf English message | Automated + Live |
 | TC-45 | Fresh clone | GitHub se naya clone, `npm ci`, test | Backend test sab pass, frontend install ok | Live (push se pehle) |
 
 ## Kaise chalaye

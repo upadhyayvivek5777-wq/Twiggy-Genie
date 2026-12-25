@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.23 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.24 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -70,7 +70,7 @@ Dono terminal band mat karna.
 Test / eval:
 ```bash
 cd backend
-npm test           # 36 test cases (backend/tests/)
+npm test           # 38 test cases (backend/tests/)
 npm run eval       # 78-intent eval harness -> evals/REPORT.md
 # root folder se bhi npm start / npm test / npm run eval chalega
 ```
@@ -107,7 +107,7 @@ Twiggy-Genie/
 │   │   ├── googleConfig.js public Google client ID (secret nahi)
 │   │   └── util.js       paise/IST/error helpers
 │   └── tests/
-│       └── twiggy.test.js 25 test cases (auth, guardrails, MCP, group, mood)
+│       └── twiggy.test.js 38 test cases (auth, guardrails, MCP, group, mood)
 ├── evals/
 │   ├── run-evals.js      78-intent eval harness
 │   ├── REPORT.md         latest eval report

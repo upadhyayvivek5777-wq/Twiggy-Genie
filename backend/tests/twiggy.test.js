@@ -1110,3 +1110,42 @@ test('selection check: eval fresh user, MCP CORS/exact-8, sanitized merchant tex
   assert.deepEqual(track.stages.map(s=>s.statusCode),
     ['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED']);
 });
+
+test('har page har test case: page-wise audit, handlers, empty states (TC-55)',async()=>{
+  const fs=require('node:fs');const path=require('node:path');
+  const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
+  // splash + 9 pages alag
+  assert.ok(html.includes('id="splash"')&&html.includes('Get started'),'splash page');
+  const views=['login','dashboard','search','chat','cart','payment','tracking','admin','profile'];
+  for(const v of views){
+    assert.ok(html.includes(`id="view-${v}"`),'page view-'+v);
+    assert.ok(html.includes(`data-ai-page="${v}"`),'Genie AI strip '+v);
+  }
+  assert.ok((html.match(/page-guide/g)||[]).length>=9,'har page Genie Path guide');
+  assert.ok((html.match(/next-row/g)||[]).length>=9,'har page Next button row');
+  assert.ok(html.includes('bottom-nav'),'bottom navigation');
+  // duplicate id nahi
+  const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,'duplicate ids in UI');
+  // har onclick handler ka function maujood, koi khali button nahi
+  const handlers=new Set([...html.matchAll(/onclick="([A-Za-z_$][\w$]*)\(/g)].map(m=>m[1]));
+  const funcs=new Set([...html.matchAll(/(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(/g)].map(m=>m[1]));
+  for(const h of handlers)assert.ok(funcs.has(h),'missing handler '+h);
+  // frontend JS syntax sahi
+  const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+  assert.ok(scripts.length>0);for(const s of scripts)new Function(s);
+  // English empty/error states saaf
+  for(const t of ['Your cart is empty','No bill yet','DEMO'])
+    assert.ok(html.includes(t),'empty/error text: '+t);
+  const commerce=fs.readFileSync(path.join(__dirname,'../src/commerce.js'),'utf8');
+  assert.ok(commerce.includes('Please log in first'),'login-first error saaf English');
+  // auth ek-ek baar: Google, OTP, forgot
+  assert.equal((html.match(/id="googleBtn"/g)||[]).length,1,'Google button ek hi');
+  assert.ok(/Login with mobile OTP/.test(html));
+  assert.ok(/Forgot password/.test(html));
+  // forbidden naam kahin nahi
+  assert.ok(!/india ai open|acciojob/i.test(html));
+  // health version page audit ke saath
+  const health=await call('GET','/api/health');
+  assert.equal(health.json.version,'2026-12-25.24');
+});
