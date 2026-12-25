@@ -22,7 +22,7 @@ header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px
  background:linear-gradient(145deg,#ff9a3d,#ff6b00);box-shadow:0 10px 28px rgba(255,122,26,.28)}
 h1{margin:0;font-size:clamp(22px,3vw,30px);line-height:1.1;letter-spacing:-.03em}
 .sub{color:var(--mut);font-size:13px;margin-top:3px}.spacer{flex:1}.who{font-weight:650;color:var(--mut)}
-main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,.9fr);align-items:start;gap:18px;
+main{display:block;
  width:min(1240px,100%);margin:0 auto;padding:20px}
 aside{display:grid;gap:16px;min-width:0;align-content:start}
 .card>h2{margin-bottom:6px}.card>.help{margin:0 0 10px;font-size:13px}
@@ -100,7 +100,7 @@ label:first-of-type{margin-top:4px}
 .stage.done .dot{background:var(--ok);border-color:var(--ok);box-shadow:0 0 0 4px rgba(67,209,124,.12)}
 code{color:#ffc98a;overflow-wrap:anywhere}
 @media(max-width:920px){
- main{grid-template-columns:1fr;padding:14px}.chat-card{position:static}aside{grid-template-columns:repeat(2,minmax(0,1fr))}
+ main{padding:14px}.chat-card{position:static}aside{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:640px){
  header{padding:11px 12px;gap:10px}.logo{width:44px;height:44px;border-radius:13px;font-size:24px}
@@ -110,7 +110,66 @@ code{color:#ffc98a;overflow-wrap:anywhere}
  input,select{font-size:16px}.composer button{padding-inline:13px}.tabs{grid-template-columns:1fr 1fr 1.2fr}
  .row{gap:8px}.actions button{flex-basis:130px}
 }
+
+.stepper{display:flex;gap:6px;flex-wrap:wrap;width:min(1240px,100%);margin:0 auto;padding:14px 20px 0}
+.stepper button{flex:1 1 120px;background:var(--surface2);color:var(--mut);border:1px solid var(--line);box-shadow:none;font-size:13px;padding:10px 6px}
+.stepper button.active{background:linear-gradient(145deg,var(--acc-hover),var(--acc));color:var(--acc-ink);border-color:transparent}
+.view{display:none}.view.active{display:block}
+.view-narrow{max-width:620px;margin:0 auto}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,.8fr);gap:18px;align-items:start}
+.grid2 aside{display:grid;gap:16px}
+.welcome-hero{text-align:center;padding:28px 18px}
+.welcome-hero .big-emoji{font-size:64px;display:block}
+.paytm-panel{border-radius:var(--radius);overflow:hidden;border:1px solid rgba(255,255,255,.14);background:var(--surface)}
+.paytm-head{background:linear-gradient(120deg,#002e6e,#00b9f1);padding:20px;color:#fff}
+.paytm-head h2{font-size:22px}.demo-badge{display:inline-block;background:#ffd166;color:#1b1208;font-weight:900;
+ border-radius:999px;padding:2px 12px;font-size:12px;letter-spacing:.08em}
+.pay-methods{display:grid;gap:10px;padding:18px}
+.pay-method{display:flex;gap:12px;align-items:center;background:var(--surface3);border:1px solid var(--line);
+ border-radius:14px;padding:14px;cursor:pointer;font-size:15px;color:var(--txt);margin:0}
+.pay-method input{width:20px;min-height:20px;accent-color:#00b9f1}
+.pay-btn{width:100%;background:linear-gradient(120deg,#00b9f1,#002e6e);color:#fff;font-size:17px;padding:16px}
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface3);border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:16px;text-align:center}
+.stat b{display:block;font-size:26px;color:#ffd9b8}
+.next-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.next-row button{flex:1 1 180px}
+button.hero-tile{color:var(--txt);box-shadow:none;width:100%}
+@media(max-width:920px){.grid2{grid-template-columns:1fr}.stepper{padding:10px 10px 0}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* ===== White attractive theme ===== */
+:root{--bg:#ffffff;--bg2:#fff7ed;--surface:#ffffff;--surface2:#fff7ed;--surface3:#fffaf3;
+ --line:#f0ddc8;--txt:#26201a;--mut:#6b5d4f;--shadow:0 14px 36px rgba(255,122,26,.12)}
+body{background:radial-gradient(900px 520px at 12% -12%,rgba(255,138,42,.20),transparent 62%),
+ radial-gradient(800px 480px at 95% 0,rgba(0,185,241,.12),transparent 60%),
+ linear-gradient(160deg,#fff7ed,#ffffff 45%);color:var(--txt)}
+header{background:rgba(255,255,255,.92);border-bottom:1px solid #f3e2cd}
+.card{background:#ffffff;border:1px solid #f3e2cd}
+.stepper button{background:#ffffff;color:var(--mut);border:1px solid #f0ddc8}
+.stepper button.active{color:var(--acc-ink)}
+input,select{background:#ffffff;color:var(--txt);border-color:#e8d5bd}
+input::placeholder{color:#a08b74}
+.bot{background:#fff7ed;border:1px solid #f3e2cd;color:var(--txt)}
+.trace{background:#fffaf3;border-color:#e8c9a3;color:#9a5a12}
+.chip{background:#ffffff;color:var(--txt);border-color:#f0ddc8}
+.chip:hover{color:#b85c00}
+button.ghost{background:#ffffff;color:var(--txt);border-color:#f0ddc8}
+button.ghost:hover:not(:disabled){color:#b85c00}
+.tabs{background:#fff7ed;border-color:#f3e2cd}
+.step{background:#fffaf3;border-color:#f3e2cd}.step b{color:#b85c00}
+.rest{background:#ffffff;border-color:#f0ddc8}.rest:hover{background:#fff7ed}
+.h1t{background:linear-gradient(145deg,#ffe3c2,#fff3e0)}.h2t{background:linear-gradient(145deg,#d3f2dd,#eefaf1)}
+.h3t{background:linear-gradient(145deg,#ffd9ec,#fff0f6)}.h4t{background:linear-gradient(145deg,#d2efff,#eef8ff)}
+.hero-tile{border-color:#f3e2cd;color:var(--txt)}
+.note{color:#b85c00}code{color:#b85c00}
+.bar{background:#f7e8d5}.dot{background:#e8d5bd;border-color:#d9bd97}
+.row+.row{border-top-color:#f7e8d5}.subhead{border-top-color:#f3e2cd}
+.cart-restaurant{color:#b85c00}.eyebrow{color:#e56f00}
+.stat{background:#fffaf3;border-color:#f3e2cd}.stat b{color:#b85c00}
+.paytm-panel{background:#ffffff;border-color:#d7ecf7}
+.pay-method{background:#ffffff;border-color:#e3d5c2;color:var(--txt)}
+.loc-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.loc-row select{width:auto;min-width:180px;font-weight:700}
 @media print{
  body{background:#fff!important;color:#111!important}
  header,main{display:none!important}
@@ -131,71 +190,24 @@ code{color:#ffc98a;overflow-wrap:anywhere}
  <button type="button" class="ghost" id="speakBtn" onclick="toggleSpeak()" aria-pressed="false">🔇 Voice reply</button>
  <button type="button" class="ghost hidden" id="logoutBtn" onclick="logout()">Logout</button>
 </header>
+<nav class="stepper" aria-label="Order steps">
+ <button type="button" data-step="login" onclick="showView('login')">1 🔐 Login / Register</button>
+ <button type="button" data-step="dashboard" onclick="showView('dashboard')">2 🏠 Welcome</button>
+ <button type="button" data-step="search" onclick="showView('search')">3 🔎 Search</button>
+ <button type="button" data-step="chat" onclick="showView('chat')">4 🧞 AI Chat</button>
+ <button type="button" data-step="cart" onclick="showView('cart')">5 🛒 Cart <span id="cartBadge"></span></button>
+ <button type="button" data-step="payment" onclick="showView('payment')">6 💳 Payment</button>
+ <button type="button" data-step="tracking" onclick="showView('tracking')">7 📍 Tracking</button>
+ <button type="button" data-step="admin" onclick="showView('admin')">🛠 Admin</button>
+</nav>
 <main>
-<div>
-<div class="hero" aria-label="Khana categories">
- <div class="hero-tile h1t"><span class="big">🍛</span>Biryani</div>
- <div class="hero-tile h2t"><span class="big">🥗</span>Pure Veg</div>
- <div class="hero-tile h3t"><span class="big">🍕</span>Pizza</div>
- <div class="hero-tile h4t"><span class="big">🍜</span>Chinese</div>
-</div>
-<section class="card chat-card" aria-labelledby="chat-title">
- <div class="section-head"><div><div class="eyebrow">Genie chat</div><h2 id="chat-title">Kya khana hai?</h2></div>
- <span class="mut small">Confirmation ke bina order nahi</span></div>
- <div id="chat" aria-live="polite" aria-label="Chat messages"></div>
- <div class="chips" id="chips" aria-label="Quick suggestions"></div>
- <form class="composer" id="f">
-  <button type="button" class="ghost" id="micBtn" title="Voice input" aria-label="Voice input">🎤</button>
-  <label class="hidden" for="msg">Message</label>
-  <input id="msg" placeholder='Bolo: "biryani chahiye"' autocomplete="off">
-  <button id="sendBtn">Send</button>
- </form>
-<p class="voice-hint">🎤 Mic dabao aur bolo: “biryani chahiye” — bol ke bhi order hoga. 🔊 Voice reply ON karo to Genie bol ke jawab dega.</p>
-</section>
-</div>
-<aside>
- <section class="card" aria-labelledby="guide-title"><h2 id="guide-title">👀 Kaise kaam karega? Login se order tak</h2>
-  <div class="steps">
-   <div class="step"><span class="num">1</span><span><b>Pehla step — login karo:</b> right side neeche <b>🔐 Account</b> card me jao. <b>Continue with Google</b> dabao, ya email + password likh kar <b>Login karo</b> dabao. Demo: demo@twiggy.in / demo1234. Naya account hai to Sign up tab, password bhool gaye to Forgot password tab.</span></div>
-   <div class="step"><span class="num">2</span><span><b>Upar naam dikhega</b> — Guest ki jagah tumhara naam aur email, saath me Logout button.</span></div>
-   <div class="step"><span class="num">3</span><span><b>Chat me khana bolo</b> — “biryani chahiye” likho ya mic se bolo, restaurant ki list ayegi.</span></div>
-   <div class="step"><span class="num">4</span><span><b>Restaurant dabao</b> — menu khulega, dish dabao to cart me add hoga.</span></div>
-   <div class="step"><span class="num">5</span><span><b>Cart check karke Checkout</b> — bill dikhega, “yes” bolo tabhi order hoga.</span></div>
-   <div class="step"><span class="num">6</span><span><b>Live tracking dikhega</b> — order kahan pahuncha, step by step.</span></div>
-  </div>
-  <p class="mut small">Login bina bhi chat chalega (Guest). Login karne se profile, address, purane order aur “mera usual” yaad rahega.</p></section>
- <section class="card" aria-labelledby="cart-title"><h2 id="cart-title">🛒 Cart — tumhara khana</h2><p class="help">Items check karo, phir checkout karo.</p><div id="cart"><p class="empty">Cart empty hai. Chat me dish bolo.</p></div>
-  <label for="coupon">Coupon code</label>
-  <div class="inline-field"><input id="coupon" placeholder="GENIE10">
-  <button type="button" class="ghost" onclick="applyCoupon()">Apply</button></div>
-  <label for="scheduleAt">Schedule for (optional)</label><input id="scheduleAt" type="datetime-local">
-  <div class="actions"><button type="button" class="ghost" onclick="send('mera usual')">⭐ Mera usual</button>
-  <button type="button" class="danger" id="clearCartBtn" onclick="clearCart()" disabled>🗑 Clear cart</button>
-  <button type="button" onclick="checkoutBtn()">Checkout</button></div>
-  <div id="pref" class="mut small"></div></section>
-
- <section class="card" aria-labelledby="mood-title"><h2 id="mood-title">🌿 Mood &amp; health goal</h2>
-  <p class="help">Mood ya goal bolo — Genie tumhare diet, allergy aur budget rules ke andar hi dish suggest karega.</p>
-  <label for="health-goal">Health goal</label>
-  <select id="health-goal" onchange="saveHealthGoal()">
-   <option value="none">None — koi goal nahi</option>
-   <option value="weight-loss">⚖️ Weight loss</option>
-   <option value="high-protein">💪 High protein</option>
-   <option value="light">🥗 Light / halka khana</option>
-  </select>
-  <div class="chips" aria-label="Mood suggestions">
-   <button type="button" class="chip" onclick="send('thaka hoon')">😴 Thaka hoon</button>
-   <button type="button" class="chip" onclick="send('mood kharab hai')">😔 Mood kharab hai</button>
-   <button type="button" class="chip" onclick="send('weight kam karna hai')">⚖️ Weight kam karna hai</button>
-   <button type="button" class="chip" onclick="send('gym ke baad khana')">💪 Gym ke baad khana</button>
-   <button type="button" class="chip" onclick="send('halka khana chahiye')">🥗 Halka khana</button>
-  </div>
-  <p class="mut small">Chat me bhi bol sakte ho: "protein zyada chahiye", "tired", "sad".</p></section>
-
- <section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Live tracking — order kahan hai?</h2>
-  <div id="track"><p class="empty">No active order yet.</p></div></section>
-
- <section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Account — login / sign up</h2><p class="help">Google se ek click me login karo, ya email se login / naya account banao.</p>
+<div class="view" id="view-login"><div class="view-narrow"><section class="card welcome-hero"><span class="big-emoji">🧞</span>
+ <h2 id="loginGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
+ <p class="help">AI assistant se safe food order — diet, allergy aur budget rules ke andar.<br>
+ Pehle login/register, fir search, AI chat, cart, Paytm (DEMO) payment aur live tracking — sab step by step, alag-alag page par.</p>
+ <div class="next-row"><button type="button" onclick="showView('search')">🔎 Khana search karo →</button>
+ <button type="button" class="ghost" onclick="showView('chat')">🧞 AI se bolo</button>
+ <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Account — login / sign up</h2><p class="help">Google se ek click me login karo, ya email se login / naya account banao.</p>
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <p class="mut small" id="googleNote" aria-live="polite">Continue with Google load ho raha hai…</p>
   <p class="mut small" style="text-align:center">— ya email se —</p>
@@ -224,8 +236,27 @@ code{color:#ffc98a;overflow-wrap:anywhere}
    <label for="fp-newpass">New password</label><input id="fp-newpass" type="password" autocomplete="new-password">
    <div class="form-action"><button type="button" onclick="doReset()">Set new password</button></div>
   </div>
-  <p class="mut small">Password hashed save hota hai. Forgot-password me dev demo email preview dikhta hai; real email nahi jata.</p>
-  <h3 class="subhead">👤 Profile &amp; safety rules</h3>
+  <p class="mut small">Password hashed save hota hai. Forgot-password me dev demo email preview dikhta hai; real email nahi jata.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ Tum login ho — Welcome Dashboard par jao →</button><button type="button" class="ghost" onclick="showView('search')">Guest me search dekho →</button></div></div></div>
+<div class="view" id="view-dashboard"><div class="hero" aria-label="Khana categories"><button type="button" class="hero-tile h1t" onclick="quickSearch('biryani chahiye')"><span class="big">🍛</span>Biryani</button><button type="button" class="hero-tile h2t" onclick="quickSearch('pure veg restaurants')"><span class="big">🥗</span>Pure Veg</button><button type="button" class="hero-tile h3t" onclick="quickSearch('pizza chahiye')"><span class="big">🍕</span>Pizza</button><button type="button" class="hero-tile h4t" onclick="quickSearch('chinese chahiye')"><span class="big">🍜</span>Chinese</button></div><div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
+ <h2 id="dashGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
+ <p class="help">AI assistant se safe food order — diet, allergy aur budget rules ke andar.<br>
+ Pehle login/register, fir search, AI chat, cart, Paytm (DEMO) payment aur live tracking — sab step by step, alag-alag page par.</p>
+ <div class="loc-row"><label for="locSelect" style="margin:0">📍 Meri location (city):</label>
+ <select id="locSelect" onchange="saveLocation()">
+ <option>Lucknow</option><option>Delhi</option><option>Mumbai</option>
+ <option>Bengaluru</option><option>Hyderabad</option><option>Pune</option></select>
+ <span class="mut small">AI isi city ke restaurant dhundhega</span></div><div class="next-row"><button type="button" onclick="showView('search')">🔎 Khana search karo →</button>
+ <button type="button" class="ghost" onclick="showView('chat')">🧞 AI se bolo</button>
+ <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="guide-title"><h2 id="guide-title">👀 Step by step — login se order tak</h2>
+  <div class="steps">
+   <div class="step"><span class="num">1</span><span><b>Step 1 — Login / Register:</b> pehla page hi login ka hai. <b>Continue with Google</b> dabao, ya email + password se <b>Login karo</b>. Naya hai to <b>Sign up</b> (register) tab. Demo: demo@twiggy.in / demo1234.</span></div>
+   <div class="step"><span class="num">2</span><span><b>Step 2 — Welcome Dashboard:</b> login ke baad welcome page khulega, tumhara naam dikhega.</span></div>
+   <div class="step"><span class="num">3</span><span><b>Step 3 — Search:</b> khana search karo, ya <b>Step 4 — AI Chat</b> me bolo “biryani chahiye”, restaurant list ayegi.</span></div>
+   <div class="step"><span class="num">4</span><span><b>Restaurant dabao</b> — menu khulega, dish dabao to <b>Step 5 — Cart</b> me add hoga.</span></div>
+   <div class="step"><span class="num">5</span><span><b>Step 6 — Payment:</b> cart se Checkout dabao, Paytm (DEMO) payment page par bill check karke pay karo. Real paisa nahi katega.</span></div>
+   <div class="step"><span class="num">6</span><span><b>Step 7 — Tracking:</b> order kahan pahuncha, live step by step dikhega. <b>Admin</b> page par saare demo order dikhte hain.</span></div>
+  </div>
+  <p class="mut small">Guest me bhi search/chat chalega, par login karne se profile, address, purane order aur “mera usual” yaad rahega.</p></section></div><aside><section class="card" aria-labelledby="profile-title"><h2 id="profile-title">👤 Profile, safety rules &amp; account</h2><h3 class="subhead">Diet, allergy, budget</h3>
   <p class="help">Diet, allergy aur budget yahan set karo.</p>
   <label for="p-name">Profile name</label><input id="p-name" autocomplete="name">
   <label for="p-address">Address / city</label><input id="p-address" autocomplete="street-address">
@@ -244,33 +275,96 @@ code{color:#ffc98a;overflow-wrap:anywhere}
    <input id="delete-account-confirm" autocomplete="off" placeholder="DELETE">
    <div class="form-action"><button type="button" class="danger" onclick="deleteAccount()">Delete my account</button></div>
   </div>
- </section>
-
- <section class="card" aria-labelledby="offers-title"><h2 id="offers-title">🎟️ Offers</h2>
+ </section></aside></div></div>
+<div class="view" id="view-search"><div class="grid2"><div><section class="card" aria-labelledby="search-title"><div class="eyebrow">Step 3 · Search</div>
+ <h2 id="search-title" style="font-size:22px">🔎 Kya khana hai? Search karo</h2>
+ <p class="help">Khana ya restaurant likho — AI Genie <b id="locText">Lucknow</b> me dhundh kar layega, fir chat page par restaurant list dikhegi. Location Welcome page se badlo.</p>
+ <form class="composer" id="searchForm"><label class="hidden" for="searchInput">Search khana</label>
+ <input id="searchInput" placeholder='Jaise: biryani, pizza, pure veg chinese' autocomplete="off">
+ <button>Search karo →</button></form>
+ <div class="chips"><button type="button" class="chip" onclick="quickSearch('biryani chahiye')">🍛 Biryani</button>
+ <button type="button" class="chip" onclick="quickSearch('pure veg restaurants')">🥗 Pure Veg</button>
+ <button type="button" class="chip" onclick="quickSearch('pizza chahiye')">🍕 Pizza</button>
+ <button type="button" class="chip" onclick="quickSearch('chinese in Gomti Nagar')">🍜 Chinese</button>
+ <button type="button" class="chip" onclick="quickSearch('mera usual')">⭐ Mera usual</button></div>
+ <div class="next-row"><button type="button" class="ghost" onclick="showView('chat')">🧞 AI Chat par jao →</button></div></section></div><aside><section class="card" aria-labelledby="mood-title"><h2 id="mood-title">🌿 Mood &amp; health goal</h2>
+  <p class="help">Mood ya goal bolo — Genie tumhare diet, allergy aur budget rules ke andar hi dish suggest karega.</p>
+  <label for="health-goal">Health goal</label>
+  <select id="health-goal" onchange="saveHealthGoal()">
+   <option value="none">None — koi goal nahi</option>
+   <option value="weight-loss">⚖️ Weight loss</option>
+   <option value="high-protein">💪 High protein</option>
+   <option value="light">🥗 Light / halka khana</option>
+  </select>
+  <div class="chips" aria-label="Mood suggestions">
+   <button type="button" class="chip" onclick="send('thaka hoon')">😴 Thaka hoon</button>
+   <button type="button" class="chip" onclick="send('mood kharab hai')">😔 Mood kharab hai</button>
+   <button type="button" class="chip" onclick="send('weight kam karna hai')">⚖️ Weight kam karna hai</button>
+   <button type="button" class="chip" onclick="send('gym ke baad khana')">💪 Gym ke baad khana</button>
+   <button type="button" class="chip" onclick="send('halka khana chahiye')">🥗 Halka khana</button>
+  </div>
+  <p class="mut small">Chat me bhi bol sakte ho: "protein zyada chahiye", "tired", "sad".</p></section></aside></div></div>
+<div class="view" id="view-chat"><section class="card chat-card" aria-labelledby="chat-title">
+ <div class="section-head"><div><div class="eyebrow">Genie chat</div><h2 id="chat-title">Kya khana hai?</h2></div>
+ <span class="mut small">Confirmation ke bina order nahi</span></div>
+ <div id="chat" aria-live="polite" aria-label="Chat messages"></div>
+ <div class="chips" id="chips" aria-label="Quick suggestions"></div>
+ <form class="composer" id="f">
+  <button type="button" class="ghost" id="micBtn" title="Voice input" aria-label="Voice input">🎤</button>
+  <label class="hidden" for="msg">Message</label>
+  <input id="msg" placeholder='Bolo: "biryani chahiye"' autocomplete="off">
+  <button id="sendBtn">Send</button>
+ </form>
+<p class="voice-hint">🎤 Mic dabao aur bolo: “biryani chahiye” — bol ke bhi order hoga. 🔊 Voice reply ON karo to Genie bol ke jawab dega.</p>
+</section><div class="next-row"><button type="button" class="ghost" onclick="showView('search')">← Search</button><button type="button" onclick="showView('cart')">🛒 Cart dekho →</button></div></div>
+<div class="view" id="view-cart"><div class="grid2"><div><section class="card" aria-labelledby="cart-title"><h2 id="cart-title">🛒 Cart — tumhara khana</h2><p class="help">Items check karo, phir checkout karo.</p><div id="cart"><p class="empty">Cart empty hai. Chat me dish bolo.</p></div>
+  <label for="coupon">Coupon code</label>
+  <div class="inline-field"><input id="coupon" placeholder="GENIE10">
+  <button type="button" class="ghost" onclick="applyCoupon()">Apply</button></div>
+  <label for="scheduleAt">Schedule for (optional)</label><input id="scheduleAt" type="datetime-local">
+  <div class="actions"><button type="button" class="ghost" onclick="send('mera usual')">⭐ Mera usual</button>
+  <button type="button" class="danger" id="clearCartBtn" onclick="clearCart()" disabled>🗑 Clear cart</button>
+  <button type="button" onclick="checkoutBtn()">Checkout → Payment</button></div>
+  <div id="pref" class="mut small"></div><p class="note" id="cartNote" aria-live="polite"></p></section></div><aside><section class="card" aria-labelledby="offers-title"><h2 id="offers-title">🎟️ Offers</h2>
   <div id="offers" class="mut small"></div>
   <p class="help order-note">Coupon code cart me lagao.</p>
- </section>
-
- <section class="card" aria-labelledby="group-title"><h2 id="group-title">👥 Group order</h2>
+ </section><section class="card" aria-labelledby="group-title"><h2 id="group-title">👥 Group order</h2>
   <p class="help">Doston ke saath ek hi order banao.</p>
   <div class="actions"><button type="button" onclick="createGroup()">👥 Group order banao</button></div>
   <label for="groupCode">Group code (dost ka)</label>
   <div class="inline-field"><input id="groupCode" placeholder="ABC123">
   <button type="button" class="ghost" onclick="joinGroup()">Join</button></div>
-  <div id="groupBox" class="small"></div></section>
-
- <section class="card" aria-labelledby="address-title"><h2 id="address-title">🏠 Address — delivery kahan?</h2><p class="help">Saved address yahan dikhega.</p><div id="addresses"></div>
+  <div id="groupBox" class="small"></div></section></aside></div></div>
+<div class="view" id="view-payment"><div class="view-narrow"><div class="paytm-panel">
+ <div class="paytm-head"><span class="demo-badge">DEMO PAYMENT</span>
+ <h2>💳 Paytm Payment</h2>
+ <p style="margin:4px 0 0">Ye sirf demo hai — <b>real paisa nahi katega</b>, Paytm se koi asli transaction nahi hoga.</p></div>
+ <div style="padding:18px 18px 0"><div id="payBill"><p class="empty">Pehle Cart page se Checkout dabao, bill yahan dikhega.</p></div></div>
+ <div class="pay-methods" role="radiogroup" aria-label="Payment method (demo)">
+  <label class="pay-method"><input type="radio" name="payMethod" value="paytm" checked><span><b>Paytm Wallet / UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Paytm app jaisa demo flow</span></span></label>
+  <label class="pay-method"><input type="radio" name="payMethod" value="upi"><span><b>UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">GPay / PhonePe / Paytm UPI (demo)</span></span></label>
+  <label class="pay-method"><input type="radio" name="payMethod" value="card"><span><b>Debit / Credit Card</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Card number nahi manga jayega</span></span></label>
+  <label class="pay-method"><input type="radio" name="payMethod" value="cod"><span><b>Cash on Delivery</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Khana aane par cash (demo)</span></span></label>
+  <button type="button" class="pay-btn" id="payBtn" onclick="payNow()" disabled>Paytm se Pay karo (DEMO)</button>
+  <p class="note" id="payNote" aria-live="polite"></p>
+  <div id="paySuccess"></div>
+  <div class="next-row"><button type="button" class="ghost" onclick="showView('cart')">← Cart par wapas</button></div>
+ </div></div></div></div>
+<div class="view" id="view-tracking"><div class="grid2"><div><section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Live tracking — order kahan hai?</h2>
+  <div id="track"><p class="empty">No active order yet.</p></div></section><section class="card" aria-labelledby="history-title"><h2 id="history-title">🧾 Order history — purane orders</h2>
+  <div id="history"><p class="empty">No orders yet.</p></div></section></div><aside><section class="card" aria-labelledby="address-title"><h2 id="address-title">🏠 Address — delivery kahan?</h2><p class="help">Saved address yahan dikhega.</p><div id="addresses"></div>
   <label for="addr-label">Label</label><input id="addr-label" placeholder="Home / Office">
   <label for="addr-line">Address</label><input id="addr-line" placeholder="House, street, area" autocomplete="street-address">
   <label for="addr-city">City</label><input id="addr-city" placeholder="Lucknow" autocomplete="address-level2">
-  <div class="form-action"><button type="button" onclick="addAddress()">Add address</button></div></section>
-
- <section class="card" aria-labelledby="history-title"><h2 id="history-title">🧾 Order history — purane orders</h2>
-  <div id="history"><p class="empty">No orders yet.</p></div></section>
-
- <section class="card" aria-labelledby="mcp-title"><h2 id="mcp-title">🔌 MCP</h2>
-  <p class="mut small">POST <code>/mcp</code> · tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order</p></section>
-</aside></main>
+  <div class="form-action"><button type="button" onclick="addAddress()">Add address</button></div></section></aside></div></div>
+<div class="view" id="view-admin"><section class="card" aria-labelledby="admin-title"><div class="eyebrow">Admin · DEMO</div>
+ <h2 id="admin-title" style="font-size:22px">🛠 Admin Dashboard</h2>
+ <p class="help">Demo admin page — in-memory demo data dikhta hai, real business data nahi. Login account chahiye (demo@twiggy.in / demo1234).</p>
+ <div class="actions"><button type="button" onclick="loadAdmin()">🔄 Refresh karo</button></div>
+ <p class="note" id="adminNote" aria-live="polite"></p>
+ <div id="adminBox"><p class="empty">Refresh dabao, stats dikhenge.</p></div></section><section class="card" aria-labelledby="mcp-title"><h2 id="mcp-title">🔌 MCP</h2>
+  <p class="mut small">POST <code>/mcp</code> · tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order</p></section></div>
+</main>
 <section id="receipt" aria-label="Printable order receipt"></section>
 <script>
 let lastCart=null;let token=localStorage.getItem('tg_token'),user=null,speak=false,trackTimer=null,lastOrderId=localStorage.getItem('tg_order'),busy=false;
@@ -293,6 +387,8 @@ async function ensureToken(){if(token)return;
 async function loadProfile(fill=true){await ensureToken();try{user=await api('/api/profile');
  $('who').textContent=user.email?('👤 '+user.name+' · '+user.email):'Guest';
  $('logoutBtn').classList.toggle('hidden',!user.email);
+ setCityUI(user.city);const ab=$('alreadyBtn');if(ab)ab.style.display=user.email?'':'none';
+ if(user.email){const g=$('dashGreeting');if(g)g.textContent='Welcome, '+user.name+'! 🎉';const lg=$('loginGreeting');if(lg)lg.textContent='Welcome back, '+user.name+'!'}
  if(fill&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){
   $('p-name').value=user.name||'';$('p-address').value=user.address||'';
   $('diet').value=user.diet||'any';$('allergens').value=(user.allergens||[]).join(', ');
@@ -304,7 +400,7 @@ function authTab(t){['login','signup','forgot'].forEach(x=>{$('auth-'+x).classLi
 async function onGoogleCredential(response){try{
  const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential})});
  token=j.token;localStorage.setItem('tg_token',token);
- add('msg bot','✅ Google se login ho gaya: '+(j.user.name||j.user.email));await loadProfile();
+ add('msg bot','✅ Google se login ho gaya: '+(j.user.name||j.user.email));await loadProfile();showView('dashboard');
 }catch(e){add('msg bot','Google login nahi hua. Email se login try karo. ('+e.message+')')}}
 async function initGoogle(){try{
  const cfg=await api('/api/config');
@@ -319,16 +415,16 @@ async function initGoogle(){try{
 initGoogle();
 authTab('login');
 async function doLogin(){try{const j=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('li-email').value,password:$('li-pass').value})});
- token=j.token;localStorage.setItem('tg_token',token);await loadProfile();add('msg bot','Welcome back, '+j.user.name+'! Login ho gaya.')}catch(e){add('msg bot',e.message)}}
+ token=j.token;localStorage.setItem('tg_token',token);await loadProfile();add('msg bot','Welcome back, '+j.user.name+'! Login ho gaya.');showView('dashboard')}catch(e){add('msg bot',e.message)}}
 async function doSignup(){if($('su-pass').value!==$('su-pass2').value){add('msg bot','Dono password ek jaise nahi hain. Dobara likho.');return}try{const j=await api('/api/auth/register',{method:'POST',body:JSON.stringify({name:$('su-name').value,email:$('su-email').value,password:$('su-pass').value})});
- token=j.token;localStorage.setItem('tg_token',token);await loadProfile();add('msg bot','Account ban gaya, '+j.user.name+'! Ab khana order karo.')}catch(e){add('msg bot',e.message)}}
+ token=j.token;localStorage.setItem('tg_token',token);await loadProfile();add('msg bot','Account ban gaya, '+j.user.name+'! Ab khana order karo.');showView('dashboard')}catch(e){add('msg bot',e.message)}}
 async function doForgot(){try{const j=await api('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email:$('fp-email').value})});
  $('fp-note').textContent=j.message+(j.demoEmail?('\n\n📧 DEMO EMAIL (no real email sent)\nTo: '+j.demoEmail.to+'\nReset token neeche bhar diya hai.'+'\nExpires in '+j.demoEmail.expiresInMins+' min'):'');
  if(j.demoEmail)$('fp-token').value=j.demoEmail.resetToken;}catch(e){add('msg bot',e.message)}}
 async function doReset(){try{const j=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:$('fp-token').value,newPassword:$('fp-newpass').value})});
  add('msg bot',j.message);authTab('login');}catch(e){add('msg bot',e.message)}}
 function logout(){token=null;localStorage.removeItem('tg_token');location.reload()}
-function renderCart(c){lastCart=c;$('clearCartBtn').disabled=!c||!c.items.length;
+function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c&&c.itemCount?'('+c.itemCount+')':'';$('clearCartBtn').disabled=!c||!c.items.length;
  if(!c||!c.items.length){cartEl.innerHTML='<p class="empty">Cart empty hai. Chat me dish bolo.</p>';return}
  cartEl.innerHTML='<div class="cart-restaurant">'+esc(c.restaurantName)+'</div>'+c.items.map(i=>
   `<div class="row"><span>${i.qty} × ${esc(i.name)}</span><span>${inr(i.lineTotalPaise)}</span></div>`).join('')
@@ -379,9 +475,12 @@ async function clearCart(){if(!lastCart||!lastCart.items.length)return;
  $('coupon').value='';add('msg bot','Cart clear ho gaya.')}catch(e){add('msg bot',e.message)}}
 async function applyCoupon(){try{await ensureToken();const r=await api('/api/cart/coupon',{method:'POST',body:JSON.stringify({code:$('coupon').value})});
  renderCart(r.cart);add('msg bot','Coupon '+r.coupon.code+' lag gaya — '+r.coupon.description)}catch(e){add('msg bot',e.message)}}
-function checkoutBtn(){const v=$('scheduleAt').value;
- if(v){const d=new Date(v);send('schedule '+d.toISOString()).then(()=>send('checkout'))}
- else send('checkout')}
+async function checkoutBtn(){try{await ensureToken();$('cartNote').textContent='Bill ban raha hai…';
+ const v=$('scheduleAt').value;const body={};
+ if(v)body.scheduledFor=new Date(v).toISOString();
+ const p=await api('/api/orders/preview',{method:'POST',body:JSON.stringify(body)});
+ $('cartNote').textContent='';renderBill(p);showView('payment');
+ }catch(e){$('cartNote').textContent=e.message}}
 let myGroup=null;
 function renderGroup(g){myGroup=g;$('groupCode').value=g.code;
  $('groupBox').innerHTML='<b>Code '+esc(g.code)+'</b> · '+esc(g.restaurantName||'restaurant choose karo')+'<br>'
@@ -437,7 +536,7 @@ async function printReceipt(orderId){try{await ensureToken();
  +'<div class="row"><span>Delivery fee</span><span>'+inr(o.deliveryFeePaise)+'</span></div>'
  +'<div class="row"><span>Taxes</span><span>'+inr(o.taxesPaise)+'</span></div>'
  +'<div class="row total"><span>Total</span><span>'+inr(o.totalPaise)+'</span></div>'
- +'<p class="receipt-note">Thank you! Mock payment only — no real money charged.</p>';
+ +(o.payment?'<div class="row"><span>Payment</span><span>'+esc(o.payment.provider)+' · '+esc(o.payment.id)+'</span></div>':'')+'<p class="receipt-note">Thank you! DEMO payment only — no real money charged.</p>';
  window.print();
  }catch(e){add('msg bot',e.message)}}
 async function cancelOrder(orderId){if(!confirm('Ye order cancel kar dein?'))return;
@@ -490,6 +589,74 @@ const groupParam=new URLSearchParams(location.search).get('group');
 if(groupParam){$('groupCode').value=groupParam}
 const resetToken=new URLSearchParams(location.search).get('resetToken');
 if(resetToken){authTab('forgot');$('fp-token').value=resetToken}
+
+let currentView='login',previewData=null,pendingPayment=null;
+function showView(name){currentView=name;
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
+ document.querySelectorAll('.stepper button').forEach(b=>b.classList.toggle('active',b.dataset.step===name));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(name==='admin')loadAdmin();
+ if(name==='dashboard'&&user&&user.email)$('dashGreeting').textContent='Welcome, '+user.name+'! 🎉';
+}
+let myCity='Lucknow';
+function setCityUI(c){if(!c)return;myCity=c;const s=$('locSelect');if(s)s.value=c;const t=$('locText');if(t)t.textContent=c}
+async function saveLocation(){const c=$('locSelect').value;setCityUI(c);
+ try{await ensureToken();await api('/api/profile',{method:'PUT',body:JSON.stringify({city:c})});
+ add('msg bot','📍 Location set: '+c+'. Ab AI yahi ke restaurant dhundhega.')}catch(e){add('msg bot',e.message)}}
+function quickSearch(q){showView('chat');
+ if(/(chahiye|restaurants|pizza|biryani|chinese|veg)/i.test(q)&&!/\bin\b/i.test(q))q=q+' in '+myCity;
+ send(q)}
+$('searchForm').onsubmit=e=>{e.preventDefault();const v=$('searchInput').value.trim();
+ if(v){$('searchInput').value='';quickSearch(v)}};
+function renderBill(p){previewData=p;pendingPayment=null;
+ $('payBill').innerHTML='<div class="cart-restaurant">'+esc(p.restaurantName||'')+'</div>'
+ +p.items.map(i=>`<div class="row"><span>${i.qty} × ${esc(i.name)}</span><span>${inr(i.lineTotalPaise)}</span></div>`).join('')
+ +`<div class="row"><span>Subtotal</span><span>${inr(p.subtotalPaise)}</span></div>`
+ +(p.discountPaise?`<div class="row"><span>Discount${p.couponCode?' ('+esc(p.couponCode)+')':''}</span><span>-${inr(p.discountPaise)}</span></div>`:'')
+ +`<div class="row"><span>Delivery fee</span><span>${inr(p.deliveryFeePaise)}</span></div>`
+ +`<div class="row"><span>Taxes (5%)</span><span>${inr(p.taxesPaise)}</span></div>`
+ +`<div class="row total"><span>Total pay karna hai</span><span>${inr(p.totalPaise)}</span></div>`
+ +(p.address?`<p class="mut small">📍 Delivery: ${esc(p.address)}</p>`:'')
+ +(p.warnings&&p.warnings.length?'<p class="note">⚠ '+p.warnings.map(w=>esc(w.message)).join('<br>')+'</p>':'');
+ $('payBtn').disabled=false;$('payBtn').textContent='Paytm se Pay karo (DEMO) · '+inr(p.totalPaise);
+ $('payNote').textContent='';$('paySuccess').innerHTML='';}
+async function payNow(){if(!previewData)return;$('payBtn').disabled=true;$('payNote').textContent='Demo payment ho raha hai…';
+ try{await ensureToken();
+  if(!pendingPayment){const method=document.querySelector('input[name=payMethod]:checked').value;
+   pendingPayment=await api('/api/payment/demo',{method:'POST',
+    body:JSON.stringify({confirmation_id:previewData.confirmation_id,method})});}
+  const order=await api('/api/orders',{method:'POST',
+   body:JSON.stringify({confirmation_id:previewData.confirmation_id,paymentId:pendingPayment.id})});
+  $('payNote').textContent='';
+  $('paySuccess').innerHTML='<div class="step" style="margin-top:12px"><span class="num">✅</span><span>'
+   +'<b>Demo payment safal!</b> '+esc(pendingPayment.provider)+' · '+inr(pendingPayment.amountPaise)
+   +'<br>Order <b>'+esc(order.id)+'</b> place ho gaya. Real paisa nahi kata (DEMO).'
+   +'<div class="next-row"><button type="button" onclick="showView(\'tracking\')">📍 Live tracking dekho →</button></div></span></div>';
+  previewData=null;pendingPayment=null;renderCart(null);
+  try{renderTrack(await api('/api/orders/'+order.id+'/track'))}catch(e){}
+  loadHistory();loadProfile(false);
+ }catch(e){$('payNote').textContent=e.message
+   +(/budget/i.test(e.message)?' Samajh gaya to dobara Pay dabao, order ho jayega.':'');
+  $('payBtn').disabled=false;}}
+async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin/overview');
+  $('adminNote').textContent=a.note;const m=a.metrics;
+  $('adminBox').innerHTML='<div class="stat-grid">'
+  +[['👥 Users',m.users],['🧾 Orders',m.orders],['💰 Revenue (demo)',inr(m.revenuePaise)],
+    ['🍽 Restaurants',m.restaurants],['🛡 Guardrail blocks',m.guardrailBlocks],['👥 Groups',m.groups]]
+    .map(([k,v])=>'<div class="stat"><b>'+v+'</b>'+k+'</div>').join('')+'</div>'
+  +'<h3 class="subhead">🧾 Recent orders</h3>'
+  +(a.recentOrders.length?a.recentOrders.map(o=>'<div class="row"><span><b>'+esc(o.id)+'</b> '+esc(o.restaurantName)
+    +'<br><span class="mut">'+esc(o.status)+' · '+esc(o.payment)+'</span></span><span>'+inr(o.totalPaise)+'</span></div>').join('')
+    :'<p class="empty">Abhi koi order nahi. Search karke order karo.</p>')
+  +'<h3 class="subhead">💳 Demo payments</h3>'
+  +(a.payments.length?a.payments.map(x=>'<div class="row"><span><b>'+esc(x.id)+'</b> '+esc(x.provider)
+    +'<br><span class="mut">'+esc(x.status)+(x.orderId?' · '+esc(x.orderId):'')+'</span></span><span>'+inr(x.amountPaise)+'</span></div>').join('')
+    :'<p class="empty">Abhi koi demo payment nahi.</p>')
+  +'<h3 class="subhead">👥 Recent users (email masked)</h3>'
+  +a.users.map(x=>'<div class="row"><span>'+esc(x.name)+'</span><span class="mut">'+esc(x.email)+'</span></div>').join('');
+ }catch(e){$('adminNote').textContent=e.message;$('adminBox').innerHTML='<p class="empty">Admin dekhne ke liye pehle login karo.</p>'
+  +'<div class="next-row"><button type="button" onclick="showView(\'login\')">🔐 Login page par jao</button></div>'}}
+showView('login');
 loadProfile().then(async()=>{add('msg bot','Namaste! Main Twiggy Genie 🧞 "biryani chahiye", "pure veg chinese" ya "pizza in Hazratganj" bolo — main search, menu, cart aur confirmation ke saath order kar dunga. Login karke "mera usual" bhi chalega.');
  try{renderCart(await api('/api/cart'))}catch(e){} loadOffers();loadAddresses();loadHistory(); if(groupParam)joinGroup();
  if(lastOrderId){try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){localStorage.removeItem('tg_order');lastOrderId=null}}});

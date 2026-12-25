@@ -239,12 +239,19 @@ function handleMessage(u,raw){
   let query=cuisine?'':t.replace(/\b(show|find|search|restaurants?|near|me|please|food|order|want|i|some|good|best|pure|veg|vegetarian|only|in|at)\b/g,'').trim();
   if(areaMatch)query=query.replace(areaMatch,'').trim();
   if(vegOnly&&!cuisine)query='';
-  const r=toolSafe(events,u,'search_restaurants',
-    {query:cuisine?'':query,cuisine:cuisine?cuisine.replace(/\b\w/g,c=>c.toUpperCase()):'',vegOnly,
-     area:areaMatch?areaMatch.replace(/\b\w/g,c=>c.toUpperCase()):'',limit:6});
-  const list=r.ok?r.result.restaurants:[];
+  const cityMatch=['lucknow','delhi','mumbai','bengaluru','hyderabad','pune'].find(c=>t.includes(c));
+  const cityName=cityMatch?cityMatch.replace(/\b\w/g,c=>c.toUpperCase()):'';
+  if(cityMatch)query=query.replace(cityMatch,'').trim();
+  const searchArgs={query:cuisine?'':query,cuisine:cuisine?cuisine.replace(/\b\w/g,c=>c.toUpperCase()):'',vegOnly,
+     area:areaMatch?areaMatch.replace(/\b\w/g,c=>c.toUpperCase()):'',limit:6};
+  let r=toolSafe(events,u,'search_restaurants',{...searchArgs,city:cityName});
+  let list=r.ok?r.result.restaurants:[];let cityNote='';
+  if(cityName&&!list.length){ // location me nahi mila to khali mat dikhao, dusri city ke options do
+    r=toolSafe(events,u,'search_restaurants',searchArgs);
+    list=r.ok?r.result.restaurants:[];
+    if(list.length)cityNote=`📍 ${cityName} me ye nahi mila, dusri city ke best options dikha raha hu. `;}
   if(list.length){s.lastRestaurantId=list[0].id;
-    say(`${list.length} options mile${vegOnly?' (pure veg)':''}. Kisi restaurant par tap karo, ya "menu" bolo — ${list[0].name} ka menu dikha dunga.`);
+    say(`${cityNote}${list.length} options mile${vegOnly?' (pure veg)':''}${cityName&&!cityNote?' · 📍 '+cityName:''}. Kisi restaurant par tap karo, ya "menu" bolo — ${list[0].name} ka menu dikha dunga.`);
     events.push({type:'restaurants',restaurants:list});
   }else say('No restaurants matched that. Try a cuisine like "biryani", "chinese" or "italian", or an area like "Gomti Nagar".');
   return events;

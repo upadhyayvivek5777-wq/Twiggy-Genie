@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.4 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.5 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -38,14 +38,29 @@ npm install        # sirf pehli baar
 npm run dev        # http://127.0.0.1:5173
 ```
 
-Browser me **http://127.0.0.1:5173** kholo aur chat karo:
-`biryani restaurants` → `menu` → `add veg biryani` → `checkout` → `yes` →
-`order status`. Dono terminal band mat karna.
+Browser me **http://127.0.0.1:5173** kholo. Website **step by step, ek-ek
+page** par chalti hai (upar stepper dikhega), white attractive UI me:
+
+1. **🔐 Login / Register** — pehla page. Continue with Google, email login,
+   Sign up (register) ya Forgot password. Demo: `demo@twiggy.in` / `demo1234`.
+2. **🏠 Welcome Dashboard** — login ke baad welcome page, naam, khana tiles,
+   **📍 location (city) select** aur profile/safety rules.
+3. **🔎 Search** — khana search karo (AI location wali city me dhundhta hai;
+   waha na mile to dusri city ke options note ke saath), mood & health goal.
+4. **🧞 AI Chat** — bolo/likho "biryani chahiye", restaurant → menu → dish add.
+5. **🛒 Cart** — items, coupon, group order; **Checkout → Payment** dabao.
+6. **💳 Payment (Paytm DEMO)** — bill check karke Paytm/UPI/Card/COD (sab
+   **DEMO**, real paisa nahi katega), fir order place hota hai.
+7. **📍 Tracking** — live order status, delivery location, history, address.
+8. **🛠 Admin** — demo admin dashboard: users/orders/revenue stats, recent
+   orders, demo payments (login chahiye, email masked).
+
+Dono terminal band mat karna.
 
 Test / eval:
 ```bash
 cd backend
-npm test           # 25 test cases (backend/tests/)
+npm test           # 26 test cases (backend/tests/)
 npm run eval       # 78-intent eval harness -> evals/REPORT.md
 # root folder se bhi npm start / npm test / npm run eval chalega
 ```
@@ -120,6 +135,8 @@ curl -X PUT localhost:3000/api/profile -H "Authorization: Bearer $TOKEN" \
 | `GET /api/orders` · `GET /api/orders/:id` (receipt detail) · `GET /api/orders/:id/status` · `DELETE /api/orders/:id` (delivered/cancelled only) | orders |
 | `POST /api/orders/:id/advance` · `POST /api/orders/:id/cancel` | lifecycle; cancel only from placed/accepted |
 | `POST /api/chat {message}` | Genie chat, SSE stream (`stream:false` for JSON events) |
+| `POST /api/payment/demo {confirmation_id,method:paytm\|upi\|card\|cod}` | **DEMO** payment record (Paytm-style UI; no real money). Then `POST /api/orders {confirmation_id,paymentId}` attaches it to the order |
+| `GET /api/admin/overview` | **DEMO** admin dashboard data (logged-in account only, emails masked) |
 
 Cart rules: one restaurant per cart (`409 CART_RESTAURANT_CONFLICT`, or `replaceCart:true`),
 quantity 1–10 per dish, minimum order per restaurant, delivery free ≥ ₹499, GST 5%.

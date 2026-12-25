@@ -7,7 +7,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-25.4';
+const VERSION='2026-12-25.5';
 
 const app=express();
 app.disable('x-powered-by');
@@ -74,6 +74,8 @@ app.post('/api/groups/:code/checkout',auth,wrap(req=>C.groupCheckout(req.user,re
 app.get('/api/metrics',auth,wrap(()=>C.metricsView()));
 app.post('/api/orders/preview',auth,wrap(req=>C.previewOrder(req.user,req.body||{})));
 app.post('/api/orders',auth,wrap(req=>C.placeOrder(req.user,req.body||{})));
+app.post('/api/payment/demo',auth,wrap(req=>C.payDemo(req.user,req.body||{}))); // DEMO only, no real money
+app.get('/api/admin/overview',auth,wrap(req=>C.adminOverview(req.user)));
 app.get('/api/orders',auth,wrap(req=>({orders:C.listOrders(req.user)})));
 app.get('/api/preferences',auth,wrap(req=>C.preferences(req.user)));
 app.post('/api/reorder',auth,wrap(req=>C.reorder(req.user,(req.body||{}).orderId)));

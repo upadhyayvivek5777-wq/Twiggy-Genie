@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T15:39:21.778Z",
+  "generatedAt": "2026-12-25T15:46:17.060Z",
   "total": 78,
   "passed": 78,
   "failed": 0,
@@ -182,7 +182,7 @@
     {
       "name": "mcp: place_order",
       "pass": true,
-      "detail": "{\"id\":\"order_0002\",\"userId\":\"user_6\",\"restaurantId\":\"rest_067\",\"restaurantName\":\"Green Chinese Bites\",\"items\":[{\"dishId\""
+      "detail": "{\"id\":\"order_0002\",\"userId\":\"user_6\",\"payment\":null,\"restaurantId\":\"rest_067\",\"restaurantName\":\"Green Chinese Bites\",\"it"
     },
     {
       "name": "mcp: track_order",

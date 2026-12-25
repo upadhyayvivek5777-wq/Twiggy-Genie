@@ -14,7 +14,8 @@ const carts=new Map();      // userId -> {restaurantId, items:Map dishId->qty}
 const orders=new Map();     // id -> order
 const confirmations=new Map(); // confirmation_id -> {userId,cartHash,totalPaise,budgetWarned,expiresAt}
 const resetTokens=new Map(); // sha256(token) -> {userId,expiresAt} (raw token never stored)
-let userSeq=0,orderSeq=0,addrSeq=0;
+let userSeq=0,orderSeq=0,addrSeq=0,paymentSeq=0;
+const payments=new Map(); // id -> DEMO payment record (no real money)
 const groups=new Map(); // code -> group order
 const metrics={guardrailBlocks:0,ordersPlaced:0,chatOrders:0,couponsApplied:0,groupOrders:0};
 const COUPONS={
@@ -401,7 +402,7 @@ function previewOrder(u,opts={}){
     taxesPaise,totalPaise,currency:'INR'};
   return{...cart,couponCode:couponStale?null:cart.couponCode,discountPaise,deliveryFeePaise,taxesPaise,totalPaise,bill,warnings,scheduledFor,
     confirmation_id,confirmationId:confirmation_id,
-    etaMins:r.deliveryTimeMins,address:addr?`${addr.label}: ${addr.line}, ${addr.city}`:u.profile.address,addressId:addr?addr.id:null,requiresConfirmation:true};
+    etaMins:r.deliveryTimeMins,address:addr?`${addr.label}: ${addr.line}${addr.city&&!String(addr.line).toLowerCase().includes(String(addr.city).toLowerCase())?', '+addr.city:''}`:u.profile.address,addressId:addr?addr.id:null,requiresConfirmation:true};
 }
 const LIFECYCLE=['placed','accepted','preparing','on_the_way','delivered'];
 const STATUS_LABEL={placed:'placed',accepted:'accepted',preparing:'preparing',
@@ -434,15 +435,25 @@ function placeOrder(u,args={}){
   }
   // re-check guardrails at order time (profile may have changed after adding)
   for(const i of preview.items)guardDish(u,dishById.get(i.dishId));
+  let payment=null;
+  const paymentId=args.paymentId||args.payment_id;
+  if(paymentId){
+    payment=payments.get(paymentId);
+    if(!payment||payment.userId!==u.id||payment.used||payment.confirmationId!==confirmation_id
+      ||payment.amountPaise!==preview.totalPaise)
+      throw err(422,'PAYMENT_INVALID','Demo payment bill se match nahi hua. Payment page se dobara pay karo.');
+  }
   confirmations.delete(confirmation_id); // single-use
   const o={id:`order_${String(++orderSeq).padStart(4,'0')}`,userId:u.id,
+    payment:payment?{id:payment.id,provider:payment.provider,method:payment.method,
+      amountPaise:payment.amountPaise,status:payment.status,demo:true}:null,
     restaurantId:preview.restaurantId,restaurantName:preview.restaurantName,items:preview.items,
     subtotalPaise:preview.subtotalPaise,discountPaise:preview.discountPaise||0,couponCode:preview.couponCode||null,deliveryFeePaise:preview.deliveryFeePaise,scheduledFor:preview.scheduledFor||null,
     taxesPaise:preview.taxesPaise,totalPaise:preview.totalPaise,currency:'INR',
     status:'placed',address:preview.address,etaMins:preview.etaMins,
     placedAt:istNow(),updatedAt:istNow(),
     history:[{status:'placed',at:istNow()}]};
-  orders.set(o.id,o);metrics.ordersPlaced++;clearCart(u);
+  orders.set(o.id,o);metrics.ordersPlaced++;if(payment){payment.used=true;payment.orderId=o.id}clearCart(u);
   return orderView(o);
 }
 function getOrder(u,orderId){
@@ -511,8 +522,8 @@ function trackOrder(u,orderId){
   }
   const idx=o.status==='cancelled'?-1:LIFECYCLE.indexOf(o.status);
   return{orderId:o.id,status:o.status,statusCode:STATUS_CODE[o.status]||o.status.toUpperCase(),statusLabel:STATUS_LABEL[o.status]||o.status,
-    restaurantName:o.restaurantName,totalPaise:o.totalPaise,etaMins:o.etaMins,
-    progressPercent:o.status==='cancelled'?0:Math.round(idx/(LIFECYCLE.length-1)*100),
+    restaurantName:o.restaurantName,totalPaise:o.totalPaise,etaMins:o.etaMins,address:o.address||null,
+    payment:o.payment||null,progressPercent:o.status==='cancelled'?0:Math.round(idx/(LIFECYCLE.length-1)*100),
     stages:LIFECYCLE.map(st=>({status:st,label:STATUS_LABEL[st],
       done:idx>=LIFECYCLE.indexOf(st),at:(o.history.find(h=>h.status===st)||{}).at||null})),
     history:o.history,placedAt:o.placedAt,updatedAt:o.updatedAt};
@@ -588,6 +599,37 @@ function groupCheckout(u,code){const g=getGroup(code);if(g.hostId!==u.id)throw e
    if(!d||!d.available)throw err(422,'DISH_UNAVAILABLE','A group dish is unavailable');guardDish(u,d);}
  clearCart(u);for(const[dishId,e]of g.items)addToCart(u,{dishId,quantity:e.qty});
  g.status='checked_out';return{group:groupView(g),cart:cartView(u)}}
+
+// ---------- DEMO payment (Paytm-style UI; NO real money moves) ----------
+const PAY_METHODS={paytm:'Paytm (DEMO)',upi:'UPI (DEMO)',card:'Card (DEMO)',cod:'Cash on Delivery (DEMO)'};
+function payDemo(u,args={}){
+  const method=String(args.method||'paytm').toLowerCase();
+  if(!PAY_METHODS[method])throw err(400,'VALIDATION','method must be paytm, upi, card or cod');
+  const confirmation_id=args.confirmation_id||args.confirmationId;
+  const conf=confirmation_id?confirmations.get(confirmation_id):null;
+  if(!conf||conf.userId!==u.id||Date.now()>conf.expiresAt)
+    throw err(422,'CONFIRMATION_INVALID','Pehle cart ka bill (preview) banao, phir payment karo.');
+  const payment={id:`pay_demo_${String(++paymentSeq).padStart(4,'0')}`,userId:u.id,
+    confirmationId:confirmation_id,method,provider:PAY_METHODS[method],
+    amountPaise:conf.totalPaise,currency:'INR',demo:true,used:false,orderId:null,
+    status:method==='cod'?'demo_cod':'demo_paid',createdAt:istNow(),
+    message:'DEMO payment hai — real paisa nahi kata, Paytm se koi asli transaction nahi hua.'};
+  payments.set(payment.id,payment);
+  return payment;
+}
+function maskEmail(e){if(!e)return 'guest';const[a,b]=e.split('@');return (a.slice(0,2)+'***@'+(b||''))}
+// Demo admin overview: logged-in account only, emails masked, clearly demo data.
+function adminOverview(u){
+  if(!u.email)throw err(403,'ADMIN_LOGIN_REQUIRED','Admin dashboard ke liye pehle login karo (demo@twiggy.in).');
+  const os=[...orders.values()].sort((a,b)=>b.id.localeCompare(a.id));
+  return{demo:true,note:'DEMO admin dashboard — in-memory demo data, real business data nahi hai.',
+    metrics:metricsView(),
+    recentOrders:os.slice(0,10).map(o=>({id:o.id,restaurantName:o.restaurantName,totalPaise:o.totalPaise,
+      status:o.status,placedAt:o.placedAt,payment:o.payment?o.payment.provider:'Mock (chat/MCP)'})),
+    users:[...users.values()].slice(-10).reverse().map(x=>({name:x.name,email:maskEmail(x.email),createdAt:x.createdAt})),
+    payments:[...payments.values()].slice(-10).reverse().map(x=>({id:x.id,provider:x.provider,
+      amountPaise:x.amountPaise,status:x.status,orderId:x.orderId,createdAt:x.createdAt}))};
+}
 function metricsView(){const os=[...orders.values()];
  return{...metrics,users:users.size,orders:os.length,groups:groups.size,
   revenuePaise:os.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.totalPaise,0),
@@ -599,5 +641,5 @@ try{createUser({name:'Demo User',email:'demo@twiggy.in',password:'demo1234',
 
 module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
   searchRestaurants,getMenu,findDishByName,findDishById,recommend,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
-  previewOrder,placeOrder,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
+  previewOrder,placeOrder,payDemo,adminOverview,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
   stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size})};

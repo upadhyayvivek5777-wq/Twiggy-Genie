@@ -499,3 +499,54 @@ test('auth UI has register/login/forgot/google once each',async()=>{
     '/api/auth/reset-password','su-pass2','Forgot password'])assert.ok(html.includes(k),k);
   assert.equal((html.match(/id="googleBtn"/g)||[]).length,1);
 });
+test('step pages, paytm DEMO payment, admin overview, white UI, location',async()=>{
+  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
+  for(const k of ['id="view-login"','id="view-dashboard"','id="view-search"','id="view-chat"',
+    'id="view-cart"','id="view-payment"','id="view-tracking"','id="view-admin"',
+    'Paytm Payment','DEMO PAYMENT','real paisa nahi katega','Admin Dashboard',
+    'White attractive theme','id="locSelect"',"showView('login')"])
+    assert.ok(html.includes(k),k);
+  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,'duplicate ids in UI');
+  // login page first in DOM order, then dashboard
+  assert.ok(html.indexOf('id="view-login"')<html.indexOf('id="view-dashboard"'));
+  const email=`pay${Date.now()}@x.in`;
+  const reg=await call('POST','/api/auth/register',{body:{name:'Pay User',email,password:'secret1'}});
+  const token=reg.json.token;assert.ok(token);
+  const rest=(await call('GET','/api/restaurants?cuisine=Italian')).json.restaurants[0];
+  const items=(await call('GET',`/api/restaurants/${rest.id}/menu`)).json.items;
+  await call('POST','/api/cart/items',{token,body:{dishId:items[0].id,quantity:5}});
+  const pv=await preview(token);
+  // bad method + bad confirmation rejected
+  let r=await call('POST','/api/payment/demo',{token,body:{confirmation_id:pv.confirmation_id,method:'bitcoin'}});
+  assert.equal(r.status,400);
+  r=await call('POST','/api/payment/demo',{token,body:{confirmation_id:'conf_nope',method:'paytm'}});
+  assert.equal(r.status,422);
+  const pay=await call('POST','/api/payment/demo',{token,body:{confirmation_id:pv.confirmation_id,method:'paytm'}});
+  assert.equal(pay.status,200);assert.equal(pay.json.demo,true);
+  assert.match(pay.json.provider,/Paytm \(DEMO\)/);
+  assert.equal(pay.json.amountPaise,pv.totalPaise);
+  assert.match(pay.json.message,/real paisa nahi kata/);
+  const order=await call('POST','/api/orders',{token,
+    body:{confirmation_id:pv.confirmation_id,paymentId:pay.json.id}});
+  assert.equal(order.status,200);assert.equal(order.json.payment.provider,'Paytm (DEMO)');
+  const track=await call('GET',`/api/orders/${order.json.id}/track`,{token});
+  assert.equal(track.json.payment.id,pay.json.id);
+  // payment is single-use: reuse with a fresh preview fails
+  await call('POST','/api/cart/items',{token,body:{dishId:items[0].id,quantity:5}});
+  const pv2=await preview(token);
+  r=await call('POST','/api/orders',{token,body:{confirmation_id:pv2.confirmation_id,paymentId:pay.json.id}});
+  assert.equal(r.status,422);assert.equal(r.json.error.code,'PAYMENT_INVALID');
+  // admin: logged-in only, masked emails, contains order + payment
+  const guest=await evalUser({});
+  r=await call('GET','/api/admin/overview',{token:guest});
+  assert.equal(r.status,403);
+  const admin=await call('GET','/api/admin/overview',{token});
+  assert.equal(admin.status,200);assert.equal(admin.json.demo,true);
+  assert.ok(admin.json.recentOrders.some(o=>o.id===order.json.id));
+  assert.ok(admin.json.payments.some(x=>x.id===pay.json.id));
+  assert.ok(admin.json.users.every(u=>!u.email.includes(email.split('@')[0]+'@')));
+  // location (city) saves to profile
+  r=await call('PUT','/api/profile',{token,body:{city:'Mumbai'}});
+  assert.equal(r.json.city,'Mumbai');
+});
