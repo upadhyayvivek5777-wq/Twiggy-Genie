@@ -1,6 +1,9 @@
 'use strict';
 // Eval harness: >=25 intents across chat, MCP and guardrails. Writes report.json + REPORT.md
 const fs=require('fs');const path=require('path');
+// Eval apni alag temp data file use kare — asli data file ko haath nahi
+process.env.TWIGGY_DATA_FILE=path.join(require('os').tmpdir(),
+  `twiggy-eval-${process.pid}-${Date.now()}.json`);
 const app=require('../backend/src/app');
 let base;
 async function call(method,p,{token,body}={}){

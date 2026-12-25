@@ -1,9 +1,11 @@
 'use strict';
 const crypto=require('crypto');
+const fs=require('fs');
+const path=require('path');
 const {seed}=require('./seed');
 const {err,istNow,sanitizeText}=require('./util');
 
-const SECRET=process.env.TWIGGY_SECRET||(process.env.NODE_ENV==='production'?crypto.randomBytes(32).toString('hex'):'twiggy-genie-dev-secret-change-in-prod'); // never a known secret in prod
+let SECRET=process.env.TWIGGY_SECRET||crypto.randomBytes(32).toString('hex'); // persisted with data file below unless env sets it
 const {restaurants,dishes}=seed();
 const restById=new Map(restaurants.map(r=>[r.id,r]));
 const dishById=new Map(dishes.map(d=>[d.id,d]));
@@ -20,6 +22,71 @@ let userSeq=0,orderSeq=0,addrSeq=0,paymentSeq=0;
 const payments=new Map(); // id -> DEMO payment record (no real money)
 const groups=new Map(); // code -> group order
 const metrics={guardrailBlocks:0,ordersPlaced:0,chatOrders:0,couponsApplied:0,groupOrders:0};
+
+// ---------- file persistence (data restart par bhi bacha rahe) ----------
+// Users, profile, carts, orders, DEMO transactions aur groups ek JSON file
+// me save hote hain: backend/data/twiggy-data.json (git me nahi jata).
+// Har save atomic hai: pehle temp file, fir rename — aadhi file kabhi nahi.
+// OTP, reset token aur bill confirmation jaan-bujh kar save NAHI hote
+// (short-lived hain, restart par dobara banna hi safe hai).
+// Test/eval apni alag temp file dete hain: TWIGGY_DATA_FILE=<path>
+// TWIGGY_DATA_FILE=off karne par sirf memory me chalta hai.
+const DATA_FILE=process.env.TWIGGY_DATA_FILE==='off'?null
+  :(process.env.TWIGGY_DATA_FILE?path.resolve(process.env.TWIGGY_DATA_FILE)
+    :path.join(__dirname,'..','data','twiggy-data.json'));
+let dataLoaded=false;
+function persist(){
+  if(!DATA_FILE)return;
+  try{
+    const data={version:1,savedAt:istNow(),
+      secret:process.env.TWIGGY_SECRET?undefined:SECRET,
+      seq:{userSeq,orderSeq,addrSeq,paymentSeq},metrics,
+      users:[...users.values()],
+      carts:[...carts.entries()].map(([userId,c])=>({userId,restaurantId:c.restaurantId,
+        couponCode:c.couponCode||null,items:[...c.items.entries()]})),
+      orders:[...orders.values()],payments:[...payments.values()],
+      groups:[...groups.values()].map(g=>({...g,members:[...g.members.entries()],
+        items:[...g.items.entries()]}))};
+    fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});
+    const tmp=DATA_FILE+'.tmp-'+process.pid+'-'+crypto.randomBytes(4).toString('hex');
+    fs.writeFileSync(tmp,JSON.stringify(data),{mode:0o600});
+    fs.renameSync(tmp,DATA_FILE); // atomic: purani ya nayi file, aadhi kabhi nahi
+  }catch(e){console.error('Twiggy data save failed:',e.message)}
+}
+function loadData(){
+  if(!DATA_FILE||dataLoaded)return;dataLoaded=true;
+  let raw;try{raw=fs.readFileSync(DATA_FILE,'utf8')}catch{return} // pehli baar: file nahi hai
+  let data;try{data=JSON.parse(raw)}catch(e){
+    const bad=DATA_FILE+'.corrupt-'+Date.now();
+    try{fs.renameSync(DATA_FILE,bad)}catch{}
+    console.error('Twiggy data file kharab thi, alag rakh di:',bad);
+    return;
+  }
+  if(data.secret&&!process.env.TWIGGY_SECRET)SECRET=data.secret; // login token restart ke baad bhi chale
+  for(const u of data.users||[]){users.set(u.id,u);
+    if(u.email)byEmail.set(u.email,u.id);
+    if(u.googleId)byGoogleId.set(u.googleId,u.id);
+    if(u.phone)byPhone.set(u.phone,u.id);}
+  for(const c of data.carts||[])carts.set(c.userId,{restaurantId:c.restaurantId||null,
+    couponCode:c.couponCode||null,items:new Map(c.items||[])});
+  for(const u of users.values())if(!carts.has(u.id))
+    carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});
+  for(const o of data.orders||[])orders.set(o.id,o);
+  for(const p of data.payments||[])payments.set(p.id,p);
+  for(const g of data.groups||[])groups.set(g.code,{...g,
+    members:new Map(g.members||[]),items:new Map(g.items||[])});
+  Object.assign(metrics,data.metrics||{});
+  const seq=data.seq||{};
+  const maxSeq=(ids,prefix)=>ids.reduce((m,id)=>{
+    const n=parseInt(String(id).replace(prefix,''),10);return Number.isFinite(n)?Math.max(m,n):m},0);
+  userSeq=Math.max(seq.userSeq||0,maxSeq([...users.keys()],'user_'));
+  orderSeq=Math.max(seq.orderSeq||0,maxSeq([...orders.keys()],'order_'));
+  paymentSeq=Math.max(seq.paymentSeq||0,maxSeq([...payments.keys()],'pay_demo_'));
+  addrSeq=seq.addrSeq||0;
+  for(const u of users.values())addrSeq=Math.max(addrSeq,
+    maxSeq((u.addresses||[]).map(a=>a.id),'addr_'));
+}
+loadData();
 const COUPONS={
  GENIE10:{code:'GENIE10',description:'10% off up to ₹150',type:'percent',percent:10,capPaise:15000,minSubtotalPaise:19900},
  FIRST50:{code:'FIRST50',description:'50% off up to ₹120',type:'percent',percent:50,capPaise:12000,minSubtotalPaise:14900},
@@ -94,7 +161,7 @@ function createUser({name,email,phone,password,profile,googleId,emailVerified,ph
   users.set(u.id,u);if(u.email)byEmail.set(u.email,u.id);if(u.googleId)byGoogleId.set(u.googleId,u.id);if(u.phone)byPhone.set(u.phone,u.id);
   carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});
   const a={id:`addr_${++addrSeq}`,label:'Home',line:u.profile.address,city:u.profile.city};u.addresses.push(a);u.defaultAddressId=a.id;
-  return u;
+  persist();return u;
 }
 function issueToken(u){return sign({sub:u.id,iat:Date.now(),exp:Date.now()+7*24*3600*1000})}
 function register(body={}){
@@ -149,7 +216,7 @@ function verifyOtp(body={}){
   let u=null;const id=byPhone.get(phone);if(id)u=users.get(id);
   let created=false;
   if(!u){u=createUser({name:body.name||'Genie User',phone,phoneVerified:true,profile:body.profile||{}});created=true;}
-  else u.phoneVerified=true;
+  else{u.phoneVerified=true;persist();}
   return{token:issueToken(u),user:publicProfile(u),created};
 }
 // Continue with Google: verified Google profile -> create, link, or return.
@@ -167,6 +234,7 @@ function googleLogin(p={}){
     if(u.googleId&&u.googleId!==String(p.sub))throw err(409,'GOOGLE_ACCOUNT_CONFLICT','A different Google account is already linked to this email.');
     u.googleId=String(p.sub);u.emailVerified=true;byGoogleId.set(u.googleId,u.id);
     if(p.name&&(!u.name||u.name==='Guest'))u.name=String(p.name).trim();
+    persist();
   }
   return{token:issueToken(u),user:publicProfile(u),created};
 }
@@ -199,7 +267,7 @@ function resetPassword(body={}){
   if(!rec||Date.now()>rec.expiresAt){resetTokens.delete(key);
     throw err(422,'RESET_TOKEN_INVALID','Reset link is invalid or expired. Request a new one.');}
   const u=users.get(rec.userId);if(!u)throw err(422,'RESET_TOKEN_INVALID','Reset link is invalid.');
-  u.passwordHash=hashPassword(body.newPassword);
+  u.passwordHash=hashPassword(body.newPassword);persist();
   for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k);
   // single-use + revoke siblings
   return{ok:true,message:'Password updated. Please log in with your new password.'};
@@ -222,7 +290,7 @@ function updateProfile(u,patch={}){
   u.profile=normalizeProfile(merged);
   if(src.address){const d=(u.addresses||[]).find(a=>a.id===u.defaultAddressId);if(d){d.line=u.profile.address;d.city=u.profile.city}}
   if(patch.name)u.name=String(patch.name).trim()||u.name;
-  return publicProfile(u);
+  persist();return publicProfile(u);
 }
 
 // ---------- catalogue ----------
@@ -288,7 +356,7 @@ function guardReason(u,d){
 function dishAllowed(u,d){return guardReason(u,d)===null}
 function guardDish(u,d){
   const r=guardReason(u,d);
-  if(r){metrics.guardrailBlocks++;throw err(422,r.code,r.message,r.details);}
+  if(r){metrics.guardrailBlocks++;persist();throw err(422,r.code,r.message,r.details);}
 }
 
 // ---------- mood + health-goal recommendations ----------
@@ -699,7 +767,7 @@ function addToCart(u,{dishId,quantity=1,replaceCart=false}={}){
   const next=(c.items.get(dishId)||0)+qty;
   if(next>10)throw err(422,'QUANTITY_LIMIT','You can order at most 10 of one dish.');
   c.items.set(dishId,next);
-  return cartView(u);
+  persist();return cartView(u);
 }
 function setQty(u,{dishId,quantity}={}){
   const c=cartOf(u);const qty=Number(quantity);
@@ -711,15 +779,15 @@ function setQty(u,{dishId,quantity}={}){
   if(qty<=0)c.items.delete(dishId);else if(qty>10)throw err(422,'QUANTITY_LIMIT','You can order at most 10 of one dish.');
   else c.items.set(dishId,qty);
   if(c.items.size===0)c.restaurantId=null;
-  return cartView(u);
+  persist();return cartView(u);
 }
-function clearCart(u){const c=cartOf(u);c.items.clear();c.restaurantId=null;c.couponCode=null;return cartView(u)}
+function clearCart(u){const c=cartOf(u);c.items.clear();c.restaurantId=null;c.couponCode=null;persist();return cartView(u)}
 
 // ---------- orders ----------
 function cartHash(cart){return crypto.createHash('sha256')
   .update(JSON.stringify([cart.restaurantId,cart.items.map(i=>[i.dishId,i.qty])])).digest('hex')}
 function listOffers(){return Object.values(COUPONS)}
-function applyCoupon(u,code){const c=cartOf(u);const key=String(code||'').trim().toUpperCase();if(!key)throw err(400,'VALIDATION','Please enter a coupon code first, for example GENIE10.');const cp=COUPONS[key];if(!cp)throw err(422,'COUPON_INVALID',`Coupon ${key} is not valid. Try GENIE10, FIRST50 or FREEDEL.`);const cart=cartView(u);if(cart.subtotalPaise<cp.minSubtotalPaise)throw err(422,'COUPON_MIN_ORDER',`${key} needs a cart subtotal of at least ₹${cp.minSubtotalPaise/100}. Add a little more food first.`,{minSubtotalPaise:cp.minSubtotalPaise});c.couponCode=key;metrics.couponsApplied++;return{cart:cartView(u),coupon:cp}}
+function applyCoupon(u,code){const c=cartOf(u);const key=String(code||'').trim().toUpperCase();if(!key)throw err(400,'VALIDATION','Please enter a coupon code first, for example GENIE10.');const cp=COUPONS[key];if(!cp)throw err(422,'COUPON_INVALID',`Coupon ${key} is not valid. Try GENIE10, FIRST50 or FREEDEL.`);const cart=cartView(u);if(cart.subtotalPaise<cp.minSubtotalPaise)throw err(422,'COUPON_MIN_ORDER',`${key} needs a cart subtotal of at least ₹${cp.minSubtotalPaise/100}. Add a little more food first.`,{minSubtotalPaise:cp.minSubtotalPaise});c.couponCode=key;metrics.couponsApplied++;persist();return{cart:cartView(u),coupon:cp}}
 function previewOrder(u,opts={}){
   const cart=cartView(u);
   if(!cart.items.length)throw err(422,'CART_EMPTY','Your cart is empty. Add a dish first, then checkout.');
@@ -830,7 +898,7 @@ function placeOrder(u,args={}){
     status:'placed',address:preview.address,etaMins:preview.etaMins,
     placedAt:istNow(),updatedAt:istNow(),
     history:[{status:'placed',at:istNow()}]};
-  orders.set(o.id,o);metrics.ordersPlaced++;if(payment){payment.used=true;payment.orderId=o.id}clearCart(u);
+  orders.set(o.id,o);metrics.ordersPlaced++;if(payment){payment.used=true;payment.orderId=o.id}clearCart(u);persist();
   return orderView(o);
 }
 function getOrder(u,orderId){
@@ -847,7 +915,7 @@ function advanceOrder(u,orderId){ // demo/eval lifecycle driver
   const i=LIFECYCLE.indexOf(o.status);
   if(i>=LIFECYCLE.length-1)throw err(422,'ALREADY_DELIVERED','This order is already delivered.');
   o.status=LIFECYCLE[i+1];o.updatedAt=istNow();o.history.push({status:o.status,at:o.updatedAt});
-  return getOrderStatus(u,orderId);
+  persist();return getOrderStatus(u,orderId);
 }
 function cancelOrder(u,orderId){
   const o=getOrder(u,orderId);
@@ -861,7 +929,7 @@ function cancelOrder(u,orderId){
     const p=payments.get(o.payment.id);
     if(p){p.status='demo_refunded';p.refundedAt=o.updatedAt;}
   }
-  return{...getOrderStatus(u,orderId),payment:o.payment||null,
+  persist();return{...getOrderStatus(u,orderId),payment:o.payment||null,
     message:'Order cancelled successfully.'+(o.payment?' Your DEMO payment is marked refunded in transaction history. No real money was charged.':'')};
 }
 // Transaction history: har demo payment save rehta hai — order, method,
@@ -885,7 +953,7 @@ function deleteOrder(u,orderId){
   const o=getOrder(u,orderId);
   if(!['delivered','cancelled'].includes(o.status))
     throw err(422,'CANNOT_DELETE_ORDER',`A ${o.status} order cannot be deleted yet. Cancel it first, if cancelling is allowed.`);
-  orders.delete(orderId);
+  orders.delete(orderId);persist();
   return{ok:true,deletedOrderId:orderId,message:'Removed from your order history.'};
 }
 function deleteAccount(u,body={}){
@@ -907,7 +975,7 @@ function deleteAccount(u,body={}){
   if(u.email)byEmail.delete(u.email);
   if(u.googleId)byGoogleId.delete(u.googleId);
   if(u.phone)byPhone.delete(u.phone);
-  users.delete(u.id);
+  users.delete(u.id);persist();
   return{ok:true,message:'Your account and its data have been deleted.'};
 }
 
@@ -920,7 +988,7 @@ function trackOrder(u,orderId){
     const target=Math.min(LIFECYCLE.length-1,Math.floor(ageMs/45000));
     while(LIFECYCLE.indexOf(o.status)<target){
       o.status=LIFECYCLE[LIFECYCLE.indexOf(o.status)+1];
-      o.updatedAt=istNow();o.history.push({status:o.status,at:o.updatedAt});}
+      o.updatedAt=istNow();o.history.push({status:o.status,at:o.updatedAt});}persist();
   }
   const idx=o.status==='cancelled'?-1:LIFECYCLE.indexOf(o.status);
   return{orderId:o.id,status:o.status,statusCode:STATUS_CODE[o.status]||o.status.toUpperCase(),statusLabel:STATUS_LABEL[o.status]||o.status,
@@ -962,11 +1030,11 @@ function reorder(u,orderId){
 function listAddresses(u){return{addresses:u.addresses||[],defaultAddressId:u.defaultAddressId}}
 function addAddress(u,{label,line,city,makeDefault}={}){if(!line||!String(line).trim())throw err(400,'VALIDATION','Please enter your full address line.');
  const a={id:`addr_${++addrSeq}`,label:String(label||'Home').slice(0,30),line:String(line).trim(),city:String(city||u.profile.city)};
- u.addresses.push(a);if(makeDefault||!u.defaultAddressId){u.defaultAddressId=a.id;u.profile.address=a.line;u.profile.city=a.city}return listAddresses(u)}
+ u.addresses.push(a);if(makeDefault||!u.defaultAddressId){u.defaultAddressId=a.id;u.profile.address=a.line;u.profile.city=a.city}persist();return listAddresses(u)}
 function deleteAddress(u,id){const i=(u.addresses||[]).findIndex(a=>a.id===id);if(i<0)throw err(404,'ADDRESS_NOT_FOUND','That delivery address was not found. Please choose another address.');
- u.addresses.splice(i,1);if(u.defaultAddressId===id)u.defaultAddressId=u.addresses[0]?u.addresses[0].id:null;return listAddresses(u)}
+ u.addresses.splice(i,1);if(u.defaultAddressId===id)u.defaultAddressId=u.addresses[0]?u.addresses[0].id:null;persist();return listAddresses(u)}
 function setDefaultAddress(u,id){const a=(u.addresses||[]).find(x=>x.id===id);if(!a)throw err(404,'ADDRESS_NOT_FOUND','That delivery address was not found. Please choose another address.');
- u.defaultAddressId=id;u.profile.address=a.line;u.profile.city=a.city;return listAddresses(u)}
+ u.defaultAddressId=id;u.profile.address=a.line;u.profile.city=a.city;persist();return listAddresses(u)}
 // ---------- group orders (shared link) ----------
 function groupView(g){const items=[];let subtotal=0;for(const[dishId,e]of g.items){const d=dishById.get(dishId);if(!d)continue;
  const line=d.pricePaise*e.qty;subtotal+=line;items.push({dishId,name:d.name,qty:e.qty,addedBy:e.addedBy,unitPricePaise:d.pricePaise,lineTotalPaise:line})}
@@ -980,10 +1048,10 @@ function createGroup(u,{restaurantId}={}){const cart=cartView(u);const rid=resta
  const g={code,hostId:u.id,hostName:u.name,restaurantId:rid||null,members:new Map([[u.id,{id:u.id,name:u.name,host:true}]]),
   items:new Map(),status:'open',createdAt:istNow()};
  if(cart.restaurantId===rid)for(const i of cart.items)g.items.set(i.dishId,{qty:i.qty,addedBy:u.name});
- groups.set(code,g);metrics.groupOrders++;return groupView(g)}
+ groups.set(code,g);metrics.groupOrders++;persist();return groupView(g)}
 function getGroup(code){const g=groups.get(String(code||'').toUpperCase());if(!g)throw err(404,'GROUP_NOT_FOUND','This group order was not found. Please check the group code.');return g}
 function joinGroup(u,code){const g=getGroup(code);if(g.status!=='open')throw err(422,'GROUP_CLOSED','This group order is closed. Please create a new group.');
- g.members.set(u.id,{id:u.id,name:u.name,host:u.id===g.hostId});return groupView(g)}
+ g.members.set(u.id,{id:u.id,name:u.name,host:u.id===g.hostId});persist();return groupView(g)}
 function groupAdd(u,code,{dishId,quantity=1}={}){const g=getGroup(code);joinGroup(u,code);
  const d=dishById.get(dishId);if(!d)throw err(404,'DISH_NOT_FOUND','This dish was not found. Please open the menu and tap a dish again.');
  const rest=restById.get(d.restaurantId);if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${rest.name} is closed and cannot take orders.`);
@@ -992,7 +1060,7 @@ function groupAdd(u,code,{dishId,quantity=1}={}){const g=getGroup(code);joinGrou
  if(g.restaurantId&&g.restaurantId!==d.restaurantId)throw err(409,'CART_RESTAURANT_CONFLICT','The group cart is for one restaurant only. Please add dishes from the same restaurant.');
  g.restaurantId=d.restaurantId;const qty=Number(quantity);if(!Number.isInteger(qty)||qty<1||qty>10)throw err(400,'VALIDATION','Quantity must be a whole number between 1 and 10.');
  const cur=g.items.get(dishId)||{qty:0,addedBy:u.name};cur.qty=Math.min(10,cur.qty+qty);cur.addedBy=u.name;g.items.set(dishId,cur);
- return groupView(g)}
+ persist();return groupView(g)}
 function groupCheckout(u,code){const g=getGroup(code);if(g.hostId!==u.id)throw err(403,'NOT_HOST','Only the group host can checkout. Please ask the host to place the order.');
  if(!g.items.size)throw err(422,'CART_EMPTY','The group cart is empty. Add a dish first, then checkout.');
  const grest=g.restaurantId?restById.get(g.restaurantId):null;
@@ -1000,7 +1068,7 @@ function groupCheckout(u,code){const g=getGroup(code);if(g.hostId!==u.id)throw e
  for(const dishId of g.items.keys()){const d=dishById.get(dishId);
    if(!d||!d.available)throw err(422,'DISH_UNAVAILABLE','A dish in the group cart is unavailable right now.');guardDish(u,d);}
  clearCart(u);for(const[dishId,e]of g.items)addToCart(u,{dishId,quantity:e.qty});
- g.status='checked_out';return{group:groupView(g),cart:cartView(u)}}
+ g.status='checked_out';persist();return{group:groupView(g),cart:cartView(u)}}
 
 // ---------- DEMO payment (Paytm-style UI; NO real money moves) ----------
 const PAY_METHODS={paytm:'Paytm (DEMO)',upi:'UPI (DEMO)',card:'Card (DEMO)',cod:'Cash on Delivery (DEMO)'};
@@ -1016,13 +1084,13 @@ function payDemo(u,args={}){
   // bane tak status pending rehta hai — paid tabhi jab order place ho jaye.
   const existing=[...payments.values()].find(p=>p.userId===u.id&&!p.used&&p.confirmationId===confirmation_id);
   if(existing){existing.method=method;existing.provider=PAY_METHODS[method];
-    existing.amountPaise=conf.totalPaise;existing.status='demo_pending';return existing}
+    existing.amountPaise=conf.totalPaise;existing.status='demo_pending';persist();return existing}
   const payment={id:`pay_demo_${String(++paymentSeq).padStart(4,'0')}`,userId:u.id,
     confirmationId:confirmation_id,method,provider:PAY_METHODS[method],
     amountPaise:conf.totalPaise,currency:'INR',demo:true,used:false,orderId:null,
     status:'demo_pending',createdAt:istNow(),
     message:'This is a DEMO payment — No real money was charged and no real Paytm transaction happened. It completes when your order is placed.'};
-  payments.set(payment.id,payment);
+  payments.set(payment.id,payment);persist();
   return payment;
 }
 function maskEmail(e){if(!e)return 'guest';const[a,b]=e.split('@');return (a.slice(0,2)+'***@'+(b||''))}
@@ -1043,11 +1111,12 @@ function metricsView(){const os=[...orders.values()];
   revenuePaise:os.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.totalPaise,0),
   avgOrderPaise:os.length?Math.round(os.reduce((s,o)=>s+o.totalPaise,0)/os.length):0,
   restaurants:restaurants.length,dishes:dishes.length,uptimeSec:Math.round(process.uptime()),time:istNow()}}
-// Demo/test login for judges (documented in README; in-memory only)
+// Demo/test login (documented in README; saved in the data file like any user)
 try{createUser({name:'Demo User',email:'demo@twiggy.in',phone:'9876543210',phoneVerified:true,password:'demo1234',
  profile:{diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000,address:'Hazratganj, Lucknow'}})}catch(e){}
 
 module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,requestOtp,verifyOtp,normalizePhone,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
   searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,wishJar,moodThali,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
   previewOrder,placeOrder,payDemo,adminOverview,aiCartCheck,listTransactions,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
-  stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size})};
+  stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size,
+    dataSaved:!!DATA_FILE,persistence:DATA_FILE?'file':'memory'})};

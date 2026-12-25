@@ -10,7 +10,7 @@ AI assistant ──MCP──┘        │
                              ├─ backend/src/mcp.js       JSON-RPC: initialize/tools/list/tools/call
                              └─ backend/src/commerce.js  single source of truth
                                   ├─ backend/src/seed.js  deterministic 120 restaurants / 3,000 dishes
-                                  └─ in-memory stores: users, carts, orders
+                                  └─ stores: users, carts, orders → backend/data/twiggy-data.json
 ```
 
 ## Key decisions
@@ -25,8 +25,12 @@ AI assistant ──MCP──┘        │
 3. **Deterministic seed.** A mulberry32 PRNG with a fixed seed generates the
    same 120 restaurants / 3,000 dishes on every boot: evals are reproducible,
    prices/allergens are stable, and there is no database to provision.
-   In-memory stores keep the demo zero-config; swapping in SQLite/Postgres
-   means replacing the Maps in `commerce.js` only.
+   User data (users, profile, carts, orders, DEMO transactions, groups) is
+   saved to `backend/data/twiggy-data.json` with atomic write (temp file +
+   rename), so a server restart does not clear it. The data folder is
+   git-ignored; tests/evals use their own temp file via `TWIGGY_DATA_FILE`.
+   OTPs, reset tokens and bill confirmations are never saved (short-lived).
+   Swapping in SQLite/Postgres means replacing the Maps in `commerce.js` only.
 4. **Money in integer paise, time in IST.** No float rupees anywhere in the
    API; timestamps are ISO strings with `+05:30`.
 5. **Untrusted merchant text is sanitized.** Dish descriptions pass through
@@ -84,9 +88,10 @@ None of those change the tool contracts or guardrail semantics.
 - **Address book** lives on the user; preview uses the chosen/default address.
   **Metrics** are in-process counters (guardrail blocks, orders, revenue) —
   enough for a demo health view; production would export to a metrics system.
-- Trade-off kept throughout: in-memory stores + deterministic seed for a
-  zero-config, reproducible demo; the commerce core is the only file a real
-  DB/payment/email integration would touch. Diagram: `docs/architecture.svg`.
+- Trade-off kept throughout: deterministic seed + one JSON data file for a
+  zero-config, reproducible demo that survives restarts; the commerce core is
+  the only file a real DB/payment/email integration would touch.
+  Diagram: `docs/architecture.svg`.
 
 ## App pages, signature features & money safety (v2026-12-25.17)
 

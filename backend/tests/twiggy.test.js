@@ -1,5 +1,8 @@
 'use strict';
 const test=require('node:test');const assert=require('node:assert');
+// Test apni alag temp data file use kare — asli backend/data file ko haath nahi
+process.env.TWIGGY_DATA_FILE=require('node:path').join(
+  require('node:os').tmpdir(),`twiggy-test-${process.pid}-${Date.now()}.json`);
 const app=require('../src/app');
 let base,server;
 test.before(async()=>{await new Promise(r=>{server=app.listen(0,()=>{base=`http://127.0.0.1:${server.address().port}`;r()})})});
@@ -1145,7 +1148,7 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.2');
+  assert.equal(health.json.version,'2026-12-26.3');
 });
 
 test('payment highlighted simple: pay button band nahi, selected method saaf (TC-56)',async()=>{
@@ -1158,5 +1161,79 @@ test('payment highlighted simple: pay button band nahi, selected method saaf (TC
   assert.ok(html.includes('setPayNote')&&html.includes('Processing demo payment'),'loading + note');
   assert.ok(html.includes('syncPayMethods'),'method sync');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.2');
+  assert.equal(health.json.version,'2026-12-26.3');
+});
+
+test('data save: server restart ke baad login, order, transaction, cart, profile bacha rahe (TC-57)',async()=>{
+  const {spawn}=require('node:child_process');
+  const fs=require('node:fs');const os=require('node:os');const path=require('node:path');
+  const dataFile=path.join(os.tmpdir(),`twiggy-restart-${process.pid}-${Date.now()}.json`);
+  const startServer=()=>new Promise((resolve,reject)=>{
+    const child=spawn(process.execPath,['-e',
+      "const app=require('./src/app');const s=app.listen(0,()=>console.log(s.address().port));"],
+      {cwd:path.join(__dirname,'..'),env:{...process.env,TWIGGY_DATA_FILE:dataFile}});
+    let buf='';const timer=setTimeout(()=>reject(new Error('server start timeout: '+buf)),15000);
+    child.stdout.on('data',d=>{buf+=d;const m=buf.match(/(\d+)/);
+      if(m){clearTimeout(timer);resolve({child,base:`http://127.0.0.1:${m[1]}`});}});
+    child.on('error',e=>{clearTimeout(timer);reject(e);});
+  });
+  const req=async(base,method,p,{token,body}={})=>{
+    const r=await fetch(base+p,{method,headers:{'Content-Type':'application/json',
+      ...(token?{Authorization:'Bearer '+token}:{})},
+      body:body?JSON.stringify(body):undefined});
+    return{status:r.status,json:await r.json().catch(()=>({}))};};
+  let srv=await startServer();
+  try{
+    const email=`restart${Date.now()}@x.in`;
+    let r=await req(srv.base,'POST','/api/auth/register',
+      {body:{name:'Restart User',email,password:'secret1',diet:'veg',budget:5000}});
+    assert.equal(r.status,200);const token=r.json.token;
+    r=await req(srv.base,'PUT','/api/profile',{token,body:{city:'Mumbai',budget:4321}});
+    assert.equal(r.json.city,'Mumbai');
+    const rests=(await req(srv.base,'GET','/api/restaurants?city=Mumbai&limit=5')).json.restaurants;
+    let dish=null;
+    for(const rest of rests){if(!rest.isOpen)continue;
+      const items=(await req(srv.base,'GET',`/api/restaurants/${rest.id}/menu`)).json.items;
+      dish=items.find(d=>d.veg&&d.available);if(dish)break;}
+    assert.ok(dish,'Mumbai veg dish mila');
+    r=await req(srv.base,'POST','/api/cart/items',{token,body:{dishId:dish.id,quantity:2}});
+    assert.equal(r.status,200);
+    const prev=await req(srv.base,'POST','/api/orders/preview',{token,body:{}});
+    assert.equal(prev.status,200);
+    const pay=await req(srv.base,'POST','/api/payment/demo',
+      {token,body:{method:'paytm',confirmation_id:prev.json.confirmation_id}});
+    assert.equal(pay.status,200);
+    const order=await req(srv.base,'POST','/api/orders',
+      {token,body:{confirmation_id:prev.json.confirmation_id,paymentId:pay.json.id}});
+    assert.equal(order.status,200);assert.equal(order.json.status,'placed');
+    const orderId=order.json.id;
+    // order ke baad cart me ek aur dish — restart par cart bhi bacha rahe
+    r=await req(srv.base,'POST','/api/cart/items',{token,body:{dishId:dish.id,quantity:1}});
+    assert.equal(r.json.itemCount,1);
+    assert.ok(fs.existsSync(dataFile),'data file bani');
+    // server band karke dobara chalao — yahi restart hai
+    srv.child.kill('SIGTERM');
+    await new Promise(res=>srv.child.on('exit',res));
+    srv=await startServer();
+    const health=await req(srv.base,'GET','/api/health');
+    assert.equal(health.json.version,'2026-12-26.3');
+    assert.equal(health.json.dataSaved,true);
+    // purana token bhi chale (secret file me save hai)
+    r=await req(srv.base,'GET','/api/profile',{token});
+    assert.equal(r.status,200);assert.equal(r.json.city,'Mumbai');
+    assert.equal(r.json.budget,4321);
+    // password se login bhi chale
+    r=await req(srv.base,'POST','/api/auth/login',{body:{email,password:'secret1'}});
+    assert.equal(r.status,200);const token2=r.json.token;
+    const orders=await req(srv.base,'GET','/api/orders',{token:token2});
+    assert.ok(orders.json.orders.some(o=>o.id===orderId),'order history bachi');
+    const txns=await req(srv.base,'GET','/api/transactions',{token:token2});
+    assert.ok(txns.json.transactions.some(t=>t.orderId===orderId&&t.method==='paytm'),
+      'transaction history bachi');
+    const cart=await req(srv.base,'GET','/api/cart',{token:token2});
+    assert.equal(cart.json.itemCount,1,'cart bacha');
+  }finally{
+    srv.child.kill('SIGTERM');
+    try{fs.unlinkSync(dataFile)}catch{}
+  }
 });

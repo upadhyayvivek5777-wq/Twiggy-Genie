@@ -16,7 +16,7 @@ cd backend
 npm install
 npm run dev
 ```
-Check: `Version: 2026-12-26.2` at http://127.0.0.1:3000
+Check: `Version: 2026-12-26.3` at http://127.0.0.1:3000
 
 Terminal 2 — frontend:
 ```bash
@@ -48,7 +48,7 @@ Demo mobile OTP number: `9876543210` (demo code shows on screen, no real SMS)
 - **🫙 Genie Wish Jar** — one wish, three safe choices.
 - **🍱 Smart Meal Planner** — full meal in your budget.
 - Search, menu, cart, coupon and group order.
-- Order history, transaction history and cancel order.
+- Order history, transaction history and cancel order — saved on this computer, restart ke baad bhi bacha rahe.
 - Voice and Hinglish chat.
 - Profile with diet, allergies, budget and city.
 
@@ -60,7 +60,7 @@ npm test
 npm run eval
 ```
 
-Current: **38/38 tests pass, 78/78 evals pass.**
+Current: **40/40 tests pass, 78/78 evals pass.**
 
 ## Get a test token
 
@@ -105,7 +105,7 @@ evals/      Eval report
 
 ## Honest limits
 
-- Data is in memory. Restart clears demo data.
+- Your account, cart, orders and demo transactions are saved in `backend/data/` on this computer, so a restart does not clear them. Delete that folder to start fresh.
 - Payment, OTP and forgot-password email are DEMO.
 - Google login needs the site address added in Google Cloud.
 

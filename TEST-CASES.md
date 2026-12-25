@@ -67,6 +67,7 @@ aur neeche saaf **Next: … →** button hai.
 | TC-54 | Selection check | Eval token duplicate email/allergen string, MCP tools/list + CORS, restaurant description, profile allergy badal kar preview, track stages | Har baar fresh isolated user, exact 8 tools (koi chhupa alias nahi), CORS header, injection text sanitized, preview par ALLERGEN_BLOCKED, stages PLACED→OUT_FOR_DELIVERY→DELIVERED | Automated + Live |
 | TC-55 | Har page | Splash, Login, Register, Forgot, Google, OTP, Home, Search, AI Chat, Cart, Payment, Tracking, Admin, Profile — har page guide + Genie AI strip + Next, har button handler, duplicate id, JS syntax, English empty/error state | Sab page alag, koi handler missing nahi, duplicate nahi, khali/galti par saaf English message | Automated + Live |
 | TC-56 | Payment highlighted | Bina bill Payment page, method select, Pay dabao, bada bill | Pay button band nahi, dabane par Cart le jaye + saaf message; selected method highlighted ✓ SELECTED; total bada highlighted; loading + note dikhe; double-click block; Yes confirm par order |
+| TC-57 | Data save | Register → profile save → order + Paytm DEMO → cart me dish → server band karke dobara chalao | Login (password + purana token), profile, order history, transaction history aur cart sab bacha rahe; data file `backend/data/` me, git me nahi | Automated + Live |
 | TC-45 | Fresh clone | GitHub se naya clone, `npm ci`, test | Backend test sab pass, frontend install ok | Live (push se pehle) |
 
 ## Kaise chalaye
