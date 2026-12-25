@@ -79,7 +79,7 @@ button.compact{min-height:36px;padding:7px 11px;font-size:13px}.icon-btn{min-wid
 .inline-field{display:flex;gap:9px}.inline-field input{flex:1;min-width:0}
 label{display:block;margin:13px 0 5px;color:var(--mut);font-size:13px;font-weight:650}
 label:first-of-type{margin-top:4px}
-.tabs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;padding:5px;margin-bottom:14px;
+.auth-links{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px}.auth-links button{background:none;border:0;color:#1565c0;box-shadow:none;padding:4px 2px;font-size:14px;text-decoration:underline}.auth-divider{display:flex;align-items:center;gap:12px;margin:18px 0 10px;color:#777;font-size:13px}.auth-divider:before,.auth-divider:after{content:"";height:1px;background:#e0e0e0;flex:1}.tabs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:6px;padding:5px;margin-bottom:14px;
  border:1px solid rgba(255,255,255,.08);border-radius:14px;background:var(--surface3)}
 .tabs button{min-height:40px;padding:8px 6px;background:transparent;color:var(--mut);border:0;box-shadow:none;font-size:13px}
 .tabs button.active{background:var(--acc);color:var(--acc-ink)}
@@ -272,21 +272,14 @@ body{padding-bottom:96px}
  Login first, then search, chat with AI, review your cart, pay with Paytm (DEMO) and track live — step by step, one clear page at a time.</p>
  <div class="next-row"><button type="button" onclick="showView('search')">🔎 Search food →</button>
  <button type="button" class="ghost" onclick="showView('chat')">🧞 Ask the AI</button>
- <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login / Create account</h2><p class="help">Login first, then search for food. One click with Google, or use your email and password.</p>
+ <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login</h2><p class="help" id="accountHelp">Welcome back. Enter your email and password to continue.</p>
   <div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Checking the backend…</div>
-  <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
-  <p class="mut small" id="googleNote" aria-live="polite">Loading Continue with Google…</p>
-  <p class="mut small" style="text-align:center">— or use email —</p>
-  <div class="tabs" role="tablist" aria-label="Account options">
-   <button type="button" role="tab" id="tab-login" onclick="authTab('login')">Login</button>
-   <button type="button" role="tab" id="tab-signup" onclick="authTab('signup')">Create account</button>
-   <button type="button" role="tab" id="tab-forgot" onclick="authTab('forgot')">Forgot password?</button>
-  </div>
   <div id="authMsg" class="auth-msg" aria-live="polite"></div>
   <form id="auth-login" onsubmit="event.preventDefault();doLogin()">
    <label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" value="demo@twiggy.in" placeholder="demo@twiggy.in">
    <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" value="demo1234" placeholder="demo1234">
    <div class="form-action"><button type="submit" id="loginBtn">✅ Login →</button></div>
+   <div class="auth-links"><button type="button" onclick="authTab('signup')">New here? Create account</button><button type="button" onclick="authTab('forgot')">Forgot password?</button></div>
    <div class="demo-box"><b>Demo account is ready</b><br><span class="mut small">demo@twiggy.in / demo1234 — already filled above, just tap Login. Or one click:</span>
    <div class="form-action"><button type="button" class="ghost" onclick="demoLogin()">⚡ Demo login — one click</button></div></div>
   </form>
@@ -296,6 +289,7 @@ body{padding-bottom:96px}
    <label for="su-pass">Password (min 6)</label><input id="su-pass" type="password" autocomplete="new-password">
    <label for="su-pass2">Confirm password</label><input id="su-pass2" type="password" autocomplete="new-password">
    <div class="form-action"><button type="submit" id="signupBtn">✅ Create account →</button></div>
+   <div class="auth-links"><button type="button" onclick="authTab('login')">Already have an account? Login</button></div>
   </form>
   <form id="auth-forgot" class="hidden" onsubmit="event.preventDefault();doForgot()">
    <label for="fp-email">Reset email</label><input id="fp-email" type="email" autocomplete="email">
@@ -304,7 +298,11 @@ body{padding-bottom:96px}
    <label for="fp-token">Reset token (from the demo email)</label><input id="fp-token" autocomplete="one-time-code">
    <label for="fp-newpass">New password</label><input id="fp-newpass" type="password" autocomplete="new-password">
    <div class="form-action"><button type="button" id="resetBtn" onclick="doReset()">✅ Set new password</button></div>
+   <div class="auth-links"><button type="button" onclick="authTab('login')">Back to login</button></div>
   </form>
+  <div class="auth-divider">or continue with</div>
+  <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
+  <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Loading Continue with Google…</p>
   <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview; no real email is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
 <div class="view" id="view-dashboard"><div class="hero" aria-label="Food categories"><button type="button" class="hero-tile h1t" onclick="quickSearch('biryani restaurants')"><span class="big">🍛</span>Biryani</button><button type="button" class="hero-tile h2t" onclick="quickSearch('pure veg restaurants')"><span class="big">🥗</span>Pure Veg</button><button type="button" class="hero-tile h3t" onclick="quickSearch('pizza restaurants')"><span class="big">🍕</span>Pizza</button><button type="button" class="hero-tile h4t" onclick="quickSearch('chinese restaurants')"><span class="big">🍜</span>Chinese</button></div><div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="dashGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
@@ -318,7 +316,7 @@ body{padding-bottom:96px}
  <button type="button" class="ghost" onclick="showView('chat')">🧞 Ask the AI</button>
  <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="guide-title"><h2 id="guide-title">👀 Step by step — from login to order</h2>
   <div class="steps">
-   <div class="step"><span class="num">1</span><span><b>Step 1 — Login / Register:</b> the first page is login. Tap <b>Continue with Google</b>, or login with email and password. New here? Use the <b>Create account</b> tab. Demo: demo@twiggy.in / demo1234.</span></div>
+   <div class="step"><span class="num">1</span><span><b>Step 1 — Login / Register:</b> the first page is login. Tap <b>Continue with Google</b>, or login with email and password. New here? Tap <b>Create account</b> below the form. Demo: demo@twiggy.in / demo1234.</span></div>
    <div class="step"><span class="num">2</span><span><b>Step 2 — Welcome Dashboard:</b> after login, your welcome page opens with your name and city.</span></div>
    <div class="step"><span class="num">3</span><span><b>Step 3 — Search:</b> search for food, or in <b>Step 4 — AI Chat</b> say “I want biryani” (Hinglish works too: “biryani chahiye”) and restaurants will appear.</span></div>
    <div class="step"><span class="num">4</span><span><b>Tap a restaurant</b> — the menu opens; tap a dish to add it to <b>Step 5 — Cart</b>.</span></div>
@@ -508,7 +506,7 @@ async function loadProfile(fill=true){await ensureToken();try{user=await api('/a
  const pref=await api('/api/preferences');
  $('pref').textContent=pref.usual?('Usual: '+pref.usual.restaurantName+' · '+pref.orderCount+' past order(s)'):'';
  }catch(e){token=null;localStorage.removeItem('tg_token');await ensureToken();}}
-function authTab(t){['login','signup','forgot'].forEach(x=>{$('auth-'+x).classList.toggle('hidden',x!==t);$('tab-'+x).classList.toggle('active',x===t);$('tab-'+x).setAttribute('aria-selected',x===t?'true':'false')})}
+function authTab(t){['login','signup','forgot'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password'};const helps={login:'Welcome back. Enter your email and password to continue.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
 async function onGoogleCredential(response){try{
  const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential})});
  token=j.token;localStorage.setItem('tg_token',token);
@@ -556,7 +554,7 @@ async function doForgot(){const email=$('fp-email').value.trim().toLowerCase();
  finally{btn.disabled=false;btn.textContent='Send reset code →'}}
 async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value){authMsg('❌ Enter the reset code and a new password.','err');return}
  try{const j=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:$('fp-token').value.trim(),newPassword:$('fp-newpass').value})});
-  authMsg('✅ '+j.message+' Now login from the Login tab.','ok');authTab('login');
+  authMsg('✅ '+j.message+' Now login below.','ok');authTab('login');
  }catch(e){authMsg('❌ Could not set password: '+e.message,'err')}}
 function logout(){token=null;localStorage.removeItem('tg_token');location.reload()}
 function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c&&c.itemCount?'('+c.itemCount+')':'';const bb=$('cartBadgeBottom');if(bb){bb.textContent=c&&c.itemCount?c.itemCount:'';bb.classList.toggle('hidden',!(c&&c.itemCount))}$('clearCartBtn').disabled=!c||!c.items.length;
