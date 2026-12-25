@@ -702,6 +702,17 @@ function placeOrder(u,args={}){
       throw err(422,'PAYMENT_INVALID','The demo payment does not match this bill. Go back to Cart, tap Checkout for a fresh bill, then pay again.');
   }
   confirmations.delete(confirmation_id); // single-use
+  // Chat/MCP se order: payment page nahi aaya, phir bhi transaction history
+  // me record bane — Cash on Delivery (DEMO), paisa kata nahi dikhega.
+  if(!payment){
+    payment={id:`pay_demo_${String(++paymentSeq).padStart(4,'0')}`,userId:u.id,
+      confirmationId:confirmation_id,method:'cod',
+      provider:'Cash on Delivery (DEMO) — ordered via Genie chat',
+      amountPaise:preview.totalPaise,currency:'INR',demo:true,used:false,
+      orderId:null,status:'demo_cod',createdAt:istNow(),
+      message:'This is a DEMO transaction — no real money was charged.'};
+    payments.set(payment.id,payment);
+  }
   // Payment tabhi "paid" banta hai jab order asal me ban jaye — usse pehle pending.
   if(payment)payment.status=payment.method==='cod'?'demo_cod':'demo_paid';
   const o={id:`order_${String(++orderSeq).padStart(4,'0')}`,userId:u.id,

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T17:22:02.800Z",
+  "generatedAt": "2026-12-25T17:25:53.653Z",
   "total": 78,
   "passed": 78,
   "failed": 0,
@@ -102,7 +102,7 @@
     {
       "name": "chat: confirm places order",
       "pass": true,
-      "detail": "Order placed! order_0001 from Flavour North Wala, total ₹721.35. ETA about 36 minutes. Live tracking shuru ho gaya hai."
+      "detail": "Order placed! order_0001 from Flavour North Wala, total ₹721.35. ETA about 36 minutes. Live tracking shuru ho gaya hai. Payment is Cash on Delivery (DEMO) — no real money was charged, and the transact"
     },
     {
       "name": "chat: order status",
@@ -182,7 +182,7 @@
     {
       "name": "mcp: place_order",
       "pass": true,
-      "detail": "{\"id\":\"order_0002\",\"userId\":\"user_6\",\"payment\":null,\"restaurantId\":\"rest_067\",\"restaurantName\":\"Green Chinese Bites\",\"it"
+      "detail": "{\"id\":\"order_0002\",\"userId\":\"user_6\",\"payment\":{\"id\":\"pay_demo_0002\",\"provider\":\"Cash on Delivery (DEMO) — ordered via G"
     },
     {
       "name": "mcp: track_order",

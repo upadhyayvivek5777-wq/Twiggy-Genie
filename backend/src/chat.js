@@ -50,7 +50,7 @@ function handleMessage(u,raw){
         ||(r.error.code==='HIGH_VALUE_CONFIRMATION_REQUIRED'&&s.highValue));i++)
         r=toolSafe(events,u,'place_order',{confirmation_id:s.confirmationId});
       if(r.ok){s.lastOrderId=r.result.id;s.overBudget=false;
-        say(`Order placed! ${r.result.id} from ${r.result.restaurantName}, total ${inr(r.result.totalPaise)}. ETA about ${r.result.etaMins} minutes. Live tracking shuru ho gaya hai.`);
+        say(`Order placed! ${r.result.id} from ${r.result.restaurantName}, total ${inr(r.result.totalPaise)}. ETA about ${r.result.etaMins} minutes. Live tracking shuru ho gaya hai. Payment is Cash on Delivery (DEMO) — no real money was charged, and the transaction is saved in Profile → Transaction history.`);
         events.push({type:'tracking',tracking:C.trackOrder(u,r.result.id)});
         cartEvent();
       }else say(r.error.message);

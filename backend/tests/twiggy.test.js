@@ -957,3 +957,65 @@ test('payment fix: pending until order, one record per bill, confirm guidance',a
   const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(()=>new Function(script),'frontend JS syntax sahi ho');
 });
+
+test('teen raaste order: search, AI chat, Wish Jar — sab PLACED + transaction',async()=>{
+  const token=await evalUser({diet:'any',allergens:[],city:'Lucknow',budget:10000});
+  async function payOrder(){
+    const pv=await preview(token);
+    const pay=await call('POST','/api/payment/demo',{token,
+      body:{confirmation_id:pv.confirmation_id,method:'paytm'}});
+    const ord=await call('POST','/api/orders',{token,
+      body:{confirmation_id:pv.confirmation_id,paymentId:pay.json.id}});
+    assert.equal(ord.status,200,JSON.stringify(ord.json));
+    assert.equal(ord.json.status,'placed');return ord.json;
+  }
+  // (a) Search -> menu -> dish -> cart -> payment -> order
+  const rests=(await call('GET','/api/restaurants?query=biryani&city=Lucknow')).json.restaurants;
+  assert.ok(rests.length>0);
+  const menu=(await call('GET',`/api/restaurants/${rests[0].id}/menu`)).json.items;
+  const dish=menu.find(d=>d.veg)||menu[0];
+  let r=await call('POST','/api/cart/items',{token,body:{dishId:dish.id,quantity:2}});
+  assert.equal(r.status,200);
+  const o1=await payOrder();
+  // (b) AI chat -> add -> checkout -> yes -> order (transaction bhi bane)
+  async function chat(msg){
+    const res=await fetch(base+'/api/chat',{method:'POST',
+      headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({message:msg})});
+    assert.equal(res.status,200);return res.text();
+  }
+  await chat('biryani chahiye');await chat('show menu');
+  await chat('add 3 Paneer Butter Masala');
+  const cart=(await call('GET','/api/cart',{token})).json;
+  assert.ok(cart.items.length>0,'chat se cart me add ho');
+  await chat('checkout');
+  const yes=await chat('yes');
+  assert.match(yes,/Order placed!/);
+  assert.match(yes,/Transaction history/);
+  const orders=(await call('GET','/api/orders',{token})).json.orders;
+  const o2=orders.find(o=>o.id!==o1.id&&o.status==='placed');
+  assert.ok(o2,'chat order placed mile');
+  assert.ok(o2.payment&&o2.payment.id,'chat order par payment record ho');
+  assert.equal(o2.payment.method,'cod');
+  // (c) Wish Jar -> choice -> cart -> payment -> order
+  const jar=await call('POST','/api/wish-jar',{token,
+    body:{wish:'biryani',budgetRupees:600,people:2,city:'Lucknow'}});
+  assert.equal(jar.status,200);assert.equal(jar.json.choices.length,3);
+  const ch=jar.json.choices[0];
+  r=await call('POST','/api/cart/items',{token,body:{dishId:ch.id,quantity:ch.qty}});
+  assert.equal(r.status,200);
+  const o3=await payOrder();
+  // Teeno order: tracking + transaction history + admin
+  const tx=(await call('GET','/api/transactions',{token})).json;
+  for(const o of [o1,o2,o3]){
+    const track=await call('GET',`/api/orders/${o.id}/track`,{token});
+    assert.equal(track.status,200);assert.equal(track.json.statusCode,'PLACED');
+    assert.ok(tx.transactions.some(t=>t.orderId===o.id),
+      o.id+' ki transaction history ho');
+  }
+  const demo=await call('POST','/api/auth/login',
+    {body:{email:'demo@twiggy.in',password:'demo1234'}});
+  const admin=(await call('GET','/api/admin/overview',{token:demo.json.token})).json;
+  for(const o of [o1,o2,o3])
+    assert.ok(admin.recentOrders.some(x=>x.id===o.id),'admin me '+o.id);
+});
