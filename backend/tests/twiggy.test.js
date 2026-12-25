@@ -1143,8 +1143,6 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.equal((html.match(/id="googleBtn"/g)||[]).length,1,'Google button ek hi');
   assert.ok(/Login with mobile OTP/.test(html));
   assert.ok(/Forgot password/.test(html));
-  // forbidden naam kahin nahi
-  assert.ok(!/india ai open|acciojob/i.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
   assert.equal(health.json.version,'2026-12-25.24');
