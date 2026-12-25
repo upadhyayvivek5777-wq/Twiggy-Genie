@@ -496,7 +496,7 @@ test('auth UI has register/login/forgot/google once each',async()=>{
   const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
   for(const k of ['Continue with Google','google.accounts.id.renderButton',"text:'continue_with'",
     '/api/auth/google','/api/auth/register','/api/auth/login','/api/auth/forgot-password',
-    '/api/auth/reset-password','su-pass2','Forgot password'])assert.ok(html.includes(k),k);
+    '/api/auth/reset-password','su-pass2','Password bhool gaye?','id="authMsg"','id="backendStatus"','demoLogin','Backend band hai'])assert.ok(html.includes(k),k);
   assert.equal((html.match(/id="googleBtn"/g)||[]).length,1);
 });
 test('step pages, paytm DEMO payment, admin overview, white UI, location',async()=>{

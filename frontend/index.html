@@ -168,6 +168,16 @@ button.ghost:hover:not(:disabled){color:#b85c00}
 .stat{background:#fffaf3;border-color:#f3e2cd}.stat b{color:#b85c00}
 .paytm-panel{background:#ffffff;border-color:#d7ecf7}
 .pay-method{background:#ffffff;border-color:#e3d5c2;color:var(--txt)}
+.auth-msg{display:none;margin:14px 0 0;padding:13px 15px;border-radius:14px;font-size:15px;font-weight:700;line-height:1.45}
+.auth-msg.show{display:block}.auth-msg.ok{background:#e7f8ee;border:1px solid #9fe3b8;color:#126b36}
+.auth-msg.err{background:#ffecec;border:1px solid #ffb3b3;color:#9c1c1c}
+.auth-msg.info{background:#fff3e0;border:1px solid #f0c98f;color:#8a5200}
+.backend-status{margin:0 0 14px;padding:11px 14px;border-radius:14px;font-size:14px;font-weight:700}
+.backend-status.ok{background:#e7f8ee;border:1px solid #9fe3b8;color:#126b36}
+.backend-status.err{background:#ffecec;border:1px solid #ffb3b3;color:#9c1c1c}
+.backend-status.info{background:#fff3e0;border:1px solid #f0c98f;color:#8a5200}
+.demo-box{margin-top:14px;padding:14px;border:2px dashed #f0b26b;border-radius:16px;background:#fffaf3;text-align:center}
+.demo-box button{width:100%;font-size:16px;padding:14px}
 .loc-row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;margin-top:14px}
 .loc-row select{width:auto;min-width:180px;font-weight:700}
 @media print{
@@ -207,35 +217,39 @@ button.ghost:hover:not(:disabled){color:#b85c00}
  Pehle login/register, fir search, AI chat, cart, Paytm (DEMO) payment aur live tracking — sab step by step, alag-alag page par.</p>
  <div class="next-row"><button type="button" onclick="showView('search')">🔎 Khana search karo →</button>
  <button type="button" class="ghost" onclick="showView('chat')">🧞 AI se bolo</button>
- <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Account — login / sign up</h2><p class="help">Google se ek click me login karo, ya email se login / naya account banao.</p>
+ <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login karo / Naya account banao</h2><p class="help">Pehle login karo, fir khana search hoga. Google se ek click, ya email + password se login karo.</p>
+  <div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Backend check ho raha hai…</div>
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <p class="mut small" id="googleNote" aria-live="polite">Continue with Google load ho raha hai…</p>
   <p class="mut small" style="text-align:center">— ya email se —</p>
   <div class="tabs" role="tablist" aria-label="Account options">
-   <button type="button" role="tab" id="tab-login" onclick="authTab('login')">Login</button>
-   <button type="button" role="tab" id="tab-signup" onclick="authTab('signup')">Sign up</button>
-   <button type="button" role="tab" id="tab-forgot" onclick="authTab('forgot')">Forgot password</button>
+   <button type="button" role="tab" id="tab-login" onclick="authTab('login')">Login karo</button>
+   <button type="button" role="tab" id="tab-signup" onclick="authTab('signup')">Naya account</button>
+   <button type="button" role="tab" id="tab-forgot" onclick="authTab('forgot')">Password bhool gaye?</button>
   </div>
-  <div id="auth-login">
-   <label for="li-email">Login email</label><input id="li-email" type="email" autocomplete="email">
-   <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password">
-   <div class="form-action"><button type="button" onclick="doLogin()">Login karo →</button></div>
-  </div>
-  <div id="auth-signup" class="hidden">
+  <div id="authMsg" class="auth-msg" aria-live="polite"></div>
+  <form id="auth-login" onsubmit="event.preventDefault();doLogin()">
+   <label for="li-email">Email likho</label><input id="li-email" type="email" autocomplete="email" value="demo@twiggy.in" placeholder="demo@twiggy.in">
+   <label for="li-pass">Password likho</label><input id="li-pass" type="password" autocomplete="current-password" value="demo1234" placeholder="demo1234">
+   <div class="form-action"><button type="submit" id="loginBtn">✅ Login karo →</button></div>
+   <div class="demo-box"><b>Demo account ready hai</b><br><span class="mut small">demo@twiggy.in / demo1234 — upar bhar diya hai, bas Login dabao. Ya ek click:</span>
+   <div class="form-action"><button type="button" class="ghost" onclick="demoLogin()">⚡ Demo login — ek click</button></div></div>
+  </form>
+  <form id="auth-signup" class="hidden" onsubmit="event.preventDefault();doSignup()">
    <label for="su-name">Account name</label><input id="su-name" autocomplete="name">
    <label for="su-email">Signup email</label><input id="su-email" type="email" autocomplete="email">
    <label for="su-pass">Password (min 6)</label><input id="su-pass" type="password" autocomplete="new-password">
    <label for="su-pass2">Password dobara likho</label><input id="su-pass2" type="password" autocomplete="new-password">
-   <div class="form-action"><button type="button" onclick="doSignup()">Create account</button></div>
-  </div>
-  <div id="auth-forgot" class="hidden">
+   <div class="form-action"><button type="submit" id="signupBtn">✅ Naya account banao →</button></div>
+  </form>
+  <form id="auth-forgot" class="hidden" onsubmit="event.preventDefault();doForgot()">
    <label for="fp-email">Reset email</label><input id="fp-email" type="email" autocomplete="email">
-   <div class="form-action"><button type="button" onclick="doForgot()">Send reset link</button></div>
+   <div class="form-action"><button type="submit" id="forgotBtn">Reset code bhejo →</button></div>
    <p class="note" id="fp-note" aria-live="polite"></p>
    <label for="fp-token">Reset token (demo email se)</label><input id="fp-token" autocomplete="one-time-code">
    <label for="fp-newpass">New password</label><input id="fp-newpass" type="password" autocomplete="new-password">
-   <div class="form-action"><button type="button" onclick="doReset()">Set new password</button></div>
-  </div>
+   <div class="form-action"><button type="button" id="resetBtn" onclick="doReset()">✅ Naya password set karo</button></div>
+  </form>
   <p class="mut small">Password hashed save hota hai. Forgot-password me dev demo email preview dikhta hai; real email nahi jata.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ Tum login ho — Welcome Dashboard par jao →</button><button type="button" class="ghost" onclick="showView('search')">Guest me search dekho →</button></div></div></div>
 <div class="view" id="view-dashboard"><div class="hero" aria-label="Khana categories"><button type="button" class="hero-tile h1t" onclick="quickSearch('biryani chahiye')"><span class="big">🍛</span>Biryani</button><button type="button" class="hero-tile h2t" onclick="quickSearch('pure veg restaurants')"><span class="big">🥗</span>Pure Veg</button><button type="button" class="hero-tile h3t" onclick="quickSearch('pizza chahiye')"><span class="big">🍕</span>Pizza</button><button type="button" class="hero-tile h4t" onclick="quickSearch('chinese chahiye')"><span class="big">🍜</span>Chinese</button></div><div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="dashGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
@@ -379,8 +393,18 @@ const foodEmoji=t=>{t=String(t||'').toLowerCase();
  if(/paneer|veg|salad/.test(t))return '🥗'; if(/chicken|kebab|tandoor/.test(t))return '🍗';
  return '🍽️'};
 function add(cls,text){const d=document.createElement('div');d.className=cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
-async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'Request failed');return j}
+async function api(path,opts={}){let r;
+ try{r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}})}
+ catch(e){throw new Error('Backend band hai. Backend terminal me npm run dev chalao, fir dobara try karo.')}
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error((j.error&&j.error.message)||'Kuch galat ho gaya. Dobara try karo.');return j}
+function authMsg(text,kind='info'){const el=$('authMsg');if(!el)return;el.textContent=text;el.className='auth-msg show '+kind}
+async function checkBackend(){const el=$('backendStatus');if(!el)return;
+ try{const h=await api('/api/health');
+  el.className='backend-status ok';el.textContent='✅ Backend chal raha hai · Version '+h.version+' — ab login karo.';
+ }catch(e){el.className='backend-status err';
+  el.textContent='❌ Backend band hai. Backend folder me npm run dev chalao, fir page refresh karo.'}}
+checkBackend();
 async function ensureToken(){if(token)return;
  const j=await api('/api/eval/token',{method:'POST',body:JSON.stringify({diet:'nonveg',allergens:[],city:'Lucknow',budget:500})});
  token=j.token;localStorage.setItem('tg_token',token);}
@@ -400,8 +424,8 @@ function authTab(t){['login','signup','forgot'].forEach(x=>{$('auth-'+x).classLi
 async function onGoogleCredential(response){try{
  const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential})});
  token=j.token;localStorage.setItem('tg_token',token);
- add('msg bot','✅ Google se login ho gaya: '+(j.user.name||j.user.email));await loadProfile();showView('dashboard');
-}catch(e){add('msg bot','Google login nahi hua. Email se login try karo. ('+e.message+')')}}
+ authMsg('✅ Google se login ho gaya: '+(j.user.name||j.user.email),'ok');await loadProfile();showView('dashboard');
+}catch(e){authMsg('❌ Google login nahi hua. Email se login try karo. ('+e.message+')','err')}}
 async function initGoogle(){try{
  const cfg=await api('/api/config');
  if(!cfg.googleClientId){$('googleNote').textContent='Google login abhi set nahi hai. Email se login karo.';return}
@@ -414,15 +438,38 @@ async function initGoogle(){try{
 }catch(e){$('googleNote').textContent='Google login load nahi hua. Email se login karo.'}}
 initGoogle();
 authTab('login');
-async function doLogin(){try{const j=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('li-email').value,password:$('li-pass').value})});
- token=j.token;localStorage.setItem('tg_token',token);await loadProfile();add('msg bot','Welcome back, '+j.user.name+'! Login ho gaya.');showView('dashboard')}catch(e){add('msg bot',e.message)}}
-async function doSignup(){if($('su-pass').value!==$('su-pass2').value){add('msg bot','Dono password ek jaise nahi hain. Dobara likho.');return}try{const j=await api('/api/auth/register',{method:'POST',body:JSON.stringify({name:$('su-name').value,email:$('su-email').value,password:$('su-pass').value})});
- token=j.token;localStorage.setItem('tg_token',token);await loadProfile();add('msg bot','Account ban gaya, '+j.user.name+'! Ab khana order karo.');showView('dashboard')}catch(e){add('msg bot',e.message)}}
-async function doForgot(){try{const j=await api('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email:$('fp-email').value})});
- $('fp-note').textContent=j.message+(j.demoEmail?('\n\n📧 DEMO EMAIL (no real email sent)\nTo: '+j.demoEmail.to+'\nReset token neeche bhar diya hai.'+'\nExpires in '+j.demoEmail.expiresInMins+' min'):'');
- if(j.demoEmail)$('fp-token').value=j.demoEmail.resetToken;}catch(e){add('msg bot',e.message)}}
-async function doReset(){try{const j=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:$('fp-token').value,newPassword:$('fp-newpass').value})});
- add('msg bot',j.message);authTab('login');}catch(e){add('msg bot',e.message)}}
+async function doLogin(){const email=$('li-email').value.trim().toLowerCase(),pass=$('li-pass').value;
+ if(!email||!pass){authMsg('❌ Email aur password dono likho. Demo: demo@twiggy.in / demo1234','err');return}
+ const btn=$('loginBtn');btn.disabled=true;btn.textContent='⏳ Login ho raha hai…';authMsg('⏳ Login ho raha hai…','info');
+ try{const j=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email,password:pass})});
+  token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
+  authMsg('✅ Login ho gaya! Welcome, '+j.user.name+' 🎉','ok');checkBackend();showView('dashboard');
+ }catch(e){authMsg('❌ Login nahi hua: '+(e.message==='Invalid email or password'?'Email ya password galat hai. Demo: demo@twiggy.in / demo1234':e.message),'err');checkBackend()}
+ finally{btn.disabled=false;btn.textContent='✅ Login karo →'}}
+async function demoLogin(){$('li-email').value='demo@twiggy.in';$('li-pass').value='demo1234';await doLogin()}
+async function doSignup(){const name=$('su-name').value.trim(),email=$('su-email').value.trim().toLowerCase();
+ if(!name||!email||!$('su-pass').value){authMsg('❌ Naam, email aur password — teeno likho.','err');return}
+ if($('su-pass').value.length<6){authMsg('❌ Password kam se kam 6 letter ka rakho.','err');return}
+ if($('su-pass').value!==$('su-pass2').value){authMsg('❌ Dono password ek jaise nahi hain. Dobara likho.','err');return}
+ const btn=$('signupBtn');btn.disabled=true;btn.textContent='⏳ Account ban raha hai…';
+ try{const j=await api('/api/auth/register',{method:'POST',body:JSON.stringify({name,email,password:$('su-pass').value})});
+  token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
+  authMsg('✅ Account ban gaya! Welcome, '+j.user.name+' 🎉','ok');showView('dashboard');
+ }catch(e){authMsg('❌ Account nahi bana: '+e.message,'err')}
+ finally{btn.disabled=false;btn.textContent='✅ Naya account banao →'}}
+async function doForgot(){const email=$('fp-email').value.trim().toLowerCase();
+ if(!email){authMsg('❌ Pehle apna email likho.','err');return}
+ const btn=$('forgotBtn');btn.disabled=true;btn.textContent='⏳ Code bhej raha hai…';
+ try{const j=await api('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email})});
+  $('fp-note').textContent=j.message+(j.demoEmail?('\n\n📧 DEMO EMAIL (asli email nahi gaya)\nTo: '+j.demoEmail.to+'\nReset code neeche bhar diya hai.'+'\nCode '+j.demoEmail.expiresInMins+' minute chalega'):'');
+  if(j.demoEmail)$('fp-token').value=j.demoEmail.resetToken;
+  authMsg('✅ Reset code aa gaya, neeche bhar diya hai. Naya password likh kar set karo.','ok');
+ }catch(e){authMsg('❌ '+e.message,'err')}
+ finally{btn.disabled=false;btn.textContent='Reset code bhejo →'}}
+async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value){authMsg('❌ Reset code aur naya password dono likho.','err');return}
+ try{const j=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:$('fp-token').value.trim(),newPassword:$('fp-newpass').value})});
+  authMsg('✅ '+j.message+' Ab Login tab se login karo.','ok');authTab('login');
+ }catch(e){authMsg('❌ Password set nahi hua: '+e.message,'err')}}
 function logout(){token=null;localStorage.removeItem('tg_token');location.reload()}
 function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c&&c.itemCount?'('+c.itemCount+')':'';$('clearCartBtn').disabled=!c||!c.items.length;
  if(!c||!c.items.length){cartEl.innerHTML='<p class="empty">Cart empty hai. Chat me dish bolo.</p>';return}

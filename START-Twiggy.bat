@@ -11,7 +11,7 @@ echo ============================================
 echo Twiggy Genie start ho raha hai...
 echo Backend:  backend folder, npm run dev, http://127.0.0.1:3000
 echo Frontend: frontend folder, npm run dev, http://127.0.0.1:5173
-echo Version: 2026-12-25.5
+echo Version: 2026-12-25.6
 echo ============================================
 where node >nul 2>&1
 if errorlevel 1 (

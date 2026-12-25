@@ -94,7 +94,7 @@ function register(body={}){
 function login(body={}){
   const id=body.email?byEmail.get(String(body.email).trim().toLowerCase()):null;
   const u=id?users.get(id):null;
-  if(!u||!verifyPassword(body.password,u.passwordHash))throw err(401,'INVALID_CREDENTIALS','Invalid email or password');
+  if(!u||!verifyPassword(body.password,u.passwordHash))throw err(401,'INVALID_CREDENTIALS','Email ya password galat hai. Demo: demo@twiggy.in / demo1234');
   return{token:issueToken(u),user:publicProfile(u)};
 }
 // Continue with Google: verified Google profile -> create, link, or return.
