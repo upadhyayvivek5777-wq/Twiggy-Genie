@@ -239,6 +239,63 @@ body{padding-bottom:96px}
 .profile-row b{color:#b85c00}
 @media(max-width:760px){.stepper{display:none}header .sub{display:none}}
 @media print{.bottom-nav,#splash{display:none!important}body{padding-bottom:0}}
+/* ===== Marketplace app design: pink theme, search, circles, banner, grid ===== */
+:root{--acc:#f43397;--acc-hover:#ff5cad;--acc-ink:#ffffff;--pink:#f43397;--pink-dark:#c2187a;
+ --line:#f6d7e8;--mut:#7a6472;--focus:#f43397;--shadow:0 12px 30px rgba(244,51,151,.10)}
+body{background:linear-gradient(180deg,#fff0f7,#ffffff 340px);color:#2b1a24}
+h1{background:linear-gradient(90deg,#c2187a,#f43397 60%,#7b2ff7);-webkit-background-clip:text;background-clip:text}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid #f6d7e8;padding-bottom:10px}
+.logo{background:linear-gradient(145deg,#ff5cad,#f43397);box-shadow:0 10px 26px rgba(244,51,151,.30)}
+button{background:linear-gradient(145deg,#ff5cad,#f43397);color:#fff;box-shadow:0 8px 20px rgba(244,51,151,.22)}
+button.ghost{background:#fff;color:#c2187a;border:1px solid #f6c3dd}
+button.ghost:hover:not(:disabled){border-color:#f43397;color:#c2187a}
+.card{border:1px solid #f6d7e8;border-radius:16px}
+input,select{border-color:#efc4da}input:focus,select:focus{border-color:#f43397;box-shadow:0 0 0 3px rgba(244,51,151,.15)}
+.chip{border-color:#f6c3dd;color:#8a2a5e}.chip:hover{border-color:#f43397;color:#c2187a}
+.stepper button{border-color:#f6d7e8}.stepper button.active{background:linear-gradient(145deg,#ff5cad,#f43397);color:#fff}
+.bottom-nav{border-color:#f6d7e8;box-shadow:0 18px 44px rgba(194,24,122,.20)}
+.bottom-nav button.active{background:#ffe3f1;color:#c2187a}
+.nav-badge{background:#f43397}.bottom-nav button.active .nav-badge{background:#f43397;color:#fff}
+#splash{background:radial-gradient(700px 460px at 50% -10%,rgba(244,51,151,.30),transparent 65%),linear-gradient(165deg,#ffe3f1,#ffffff 60%)}
+#splash .splash-logo{background:linear-gradient(145deg,#ff5cad,#f43397);box-shadow:0 22px 48px rgba(244,51,151,.35)}
+#splash h2{background:linear-gradient(90deg,#c2187a,#f43397 60%,#7b2ff7);-webkit-background-clip:text;background-clip:text}
+.splash-bar{background:#ffd7ea}.splash-bar i{background:linear-gradient(90deg,#f43397,#7b2ff7)}
+.me{background:linear-gradient(145deg,#ff5cad,#f43397);color:#fff}
+.eyebrow{color:#c2187a}.note{color:#c2187a}code{color:#c2187a}
+.top-search{flex:1 1 100%;display:flex;gap:8px;align-items:center}
+.top-search .search-box{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #efc4da;border-radius:999px;padding:0 6px 0 16px;min-height:48px}
+.top-search .search-box:focus-within{border-color:#f43397;box-shadow:0 0 0 3px rgba(244,51,151,.15)}
+.top-search input{border:0;box-shadow:none!important;min-height:44px;padding:8px 2px;background:transparent}
+.top-search .search-go{border-radius:999px;padding:10px 20px}
+.top-search .ai-go{border-radius:999px;white-space:nowrap}
+.cat-row{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none}
+.cat-row::-webkit-scrollbar{display:none}
+.cat{flex:0 0 auto;width:82px;background:none;border:0;box-shadow:none;color:#2b1a24;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.cat .circle{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:34px;border:2px solid #ffd7ea;transition:transform .15s,box-shadow .15s}
+.cat:hover .circle{transform:translateY(-3px) scale(1.04);box-shadow:0 12px 24px rgba(244,51,151,.20)}
+.offer-banner{width:100%;text-align:left;border-radius:18px;padding:20px 22px;color:#fff;border:0;
+ background:linear-gradient(100deg,#c2187a,#f43397 55%,#7b2ff7);box-shadow:0 16px 36px rgba(194,24,122,.28);margin:2px 0 16px}
+.offer-banner b{font-size:clamp(19px,3vw,26px);display:block;letter-spacing:-.01em}
+.offer-banner span{font-size:14px;opacity:.95}
+.offer-banner .offer-chip{display:inline-block;margin-top:10px;background:#fff;color:#c2187a;font-weight:900;border-radius:999px;padding:5px 14px;font-size:13px}
+.grid-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
+.grid-head h2{font-size:21px}
+.rest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:18px}
+.rest-card{background:#fff;border:1px solid #f6d7e8;border-radius:16px;overflow:hidden;text-align:left;padding:0;color:#2b1a24;
+ box-shadow:0 8px 22px rgba(194,24,122,.07);display:flex;flex-direction:column}
+.rest-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(194,24,122,.16)}
+.rest-thumb{height:118px;display:grid;place-items:center;font-size:56px;position:relative}
+.rest-thumb .veg-badge{position:absolute;top:10px;left:10px;background:#1a9e4b;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px}
+.rest-thumb .open-badge{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.94);color:#c2187a;font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px}
+.rest-body{padding:13px 15px 15px;display:grid;gap:5px}
+.rest-name{font-weight:850;font-size:16px;line-height:1.25}
+.rest-meta{color:#7a6472;font-size:13px}
+.rest-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700}
+.rating{background:#1a9e4b;color:#fff;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:900}
+.price-pink{color:#c2187a;font-weight:900}
+@media(max-width:640px){.rest-grid{grid-template-columns:repeat(2,1fr);gap:10px}.rest-thumb{height:92px;font-size:44px}
+ .top-search .ai-go{display:none}.cat{width:72px}.cat .circle{width:60px;height:60px;font-size:30px}}
+
 </style></head><body>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
  <div class="splash-logo" aria-hidden="true">🧞</div>
@@ -254,6 +311,13 @@ body{padding-bottom:96px}
  <div class="spacer"></div><span id="who" class="who">Guest</span>
  <button type="button" class="ghost" id="speakBtn" onclick="toggleSpeak()" aria-pressed="false">🔇 Voice reply</button>
  <button type="button" class="ghost hidden" id="logoutBtn" onclick="logout()">Logout</button>
+ <form class="top-search" id="topSearchForm" role="search">
+  <div class="search-box"><span aria-hidden="true">🔎</span>
+  <label class="hidden" for="topSearchInput">Search food or restaurants</label>
+  <input id="topSearchInput" placeholder="Search biryani, pizza, restaurants…" autocomplete="off">
+  <button type="submit" class="search-go">Search</button></div>
+  <button type="button" class="ghost ai-go" onclick="showView('chat')">🧞 Ask AI</button>
+ </form>
 </header>
 <nav class="stepper" aria-label="Order steps">
  <button type="button" data-step="login" onclick="showView('login')">1 🔐 Login / Register</button>
@@ -304,7 +368,16 @@ body{padding-bottom:96px}
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Loading Continue with Google…</p>
   <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview; no real email is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
-<div class="view" id="view-dashboard"><div class="hero" aria-label="Food categories"><button type="button" class="hero-tile h1t" onclick="quickSearch('biryani restaurants')"><span class="big">🍛</span>Biryani</button><button type="button" class="hero-tile h2t" onclick="quickSearch('pure veg restaurants')"><span class="big">🥗</span>Pure Veg</button><button type="button" class="hero-tile h3t" onclick="quickSearch('pizza restaurants')"><span class="big">🍕</span>Pizza</button><button type="button" class="hero-tile h4t" onclick="quickSearch('chinese restaurants')"><span class="big">🍜</span>Chinese</button></div><div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
+<div class="view" id="view-dashboard">
+<div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#ffe3f1">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
+<button type="button" class="offer-banner" onclick="showView('cart')" aria-label="Offers, go to cart">
+ <b>🎉 Big food offers, demo prices!</b>
+ <span>GENIE10: 10% off up to ₹150 · FIRST50: 50% off up to ₹120 · FREEDEL: free delivery — demo coupons, no real money.</span><br>
+ <span class="offer-chip">Apply coupon in Cart →</span></button>
+<div class="grid-head"><h2>🍽️ Popular near you in <span id="gridCity">Lucknow</span></h2>
+<span class="mut small">Tap a restaurant card — Genie AI will open it in chat</span></div>
+<div class="rest-grid" id="homeGrid" aria-label="Restaurants near you"><p class="empty">Loading restaurants…</p></div>
+<div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="dashGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
  <p class="help">Order food safely with an AI assistant — within your diet, allergy and budget rules.<br>
  Login first, then search, chat with AI, review your cart, pay with Paytm (DEMO) and track live — step by step, one clear page at a time.</p>
@@ -759,13 +832,32 @@ function showView(name){currentView=name;
  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===NAVMAP[name]));
  window.scrollTo({top:0,behavior:'smooth'});
  if(name==='admin')loadAdmin();
+ if(name==='dashboard')loadHomeGrid();
  if(name==='dashboard'&&user&&user.email)$('dashGreeting').textContent='Welcome, '+user.name+'! 🎉';
 }
 let myCity='Lucknow';
-function setCityUI(c){if(!c)return;myCity=c;const s=$('locSelect');if(s)s.value=c;const t=$('locText');if(t)t.textContent=c}
+function setCityUI(c){if(!c)return;myCity=c;const gc=$('gridCity');if(gc)gc.textContent=c;const s=$('locSelect');if(s)s.value=c;const t=$('locText');if(t)t.textContent=c}
 async function saveLocation(){const c=$('locSelect').value;setCityUI(c);
  try{await ensureToken();await api('/api/profile',{method:'PUT',body:JSON.stringify({city:c})});
  add('msg bot','📍 Location set: '+c+'. The AI will search restaurants here.')}catch(e){add('msg bot',e.message)}}
+
+const thumbBg=['linear-gradient(145deg,#ffe3c2,#fff3e0)','linear-gradient(145deg,#ffd9ec,#fff0f6)','linear-gradient(145deg,#d2efff,#eef8ff)','linear-gradient(145deg,#d3f2dd,#eefaf1)','linear-gradient(145deg,#e6dcff,#f5f0ff)','linear-gradient(145deg,#fff0c2,#fffaf0)'];
+async function loadHomeGrid(){const grid=$('homeGrid');if(!grid)return;
+ const gc=$('gridCity');if(gc)gc.textContent=myCity;
+ try{const j=await api('/api/restaurants?city='+encodeURIComponent(myCity)+'&limit=12');
+  if(!j.restaurants.length){grid.innerHTML='<p class="empty">No restaurants found in '+esc(myCity)+' yet. Try AI Chat search.</p>';return}
+  grid.innerHTML=j.restaurants.map((r,i)=>'<button type="button" class="rest-card" data-rest="'+esc(r.name)+'">'
+   +'<span class="rest-thumb" style="background:'+thumbBg[i%thumbBg.length]+'">'+foodEmoji(r.cuisines.join(' ')+' '+r.name)
+   +(r.pureVeg?'<span class="veg-badge">PURE VEG</span>':'')
+   +'<span class="open-badge">'+(r.isOpen?'🟢 Open':'🔴 Closed')+'</span></span>'
+   +'<span class="rest-body"><span class="rest-name">'+esc(r.name)+'</span>'
+   +'<span class="rest-meta">'+esc(r.cuisines.join(', '))+' · '+esc(r.area)+', '+esc(r.city)+'</span>'
+   +'<span class="rest-row"><span class="rating">★ '+r.rating+'</span><span>🕐 '+r.etaMins+' min</span>'
+   +'<span class="price-pink">'+inr(r.priceForTwoPaise)+' for two</span></span></span></button>').join('');
+  grid.querySelectorAll('.rest-card').forEach(c=>c.onclick=()=>quickSearch(c.dataset.rest+' restaurants'));
+ }catch(e){grid.innerHTML='<p class="empty">Restaurants could not load. Check the backend is running, then refresh.</p>'}}
+$('topSearchForm').onsubmit=e=>{e.preventDefault();const v=$('topSearchInput').value.trim();
+ if(v){$('topSearchInput').value='';quickSearch(/restaurant/i.test(v)?v:v+' restaurants')}};
 function quickSearch(q){showView('chat');
  if(/(chahiye|restaurants|pizza|biryani|chinese|veg)/i.test(q)&&!/\bin\b/i.test(q))q=q+' in '+myCity;
  send(q)}

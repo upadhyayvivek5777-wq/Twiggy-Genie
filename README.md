@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.10 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.11 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -41,7 +41,11 @@ npm run dev        # http://127.0.0.1:5173
 Browser me **http://127.0.0.1:5173** kholo. Website ek **app ki tarah**
 chalti hai: pehle **splash welcome screen**, fir **login page** (login ho to
 seedha Home), neeche hamesha **bottom navigation — Home, Search, Cart,
-Profile, Admin**, white attractive English UI me, step by step:
+Profile, Admin**, marketplace-app jaisi **pink theme** me — upar hamesha
+**search bar**, Home par **category circles** (Biryani, Pure Veg, Pizza…),
+**offer banner** aur **restaurant grid cards** (rating, time, price for two);
+card dabao to Genie AI chat me wo restaurant khul jata hai. Pura English UI,
+step by step:
 
 1. **🔐 Login / Register** — pehla page. Continue with Google, email login,
    Sign up (register) ya Forgot password. Demo: `demo@twiggy.in` / `demo1234`.
