@@ -667,28 +667,28 @@ function orderView(o){return{...o,statusCode:STATUS_CODE[o.status]||o.status.toU
 function placeOrder(u,args={}){
   const confirmation_id=args.confirmation_id||args.confirmationId;
   if(!confirmation_id)throw err(422,'CONFIRMATION_REQUIRED',
-    'Order not placed yet. Please check your bill first (preview_order), then confirm with its confirmation_id.');
+    'Order not placed yet. Please check your bill first on the Cart page (tap Checkout), then confirm.');
   const conf=confirmations.get(confirmation_id);
   if(!conf||conf.userId!==u.id||Date.now()>conf.expiresAt){
     confirmations.delete(confirmation_id);
     throw err(422,'CONFIRMATION_INVALID',
-      'This order confirmation has expired. Please check your bill again (preview_order) and confirm once more.');
+      'Your bill confirmation has expired. Go back to Cart, tap Checkout to make a fresh bill, then pay again.');
   }
   const preview=previewOrder(u,{scheduledFor:conf.scheduledFor,addressId:conf.addressId}); // re-checks closed/min-order; issues a fresh id too
   confirmations.delete(preview.confirmation_id); // keep only the caller's id live
   if(cartHash(preview)!==conf.cartHash||preview.totalPaise!==conf.totalPaise)
     throw err(422,'CONFIRMATION_INVALID',
-      'Your cart changed after the bill was made. Please check the new bill (preview_order) and confirm again.');
+      'Your cart changed after the bill was made. Go back to Cart, tap Checkout to see the new bill, then pay again.');
   const over=preview.warnings.find(w=>w.code==='BUDGET_EXCEEDED');
   if(over&&!conf.budgetWarned){
     conf.budgetWarned=true; // user must be warned and ask again before exceeding
     throw err(422,'BUDGET_EXCEEDED',
-      over.message+'. Confirm again with the same confirmation_id to proceed.',over);
+      over.message+'. Your order is NOT placed yet. Confirm again — tap Pay once more — only if you agree to spend above your budget.',over);
   }
   if(preview.totalPaise>200000&&!conf.highValueWarned){
     conf.highValueWarned=true; // ₹3,000 jaisi badi rakam: ek extra saaf confirmation
     throw err(422,'HIGH_VALUE_CONFIRMATION_REQUIRED',
-      `This is a high-value order of ₹${(preview.totalPaise/100).toFixed(2)} (above ₹2,000). The order is NOT placed yet. Please confirm again with the same confirmation_id if you really want to place it.`,
+      `This is a high-value order of ₹${(preview.totalPaise/100).toFixed(2)} (above ₹2,000). The order is NOT placed yet. Please confirm again — tap Pay once more — if you really want to place it.`,
       {totalPaise:preview.totalPaise,thresholdPaise:200000});
   }
   // re-check guardrails at order time (profile may have changed after adding)
@@ -699,9 +699,11 @@ function placeOrder(u,args={}){
     payment=payments.get(paymentId);
     if(!payment||payment.userId!==u.id||payment.used||payment.confirmationId!==confirmation_id
       ||payment.amountPaise!==preview.totalPaise)
-      throw err(422,'PAYMENT_INVALID','The demo payment does not match this bill. Please pay again from the Payment page.');
+      throw err(422,'PAYMENT_INVALID','The demo payment does not match this bill. Go back to Cart, tap Checkout for a fresh bill, then pay again.');
   }
   confirmations.delete(confirmation_id); // single-use
+  // Payment tabhi "paid" banta hai jab order asal me ban jaye — usse pehle pending.
+  if(payment)payment.status=payment.method==='cod'?'demo_cod':'demo_paid';
   const o={id:`order_${String(++orderSeq).padStart(4,'0')}`,userId:u.id,
     payment:payment?{id:payment.id,provider:payment.provider,method:payment.method,
       amountPaise:payment.amountPaise,status:payment.status,demo:true,createdAt:payment.createdAt}:null,
@@ -757,7 +759,8 @@ function listTransactions(u){
       createdAt:p.createdAt,refundedAt:p.refundedAt||null,
       note:'DEMO transaction — no real money was charged.'};});
   return{transactions:txns,count:txns.length,
-    totalPaidPaise:txns.filter(t=>t.status!=='demo_refunded').reduce((s,t)=>s+t.amountPaise,0)};
+    // Sirf asal me bane order ki payment paid gini jati hai; pending/COD/refunded nahi.
+    totalPaidPaise:txns.filter(t=>t.status==='demo_paid').reduce((s,t)=>s+t.amountPaise,0)};
 }
 function listOrders(u){return[...orders.values()].filter(o=>o.userId===u.id).sort((a,b)=>b.id.localeCompare(a.id)).map(orderView)}
 function getOrderDetail(u,orderId){return orderView(getOrder(u,orderId))} // full receipt data
@@ -890,12 +893,18 @@ function payDemo(u,args={}){
   const confirmation_id=args.confirmation_id||args.confirmationId;
   const conf=confirmation_id?confirmations.get(confirmation_id):null;
   if(!conf||conf.userId!==u.id||Date.now()>conf.expiresAt)
-    throw err(422,'CONFIRMATION_INVALID','Please check your bill first, then pay. Go back to Cart and tap Checkout.');
+    throw err(422,'CONFIRMATION_INVALID','Please check your bill first — it has expired or was not made yet. Go back to Cart, tap Checkout to make a fresh bill, then pay.');
+  // Ek bill = ek hi payment record. Dobara Pay dabane ya method badalne par
+  // wahi record update hota hai, duplicate transaction nahi banta. Order
+  // bane tak status pending rehta hai — paid tabhi jab order place ho jaye.
+  const existing=[...payments.values()].find(p=>p.userId===u.id&&!p.used&&p.confirmationId===confirmation_id);
+  if(existing){existing.method=method;existing.provider=PAY_METHODS[method];
+    existing.amountPaise=conf.totalPaise;existing.status='demo_pending';return existing}
   const payment={id:`pay_demo_${String(++paymentSeq).padStart(4,'0')}`,userId:u.id,
     confirmationId:confirmation_id,method,provider:PAY_METHODS[method],
     amountPaise:conf.totalPaise,currency:'INR',demo:true,used:false,orderId:null,
-    status:method==='cod'?'demo_cod':'demo_paid',createdAt:istNow(),
-    message:'This is a DEMO payment — No real money was charged and no real Paytm transaction happened.'};
+    status:'demo_pending',createdAt:istNow(),
+    message:'This is a DEMO payment — No real money was charged and no real Paytm transaction happened. It completes when your order is placed.'};
   payments.set(payment.id,payment);
   return payment;
 }

@@ -694,7 +694,7 @@ test('transaction history saved + cancel order + high-value ₹3000 extra confir
   const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
   for(const k of ['Transaction history','id="txnHistory"','id="txnHistoryTrack"','loadTransactions',
     '/api/transactions','✖ Cancel order','Cancel this order?','marked refunded',
-    'DEMO transaction — no real money was charged','tap Pay again to confirm'])
+    'DEMO transaction — no real money was charged','Yes, I confirm'])
     assert.ok(html.includes(k),k);
   // --- high-value order (dish ₹3000 wala): bina extra confirm order nahi ---
   const token=await evalUser({diet:'any',allergens:[],city:'Lucknow',budget:10000});
@@ -869,6 +869,91 @@ test('error hunt: double-click order makes one order, closed restaurant blocked,
   assert.match(html,/Type a dish or restaurant name first/);
   assert.match(html,/Please enter a coupon code first/);
   assert.doesNotMatch(html,/<redacted>/,'frontend me redacted literal nahi hona chahiye');
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(script),'frontend JS syntax sahi ho');
+});
+
+test('payment fix: pending until order, one record per bill, confirm guidance',async()=>{
+  // Demo jaisa user: budget ₹1,000, bill usse upar + ₹2,000 se upar
+  const token=await evalUser({diet:'any',allergens:[],city:'Lucknow',budget:1000});
+  const rests=(await call('GET','/api/restaurants?city=Lucknow&limit=50')).json.restaurants.filter(r=>r.isOpen);
+  let built=false;
+  for(const rest of rests){
+    const items=(await call('GET',`/api/restaurants/${rest.id}/menu`)).json.items
+      .filter(d=>d.available!==false).sort((a,b)=>b.pricePaise-a.pricePaise);
+    await call('DELETE','/api/cart',{token});let subtotal=0;
+    for(const d of items.slice(0,3)){
+      if(subtotal>=230000)break;
+      const r=await call('POST','/api/cart/items',{token,body:{dishId:d.id,quantity:10}});
+      if(r.status===200)subtotal=r.json.subtotalPaise;
+    }
+    if(subtotal>=210000){built=true;break}
+  }
+  assert.ok(built,'budget + high-value wala cart bana');
+  const pv=await preview(token);
+  assert.ok(pv.totalPaise>200000);
+  assert.ok(pv.warnings.some(w=>w.code==='BUDGET_EXCEEDED'));
+  assert.ok(pv.warnings.some(w=>w.code==='HIGH_VALUE_CONFIRMATION'));
+  // Pay dabao: payment pending, paid NAHI, transaction total me nahi
+  const pay=await call('POST','/api/payment/demo',{token,
+    body:{confirmation_id:pv.confirmation_id,method:'paytm'}});
+  assert.equal(pay.status,200);assert.equal(pay.json.status,'demo_pending');
+  let tx=await call('GET','/api/transactions',{token});
+  assert.equal(tx.json.count,1);assert.equal(tx.json.transactions[0].status,'demo_pending');
+  assert.equal(tx.json.transactions[0].orderId,null);
+  assert.equal(tx.json.totalPaidPaise,0,'order bane bina paid nahi gina jayega');
+  // Method badal kar dobara Pay: wahi ek record, duplicate transaction nahi
+  const pay2=await call('POST','/api/payment/demo',{token,
+    body:{confirmation_id:pv.confirmation_id,method:'upi'}});
+  assert.equal(pay2.json.id,pay.json.id);assert.equal(pay2.json.method,'upi');
+  tx=await call('GET','/api/transactions',{token});
+  assert.equal(tx.json.count,1,'ek bill par ek hi transaction');
+  // Pehla confirm: budget, saaf English, confirmation_id jargon nahi
+  let r=await call('POST','/api/orders',{token,
+    body:{confirmation_id:pv.confirmation_id,paymentId:pay.json.id}});
+  assert.equal(r.status,422);assert.equal(r.json.error.code,'BUDGET_EXCEEDED');
+  assert.match(r.json.error.message,/NOT placed yet/);
+  assert.match(r.json.error.message,/tap Pay once more/i);
+  assert.doesNotMatch(r.json.error.message,/confirmation_id|preview_order/);
+  // Dusra confirm: high-value
+  r=await call('POST','/api/orders',{token,
+    body:{confirmation_id:pv.confirmation_id,paymentId:pay.json.id}});
+  assert.equal(r.status,422);assert.equal(r.json.error.code,'HIGH_VALUE_CONFIRMATION_REQUIRED');
+  assert.match(r.json.error.message,/tap Pay once more/i);
+  assert.doesNotMatch(r.json.error.message,/confirmation_id|preview_order/);
+  // Teesra tap: order ban gaya, payment ab paid, method UPI wala
+  r=await call('POST','/api/orders',{token,
+    body:{confirmation_id:pv.confirmation_id,paymentId:pay.json.id}});
+  assert.equal(r.status,200,JSON.stringify(r.json));
+  assert.equal(r.json.payment.method,'upi');assert.equal(r.json.payment.status,'demo_paid');
+  tx=await call('GET','/api/transactions',{token});
+  assert.equal(tx.json.count,1);assert.equal(tx.json.transactions[0].status,'demo_paid');
+  assert.equal(tx.json.totalPaidPaise,r.json.totalPaise);
+  const track=await call('GET',`/api/orders/${r.json.id}/track`,{token});
+  assert.equal(track.status,200);assert.equal(track.json.statusCode,'PLACED');
+  // COD: order ke baad demo_cod, paid total me nahi
+  const token2=await evalUser({diet:'any',allergens:[],city:'Lucknow',budget:10000});
+  const menu=(await call('GET',`/api/restaurants/${rests[0].id}/menu`)).json.items;
+  await call('POST','/api/cart/items',{token:token2,body:{dishId:menu[0].id,quantity:1}});
+  const pv2=await preview(token2);
+  const cod=await call('POST','/api/payment/demo',{token:token2,
+    body:{confirmation_id:pv2.confirmation_id,method:'cod'}});
+  assert.equal(cod.json.status,'demo_pending');
+  const ord2=await call('POST','/api/orders',{token:token2,
+    body:{confirmation_id:pv2.confirmation_id,paymentId:cod.json.id}});
+  assert.equal(ord2.status,200,JSON.stringify(ord2.json));
+  assert.equal(ord2.json.payment.status,'demo_cod');
+  const tx2=await call('GET','/api/transactions',{token:token2});
+  assert.equal(tx2.json.totalPaidPaise,0,'COD paid total me nahi');
+  // UI: payment steps, confirm button, method label, purana toast bug nahi
+  const fs=require('node:fs'),path=require('node:path');
+  const html=fs.readFileSync(path.join(__dirname,'..','..','frontend','index.html'),'utf8');
+  for(const k of ['Check your bill','Choose a payment method','Tap the Pay button',
+    'Yes, I confirm','PAY_LABEL','Place order — Cash on Delivery (DEMO)',
+    'Go to Cart → Checkout','Paid (DEMO) — order placed','demo payment is only pending'])
+    assert.ok(html.includes(k),k);
+  assert.doesNotMatch(html,/toast\('❌ '\+e\.message,'err'\)\s*\+/,
+    'purana toast concatenation bug wapas nahi');
   const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(()=>new Function(script),'frontend JS syntax sahi ho');
 });
