@@ -439,6 +439,68 @@ function mealPlanAdd(u,{items}={}){
   return{cart,added:resolved.length};
 }
 
+// ---------- Genie Wish Jar (signature feature) ----------
+// Twiggy Genie's own signature: ONE wish in, exactly THREE safe choices out.
+// Every choice is a different open restaurant in the user's city, inside the
+// budget for all people, and filtered by the SAME diet/allergen guardrails as
+// add_to_cart — so a Wish Jar pick can never be a dish the cart would block.
+// Each choice carries plain-English reasons and safety badges, so the user
+// sees WHY Genie picked it before adding anything. No other app's flow is
+// copied: wish -> three explained safe choices -> one tap to cart.
+const WISH_STOP=new Set(['i','want','please','mujhe','chahiye','kuch','khaana','khana','food','dish','order','the','a','an','for','me','my','with','and','ya','hai','do','de','ek','something','anything','surprise','best','good','tasty','near','nearby']);
+function wishJar(u,{wish='',budgetRupees,budget,people=2,city=null}={}){
+  const budgetPaise=Math.round(Number(budgetRupees??budget??(u.profile.budgetPaise?u.profile.budgetPaise/100:600))*100);
+  const ppl=Math.max(1,Math.min(8,Math.round(Number(people)||2)));
+  if(!Number.isFinite(budgetPaise)||budgetPaise<4900)
+    throw err(400,'VALIDATION','Budget must be at least ₹49. Please increase the budget.');
+  const useCity=city?String(city):u.profile.city;
+  const cleanWish=String(wish||'').trim().slice(0,120);
+  const tokens=[...new Set(cleanWish.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/)
+    .filter(t=>t.length>2&&!WISH_STOP.has(t)))];
+  const scored=[];
+  for(const d of dishes){
+    if(!d.available)continue;
+    const r=restById.get(d.restaurantId);
+    if(!r||!r.isOpen||r.city!==useCity)continue;
+    if(!dishAllowed(u,d))continue; // allergen + diet guardrails, in code
+    const totalPaise=d.pricePaise*ppl;
+    if(totalPaise>budgetPaise)continue; // budget guardrail for all people
+    const hay=(d.name+' '+(d.category||'')).toLowerCase(); // dish itself, not restaurant tags
+    const matched=tokens.filter(t=>hay.includes(t));
+    const related=!matched.length&&tokens.includes('biryani')&&/rice|pulao/.test(hay);
+    let score=matched.length*30+(related?12:0)+d.rating*4+r.rating*2-r.etaMins*0.25+(totalPaise/budgetPaise)*5;
+    if(d.veg&&u.profile.diet==='veg')score+=3;
+    scored.push({d,r,score,matched,related,totalPaise});
+  }
+  scored.sort((a,b)=>b.score-a.score||b.d.rating-a.d.rating||a.totalPaise-b.totalPaise);
+  const labels=['🧞 Genie’s first wish','✨ Second safe choice','🌟 Third safe choice'];
+  const picks=[],seenRest=new Set(),seenName=new Set();
+  for(const x of scored){
+    if(picks.length>=3)break;
+    if(seenRest.has(x.r.id)||seenName.has(x.d.name.toLowerCase()))continue;
+    seenRest.add(x.r.id);seenName.add(x.d.name.toLowerCase());picks.push(x);
+  }
+  if(picks.length<3)throw err(422,'NO_WISH_MATCH',
+    `Genie could not find three safe choices in ${useCity} within ₹${budgetPaise/100} for ${ppl} ${ppl===1?'person':'people'} under your diet/allergy rules. Please increase the budget or change the city.`,
+    {city:useCity,budgetPaise,people:ppl,found:picks.length});
+  const choices=picks.map((x,i)=>{
+    const badges=['✅ Inside your budget','🟢 Open now'];
+    if(u.profile.diet&&u.profile.diet!=='any')badges.push('🥗 Fits your '+u.profile.diet+' diet');
+    if(u.profile.allergens.length)badges.push('🛡 No '+u.profile.allergens.join(', '));
+    const why=(x.matched.length?`Matches your wish (“${x.matched.join(', ')}”). `:x.related?'Close to your wish — a rice dish in the same family. ':'A safe surprise pick for your wish. ')
+      +`${x.r.name} is open in ${x.r.area}, rated ${x.r.rating}, about ${x.r.etaMins} minutes away, `
+      +`and ${ppl} × this dish stays inside your ₹${budgetPaise/100} budget under your diet/allergy rules.`;
+    return{rank:i+1,label:labels[i],qty:ppl,totalPaise:x.totalPaise,
+      savedPaise:budgetPaise-x.totalPaise,etaMins:x.r.etaMins,
+      restaurantName:x.r.name,area:x.r.area,city:x.r.city,restaurantRating:x.r.rating,
+      safetyBadges:badges,why,...dishView(x.d)};
+  });
+  return{signature:'Genie Wish Jar',title:'One wish, three safe choices',
+    wish:cleanWish||'Surprise me',city:useCity,people:ppl,budgetPaise,choices,
+    guardrails:{diet:u.profile.diet,allergens:u.profile.allergens},
+    note:'Every choice passed the same server diet, allergy and budget checks as your cart.'};
+}
+
 // ---------- cart ----------
 function cartOf(u){if(!carts.has(u.id))carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});return carts.get(u.id)}
 function cartView(u){
@@ -764,6 +826,6 @@ try{createUser({name:'Demo User',email:'demo@twiggy.in',phone:'9876543210',phone
  profile:{diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000,address:'Hazratganj, Lucknow'}})}catch(e){}
 
 module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,requestOtp,verifyOtp,normalizePhone,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
-  searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
+  searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,wishJar,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
   previewOrder,placeOrder,payDemo,adminOverview,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
   stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size})};

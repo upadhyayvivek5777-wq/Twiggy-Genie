@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.15 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.16 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -294,6 +294,21 @@ rules (the same guardrails as the cart). It shows the total, per-person cost
 and how much of the budget you save, and **Add full plan to cart** puts the
 whole combo in the cart in one click, ready for checkout and Paytm (DEMO)
 payment. APIs: `POST /api/meal-plan`, `POST /api/meal-plan/add` (login required).
+
+## Genie Wish Jar 🫙 (signature feature)
+
+Twiggy Genie's own identity — not copied from any other app. On the Welcome
+Dashboard, make **one wish** (for example "biryani"), set a **budget** and
+**people**, and tap **Open my Wish Jar**. Genie returns **exactly three safe
+choices** from three different open restaurants in your city. Every choice is
+filtered on the server by the same diet, allergy and budget guardrails as the
+cart, and each card explains in plain English **why it is safe**, with safety
+badges, total price and how much of the budget you save. **Add this choice**
+puts it in your cart in one tap. API: `POST /api/wish-jar` (login required)
+→ `{signature, wish, city, people, budgetPaise, choices[3], guardrails}`.
+It is AI-integrated too: in Genie Chat (or by voice) say
+**"wish jar biryani 600 budget 2 people"** and the same three safe choices
+appear in chat, tap-to-add, under the same server guardrails.
 
 ## Deploy (Render)
 `render.yaml` is included: New → Blueprint → this repo. Set `TWIGGY_SECRET`

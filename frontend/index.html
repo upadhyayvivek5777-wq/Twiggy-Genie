@@ -305,7 +305,7 @@ input,select{border-color:#a9ccff}input:focus,select:focus{border-color:#0b6bff;
 .eta-badge{background:#e1efff;color:#0848b8;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:900}
 .rest-card{border-radius:18px}.offer-banner{background:linear-gradient(100deg,#063a8f,#0b6bff 55%,#00c2a8)}
 
-/* ===== Sharp attractive polish (v2026-12-25.15) — visual only, flow unchanged ===== */
+/* ===== Sharp attractive polish (v2026-12-25.16) — visual only, flow unchanged ===== */
 :root{--ink:#0a1f3d;--blue:#0b6bff;--blue2:#35a7ff;--mint:#00c2a8;--ring:0 0 0 4px rgba(11,107,255,.16)}
 ::selection{background:#0b6bff;color:#fff}
 body{background:
@@ -369,6 +369,20 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
 #otp-code{font-size:22px;font-weight:800;letter-spacing:6px;text-align:center}
 .auth-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 @media(max-width:560px){.page-guide{flex-direction:column;gap:2px}.auth-choice{grid-template-columns:1fr}}
+/* ===== Genie Wish Jar (signature, v2026-12-25.16) — Twiggy's own identity ===== */
+.wish-jar{border:2px solid #0877e8;background:linear-gradient(160deg,#eaf4ff,#e9fff6 70%,#fff);position:relative;overflow:hidden}
+.wish-jar:before{content:"✨";position:absolute;right:14px;top:8px;font-size:44px;opacity:.18}
+.wish-form{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.wish-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+.wish-card{background:#fff;border:1px solid #bcd8ff;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:7px;box-shadow:0 8px 22px rgba(8,80,180,.10);transition:transform .18s,box-shadow .18s}
+.wish-card:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(8,80,180,.16)}
+.wish-card:first-child{border:2px solid #00a98f;background:linear-gradient(180deg,#f2fffb,#fff)}
+.wish-label{font-weight:800;color:#065f9e;font-size:13px;letter-spacing:.02em}
+.wish-dish{font-size:18px;font-weight:800;line-height:1.25}
+.wish-badges{display:flex;flex-wrap:wrap;gap:6px}
+.wish-badge{background:#e9fff6;border:1px solid #9fe8d2;color:#046c55;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:700}
+.wish-card .form-action{margin-top:auto}
+@media(max-width:760px){.wish-form{grid-template-columns:1fr}.wish-grid{grid-template-columns:1fr}}
 </style></head><body>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
  <div class="splash-logo" aria-hidden="true">🧞</div>
@@ -453,7 +467,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Loading Continue with Google…</p>
   <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview and mobile OTP shows a demo code on screen; no real email or SMS is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
-<div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Welcome Dashboard:</b> choose your city, tap a food category or restaurant card, or build a Smart Meal Planner combo. Next, search or ask the AI.</span></div>
+<div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Welcome Dashboard:</b> choose your city, open the signature <b>Genie Wish Jar</b> for three safe choices, tap a food category or restaurant card, or build a Smart Meal Planner combo. Next, search or ask the AI.</span></div>
 <div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Order with AI, pay demo, track live — diet, allergy &amp; budget safe.</span></div>
 <div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#e1efff">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
 <button type="button" class="offer-banner" onclick="showView('cart')" aria-label="Offers, go to cart">
@@ -482,7 +496,19 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
    <div class="step"><span class="num">5</span><span><b>Step 6 — Payment:</b> tap Checkout in your cart, check the bill on the Paytm (DEMO) page and pay. No real money is charged.</span></div>
    <div class="step"><span class="num">6</span><span><b>Step 7 — Tracking:</b> watch your order move live, step by step. The <b>Admin</b> page shows all demo orders.</span></div>
   </div>
-  <p class="mut small">Search and chat work as a guest too, but login remembers your profile, addresses, past orders and “my usual”.</p></section><section class="card" aria-labelledby="planner-title" style="border:2px solid #ffb26b;background:linear-gradient(160deg,#fff7ed,#ffffff)">
+  <p class="mut small">Search and chat work as a guest too, but login remembers your profile, addresses, past orders and “my usual”.</p></section><section class="card wish-jar" aria-labelledby="wish-title">
+ <div class="eyebrow">✨ Signature feature · Only on Twiggy Genie</div>
+ <h2 id="wish-title" style="font-size:24px">🫙 Genie Wish Jar — one wish, three safe choices</h2>
+ <p class="help">This is Twiggy Genie’s own way to order. Make <b>one wish</b> — for example “biryani” or “something light” — set your budget and people, and Genie gives you <b>exactly three safe choices</b> from three different open restaurants. Every choice shows <b>why it is safe</b> for your diet, allergies and budget. Pick one and add it to your cart in one tap.</p>
+ <div class="wish-form">
+  <div><label for="wish-text">Your wish</label><input id="wish-text" placeholder="For example: biryani" value="biryani" autocomplete="off"></div>
+  <div><label for="wish-budget">Total budget (₹)</label><input id="wish-budget" type="number" min="49" value="600"></div>
+  <div><label for="wish-people">People</label><input id="wish-people" type="number" min="1" max="8" value="2"></div>
+ </div>
+ <div class="form-action"><button type="button" id="wishBtn" onclick="openWishJar()">✨ Open my Wish Jar</button></div>
+ <p class="note" id="wishNote" aria-live="polite"></p>
+ <div id="wishBox"></div>
+</section><section class="card" aria-labelledby="planner-title" style="border:2px solid #7cc4ff;background:linear-gradient(160deg,#eef7ff,#ffffff)">
  <div class="eyebrow">⭐ Major feature · Smart Meal Planner</div>
  <h2 id="planner-title" style="font-size:22px">🍱 Plan a complete meal in your budget</h2>
  <p class="help">Tell Genie your budget and how many people are eating. It builds a complete meal — main course, side and dessert/drink — from one restaurant, inside your diet and allergy rules. Then add the full plan to your cart in one click.</p>
@@ -747,6 +773,27 @@ async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value)
   authMsg('✅ '+j.message+' Now login below.','ok');authTab('login');
  }catch(e){authMsg('❌ Could not set password: '+e.message,'err')}}
 function logout(){token=null;localStorage.removeItem('tg_token');location.reload()}
+let lastWish=null;
+async function openWishJar(){await ensureToken();const btn=$('wishBtn');btn.disabled=true;btn.textContent='✨ Genie is choosing…';
+ try{const jar=await api('/api/wish-jar',{method:'POST',body:JSON.stringify({wish:$('wish-text').value.trim(),budgetRupees:Number($('wish-budget').value)||600,people:Number($('wish-people').value)||2,city:(user&&user.city)||undefined})});
+  lastWish=jar;
+  $('wishBox').innerHTML='<div class="wish-grid">'+jar.choices.map(c=>
+   '<article class="wish-card"><div class="wish-label">'+esc(c.label)+'</div>'
+   +'<div class="wish-dish">'+foodEmoji(c.name)+' '+esc(c.name)+'</div>'
+   +'<div class="mut small">'+esc(c.restaurantName)+' · '+esc(c.area)+', '+esc(c.city)+'<br>⭐ '+c.restaurantRating+' · 🛵 '+c.etaMins+' min · '+(c.veg?'🟢 Veg':'🔴 Non-veg')+'</div>'
+   +'<div class="wish-badges">'+c.safetyBadges.map(b=>'<span class="wish-badge">'+esc(b)+'</span>').join('')+'</div>'
+   +'<p class="mut small">'+esc(c.why)+'</p>'
+   +'<div style="display:flex;justify-content:space-between;font-size:17px"><span>'+c.qty+' × '+inr(c.pricePaise)+'</span><b>'+inr(c.totalPaise)+'</b></div>'
+   +'<div class="mut small">You save '+inr(c.savedPaise)+' of your '+inr(jar.budgetPaise)+' budget</div>'
+   +'<div class="form-action"><button type="button" onclick="addWishToCart(\''+c.id+'\','+c.qty+')">🛒 Add this choice →</button></div></article>').join('')+'</div>'
+   +'<p class="mut small">✅ '+esc(jar.note)+'</p>';
+  $('wishNote').textContent='✅ Your Wish Jar is open — three safe choices are ready below.';
+ }catch(e){$('wishNote').textContent='❌ '+e.message;$('wishBox').innerHTML=''}
+ finally{btn.disabled=false;btn.textContent='✨ Open my Wish Jar'}}
+async function addWishToCart(dishId,qty){await ensureToken();
+ try{const c=await api('/api/cart/items',{method:'POST',body:JSON.stringify({dishId,quantity:qty})});
+  renderCart(c);$('wishNote').textContent='✅ Added to your cart. Review it on the Cart page.';showView('cart');
+ }catch(e){$('wishNote').textContent='❌ '+e.message}}
 let lastPlan=null;
 async function buildMealPlan(){await ensureToken();const btn=$('planBtn');btn.disabled=true;btn.textContent='⏳ Planning your meal…';
  try{const plan=await api('/api/meal-plan',{method:'POST',body:JSON.stringify({budgetRupees:Number($('plan-budget').value)||800,people:Number($('plan-people').value)||2,city:(user&&user.city)||undefined})});
@@ -922,7 +969,7 @@ if(SR){const rec=new SR();rec.lang='en-IN';rec.interimResults=false;
 else{$('micBtn').disabled=true;$('micBtn').title='Voice input not supported in this browser';}
 $('f').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();
  if(v){$('msg').value='';send(v)}};
-['I want biryani','pure veg restaurants','chinese in Gomti Nagar','show menu','order status']
+['🫙 wish jar biryani 600 budget 2 people','I want biryani','pure veg restaurants','chinese in Gomti Nagar','show menu','order status']
  .forEach(c=>{const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=c;b.onclick=()=>send(c);
   $('chips').appendChild(b)});
 const groupParam=new URLSearchParams(location.search).get('group');

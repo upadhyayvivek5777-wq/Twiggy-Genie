@@ -602,3 +602,37 @@ test('mobile OTP login: demo OTP, wrong code, single-use, new account, page guid
   const demoOk=await call('POST','/api/auth/otp/verify',{body:{phone:'9876543210',otp:demoReq.json.demoOtp}});
   assert.equal(demoOk.json.created,false);assert.equal(demoOk.json.user.email,'demo@twiggy.in');
 });
+test('genie wish jar: signature, three safe choices, guardrails, one-tap cart',async()=>{
+  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
+  for(const k of ['Genie Wish Jar','one wish, three safe choices','id="wish-text"','id="wish-budget"',
+    'id="wish-people"','openWishJar','addWishToCart','/api/wish-jar','Only on Twiggy Genie'])
+    assert.ok(html.includes(k),k);
+  const token=await evalUser({diet:'veg',allergens:['peanut'],city:'Lucknow',budget:600});
+  const r=await call('POST','/api/wish-jar',{token,body:{wish:'biryani',budgetRupees:600,people:2,city:'Lucknow'}});
+  assert.equal(r.status,200,JSON.stringify(r.json));
+  assert.equal(r.json.signature,'Genie Wish Jar');
+  assert.equal(r.json.choices.length,3,'exactly three choices');
+  assert.equal(new Set(r.json.choices.map(c=>c.restaurantId)).size,3,'three different restaurants');
+  for(const c of r.json.choices){
+    assert.ok(c.veg&&!c.allergens.includes('peanut'),'diet+allergen guardrails');
+    assert.ok(c.totalPaise<=60000,'inside budget for all people');
+    assert.equal(c.totalPaise,c.pricePaise*c.qty);
+    assert.ok(c.why.length>30&&c.safetyBadges.length>=2,'explains why it is safe');
+    assert.equal(c.city,'Lucknow');
+  }
+  assert.ok(r.json.choices.some(c=>/biryani/i.test(c.name)),'wish is honoured');
+  const add=await call('POST','/api/cart/items',{token,body:{dishId:r.json.choices[0].id,quantity:r.json.choices[0].qty}});
+  assert.equal(add.status,200,JSON.stringify(add.json));
+  assert.equal(add.json.subtotalPaise,r.json.choices[0].totalPaise);
+  const low=await call('POST','/api/wish-jar',{token,body:{wish:'biryani',budgetRupees:10,people:2}});
+  assert.equal(low.status,400);
+  const noAuth=await call('POST','/api/wish-jar',{body:{wish:'biryani',budgetRupees:600,people:2}});
+  assert.equal(noAuth.status,401);
+  // AI-integrated: the same Wish Jar works inside Genie chat (English + Hinglish)
+  const chat=await call('POST','/api/chat',{token,body:{message:'wish jar biryani 600 budget 2 people',stream:false}});
+  assert.equal(chat.status,200,JSON.stringify(chat.json));
+  const sug=chat.json.events.find(e=>e.type==='suggestions');
+  assert.ok(sug&&sug.suggestions.length===3,'chat wish jar gives three choices');
+  assert.ok(sug.suggestions.every(c=>c.veg&&!c.allergens.includes('peanut')&&c.totalPaise<=60000));
+  assert.ok(chat.json.events.some(e=>e.type==='text'&&/Wish Jar/.test(e.text)));
+});

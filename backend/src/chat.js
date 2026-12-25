@@ -83,6 +83,30 @@ function handleMessage(u,raw){
     say(`Swap ho gaya — ${oldDish.name} hata diya, ${newDish.name} add kar diya. Subtotal ${inr(c.subtotalPaise)}.`);
     cartEvent();return events;
   }
+  // --- Genie Wish Jar in AI chat (signature feature, AI-integrated) ---
+  // "wish jar biryani", "meri wish pizza 600 budget 2 people",
+  // "three safe choices for chinese" -> one wish, three safe choices,
+  // same server guardrails as the dashboard Wish Jar and the cart.
+  if(/\bwish jar\b|\bmeri wish\b|\bthree safe choices\b|\bteen safe choice/.test(t)){
+    const budgetMatch=t.match(/(?:₹|rs\.?|budget|under|within)\s*(\d{2,5})/)||t.match(/\b(\d{3,5})\s*(?:rs|rupees|budget)\b/);
+    const peopleMatch=t.match(/\b(\d)\s*(?:people|person|log|logo|persons)\b/);
+    const wish=t.replace(/\bwish jar\b|\bmeri wish\b|\bthree safe choices\b|\bteen safe choices?\b/g,' ')
+      .replace(/(?:₹|rs\.?|budget|under|within)\s*\d{2,5}/g,' ').replace(/\b\d{3,5}\s*(?:rs|rupees|budget)\b/g,' ')
+      .replace(/\b\d\s*(?:people|person|log|logo|persons)\b/g,' ').replace(/\s+/g,' ').trim();
+    try{
+      const jar=C.wishJar(u,{wish:wish||'surprise me',
+        budgetRupees:budgetMatch?Number(budgetMatch[1]):undefined,
+        people:peopleMatch?Number(peopleMatch[1]):2});
+      if(jar.choices[0])s.lastRestaurantId=jar.choices[0].restaurantId;
+      say('🫙 Genie Wish Jar open! One wish, three safe choices for "'+jar.wish+'" in '+jar.city
+        +' inside '+inr(jar.budgetPaise)+' for '+jar.people+': '
+        +jar.choices.map((c,i)=>(i+1)+'. '+c.name+' — '+inr(c.totalPaise)+' ('+c.restaurantName+', '+c.etaMins+' min)').join('; ')
+        +'. Every choice passed your diet, allergy and budget checks. Tap a choice to add it to your cart.');
+      events.push({type:'suggestions',mood:'wish-jar',healthGoal:'none',
+        suggestions:jar.choices,restaurants:[]});
+    }catch(e){say(e.message)}
+    return events;
+  }
   // --- mood + health goal (English + Hinglish) ---
   // Explicit long-term goals ("weight kam karna hai", "protein zyada chahiye")
   // are saved to the profile; mood / gym / halka are for this meal only.
