@@ -317,6 +317,77 @@ function recommend(u,{mood='none',healthGoal=null,limit=6}={}){
 }
 function findDishById(id){return dishById.get(String(id||''))||null}
 
+// ---------- Smart Meal Planner (major feature) ----------
+// Builds a complete meal (main x people + side + dessert/drink) from ONE
+// open restaurant in the user's city, inside the given budget, filtered by
+// the SAME diet/allergen guardrails as add_to_cart. Transparent scoring:
+// rating + variety + budget use. No dish the cart would block is ever planned.
+const DRINK_DESSERT=/coffee|mojito|shake|juice|jamun|rasmalai|kulfi|ice cream|cake|brownie|jalebi|kheer|phirni|firni|mousse|tiramisu|custard|rasgulla|sandesh|mysore|ladoo|barfi|waffle|pancake|donut|milkshake|sundae|cheesecake|imarti|double ka meetha|kesari/i;
+const SIDE=/naan|roti|paratha|rice|fries|bread|raita|salan|chutney|soup|salad|momos|spring roll|dim sum|garlic|toast|nachos|crispy|vada|appam|puttu|rasam|dalcha/i;
+function mealPlan(u,{budgetRupees,budget,people=2,city=null,cuisine=null}={}){
+  const budgetPaise=Math.round(Number(budgetRupees??budget??(u.profile.budgetPaise?u.profile.budgetPaise/100:600))*100);
+  const ppl=Math.max(1,Math.min(8,Math.round(Number(people)||2)));
+  if(!Number.isFinite(budgetPaise)||budgetPaise<9900)
+    throw err(400,'VALIDATION','Budget must be at least ₹99. Please increase the budget.');
+  const useCity=city?String(city):u.profile.city;
+  let best=null;
+  for(const r of restaurants){
+    if(!r.isOpen||r.city!==useCity)continue;
+    if(cuisine&&!r.cuisines.join(' ').toLowerCase().includes(String(cuisine).toLowerCase()))continue;
+    const pool=dishes.filter(d=>d.restaurantId===r.id&&d.available&&dishAllowed(u,d));
+    const mains=pool.filter(d=>!DRINK_DESSERT.test(d.name)&&!SIDE.test(d.name))
+      .sort((a,b)=>b.rating-a.rating).slice(0,8);
+    const sides=pool.filter(d=>SIDE.test(d.name)&&!DRINK_DESSERT.test(d.name))
+      .sort((a,b)=>b.rating-a.rating).slice(0,6);
+    const treats=pool.filter(d=>DRINK_DESSERT.test(d.name))
+      .sort((a,b)=>b.rating-a.rating).slice(0,6);
+    for(const main of mains){
+      const mainTotal=main.pricePaise*ppl;
+      if(mainTotal>budgetPaise)continue;
+      for(const side of [null,...sides]){
+        const sideTotal=side?side.pricePaise*Math.ceil(ppl/2):0;
+        if(mainTotal+sideTotal>budgetPaise)continue;
+        for(const treat of [null,...treats]){
+          const treatTotal=treat?treat.pricePaise*ppl:0;
+          const total=mainTotal+sideTotal+treatTotal;
+          if(total>budgetPaise)continue;
+          const variety=(side?1:0)+(treat?1:0);
+          const score=main.rating*10+(/biryani|thali|paneer|chicken|pizza|pasta|dosa|noodles|bowl|curry|meals|khichdi|burger|wrap|sandwich|manchurian|fried rice/i.test(main.name)?8:0)-(/hot dog|maggi/i.test(main.name)?6:0)+(side?side.rating:0)+(treat?treat.rating:0)
+            +variety*4+(total/budgetPaise)*6+r.rating;
+          if(!best||score>best.score)best={score,r,main,side,treat,totalPaise:total};
+        }
+      }
+    }
+  }
+  if(!best)throw err(422,'NO_MEAL_PLAN',
+    `No complete meal found in ${useCity} within ₹${budgetPaise/100} for ${ppl} people under your diet/allergy rules. Please increase the budget.`,
+    {city:useCity,budgetPaise,people:ppl});
+  const items=[{role:'Main course',dish:best.main,qty:ppl}];
+  if(best.side)items.push({role:'Side',dish:best.side,qty:Math.ceil(ppl/2)});
+  if(best.treat)items.push({role:'Dessert / Drink',dish:best.treat,qty:ppl});
+  return{title:`Smart Meal Plan for ${ppl} ${ppl===1?'person':'people'}`,
+    restaurant:restView(best.r),city:useCity,people:ppl,budgetPaise,
+    totalPaise:best.totalPaise,perPersonPaise:Math.round(best.totalPaise/ppl),
+    savedPaise:budgetPaise-best.totalPaise,
+    items:items.map(x=>({role:x.role,qty:x.qty,...dishView(x.dish),
+      lineTotalPaise:x.dish.pricePaise*x.qty})),
+    guardrails:{diet:u.profile.diet,allergens:u.profile.allergens},
+    why:`Complete meal from one restaurant (${best.r.name}, ${best.r.area}) inside your ₹${budgetPaise/100} budget, filtered by your ${u.profile.diet} diet${u.profile.allergens.length?' and '+u.profile.allergens.join(', ')+' allergy':''} rules on the server.`};
+}
+function mealPlanAdd(u,{items}={}){
+  if(!Array.isArray(items)||!items.length)
+    throw err(400,'VALIDATION','Plan items are required. Build a meal plan first.');
+  const resolved=items.map(x=>{const d=dishById.get(x.dishId||x.id);
+    if(!d)throw err(404,'DISH_NOT_FOUND','A planned dish was not found. Build the plan again.');
+    return{d,qty:Math.max(1,Math.min(10,Math.round(Number(x.qty||x.quantity)||1)))}});
+  if(new Set(resolved.map(x=>x.d.restaurantId)).size!==1)
+    throw err(400,'VALIDATION','All planned items must be from one restaurant.');
+  clearCart(u);
+  let cart=null;
+  for(const x of resolved)cart=addToCart(u,{dishId:x.d.id,quantity:x.qty});
+  return{cart,added:resolved.length};
+}
+
 // ---------- cart ----------
 function cartOf(u){if(!carts.has(u.id))carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});return carts.get(u.id)}
 function cartView(u){
@@ -640,6 +711,6 @@ try{createUser({name:'Demo User',email:'demo@twiggy.in',password:'demo1234',
  profile:{diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000,address:'Hazratganj, Lucknow'}})}catch(e){}
 
 module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
-  searchRestaurants,getMenu,findDishByName,findDishById,recommend,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
+  searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
   previewOrder,placeOrder,payDemo,adminOverview,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
   stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size})};

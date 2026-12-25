@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.9 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.10 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -184,7 +184,7 @@ sees *why* (e.g. `ALLERGEN_BLOCKED`) instead of a crash.
 
 `npm run eval` runs **78 intents** (discovery, menu, cart, multi-turn confirmation,
 guardrails, injection, full MCP flow, auth) against a live server and writes
-`evals/report.json` + `evals/REPORT.md`. Current: **78/78 pass**. Tests: **25/25 pass**.
+`evals/report.json` + `evals/REPORT.md`. Current: **78/78 pass**. Tests: **27/27 pass**.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
 
@@ -269,6 +269,17 @@ sirf usi meal ke liye hai. "Health goal hata do" se goal `none` ho jata hai.
 API: `GET /api/recommendations?mood=tired&healthGoal=light` (auth) →
 `{mood, healthGoal, appliedGuardrails, suggestions[], restaurants[]}`.
 Ye ek simple keyword-based suggestion hai, medical/nutrition advice nahi.
+
+## Smart Meal Planner 🍱 (major feature)
+
+On the Welcome Dashboard: enter a **total budget** and **how many people**
+are eating, tap **Build my meal plan**, and Genie builds a complete meal —
+**main course × people + side + dessert/drink** — from one open restaurant in
+your city, inside the budget, filtered on the server by your diet and allergy
+rules (the same guardrails as the cart). It shows the total, per-person cost
+and how much of the budget you save, and **Add full plan to cart** puts the
+whole combo in the cart in one click, ready for checkout and Paytm (DEMO)
+payment. APIs: `POST /api/meal-plan`, `POST /api/meal-plan/add` (login required).
 
 ## Deploy (Render)
 `render.yaml` is included: New → Blueprint → this repo. Set `TWIGGY_SECRET`

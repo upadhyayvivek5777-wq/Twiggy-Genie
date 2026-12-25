@@ -550,3 +550,23 @@ test('step pages, paytm DEMO payment, admin overview, white UI, location',async(
   r=await call('PUT','/api/profile',{token,body:{city:'Mumbai'}});
   assert.equal(r.json.city,'Mumbai');
 });
+test('smart meal planner: complete budget meal, guardrails, one-click cart',async()=>{
+  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
+  for(const k of ['Smart Meal Planner','id="plan-budget"','id="plan-people"','buildMealPlan','addPlanToCart','/api/meal-plan'])
+    assert.ok(html.includes(k),k);
+  const token=await evalUser({diet:'veg',allergens:['peanut'],city:'Lucknow',budget:800});
+  const r=await call('POST','/api/meal-plan',{token,body:{budgetRupees:800,people:2,city:'Lucknow'}});
+  assert.equal(r.status,200,JSON.stringify(r.json));
+  assert.ok(r.json.totalPaise<=80000,'plan inside budget');
+  assert.equal(r.json.items.reduce((s,i)=>s+i.lineTotalPaise,0),r.json.totalPaise);
+  assert.ok(r.json.items.some(i=>i.role==='Main course'&&i.qty===2));
+  assert.ok(r.json.items.every(i=>i.veg&&!i.allergens.includes('peanut')),'diet+allergen guardrails');
+  assert.equal(new Set(r.json.items.map(i=>i.restaurantId)).size,1,'one restaurant');
+  const add=await call('POST','/api/meal-plan/add',{token,body:{items:r.json.items.map(i=>({dishId:i.id,qty:i.qty}))}});
+  assert.equal(add.status,200);assert.equal(add.json.cart.subtotalPaise,r.json.totalPaise);
+  const pv=await preview(token);assert.ok(pv.confirmation_id);
+  const low=await call('POST','/api/meal-plan',{token,body:{budgetRupees:50,people:2}});
+  assert.equal(low.status,400);
+  const noAuth=await call('POST','/api/meal-plan',{body:{budgetRupees:800,people:2}});
+  assert.equal(noAuth.status,401);
+});
