@@ -304,6 +304,64 @@ input,select{border-color:#a9ccff}input:focus,select:focus{border-color:#0b6bff;
 .fast-strip span{font-size:13.5px;opacity:.96}
 .eta-badge{background:#e1efff;color:#0848b8;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:900}
 .rest-card{border-radius:18px}.offer-banner{background:linear-gradient(100deg,#063a8f,#0b6bff 55%,#00c2a8)}
+
+/* ===== Sharp attractive polish (v2026-12-25.14) — visual only, flow unchanged ===== */
+:root{--ink:#0a1f3d;--blue:#0b6bff;--blue2:#35a7ff;--mint:#00c2a8;--ring:0 0 0 4px rgba(11,107,255,.16)}
+::selection{background:#0b6bff;color:#fff}
+body{background:
+ radial-gradient(820px 420px at 8% -8%,rgba(53,167,255,.20),transparent 62%),
+ radial-gradient(720px 420px at 96% -4%,rgba(0,194,168,.16),transparent 60%),
+ linear-gradient(180deg,#e8f3ff,#ffffff 380px);color:var(--ink)}
+header{box-shadow:0 10px 30px rgba(8,72,184,.08)}
+.logo{border-radius:15px;position:relative}
+.logo::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.55)}
+h1{font-weight:900}
+.card{border-radius:18px;box-shadow:0 10px 30px rgba(8,72,184,.07);transition:box-shadow .18s,transform .18s}
+.card:hover{box-shadow:0 16px 40px rgba(8,72,184,.12)}
+.view.active{animation:viewIn .28s ease both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+button{position:relative;overflow:hidden;letter-spacing:.01em}
+button:not(.ghost):not(.cat):not(.rest-card):not(.offer-banner)::after{content:"";position:absolute;top:0;left:-80%;width:55%;height:100%;
+ background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);transition:left .45s ease;pointer-events:none}
+button:not(.ghost):not(.cat):not(.rest-card):not(.offer-banner):hover::after{left:130%}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:none;box-shadow:var(--ring)}
+input,select{border-radius:13px;background:#fbfdff}
+input:focus,select:focus{background:#fff;box-shadow:var(--ring)}
+.stepper button{font-weight:800}
+.stepper button.active{box-shadow:0 10px 24px rgba(11,107,255,.30)}
+.num{background:linear-gradient(145deg,var(--blue2),var(--blue));color:#fff;box-shadow:0 6px 14px rgba(11,107,255,.30)}
+.step{background:#f4f9ff;border-color:#d9ecff}.step b{color:#0848b8}
+.welcome-hero{background:linear-gradient(160deg,#e1efff,#ffffff 58%,#e6fbf6)!important;border-color:#bcd8ff!important}
+.welcome-hero .big-emoji{filter:drop-shadow(0 12px 18px rgba(11,107,255,.28))}
+.demo-box{border-color:#8fc1ff;background:#f4f9ff}
+section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;background:linear-gradient(160deg,#eef6ff,#ffffff)!important}
+.cat .circle{border-radius:22px;box-shadow:0 8px 20px rgba(8,72,184,.08)}
+.cat:active .circle{transform:scale(.96)}
+.offer-banner,.fast-strip{position:relative;overflow:hidden}
+.offer-banner::after,.fast-strip::after{content:"";position:absolute;right:-40px;top:-60px;width:190px;height:190px;border-radius:50%;
+ background:rgba(255,255,255,.16);pointer-events:none}
+.rest-card{transition:transform .18s,box-shadow .18s,border-color .18s}
+.rest-card:hover{border-color:#8fc1ff}
+.rest-thumb{transition:transform .25s}
+.rest-card:hover .rest-thumb{transform:scale(1.045)}
+.msg{box-shadow:0 8px 22px rgba(8,72,184,.08)}
+.bot{background:#f4f9ff;border-color:#d9ecff}
+.chip{transition:transform .15s,border-color .15s,background .15s}
+.chip:hover{background:#e1efff}
+.bottom-nav{border-radius:26px;padding:7px}
+.bottom-nav button{border-radius:19px;transition:background .15s,color .15s,transform .15s}
+.bottom-nav button.active{background:linear-gradient(145deg,#e1efff,#d3f6ef);box-shadow:inset 0 0 0 1px #bcd8ff}
+.profile-avatar{background:linear-gradient(145deg,#e1efff,#e6fbf6);border-color:#8fc1ff}
+.profile-row{background:#f4f9ff;border-color:#d9ecff}.profile-row b{color:#0848b8}
+.stat{background:#f4f9ff;border-color:#d9ecff}.stat b{color:#0848b8}
+.hero-tile{box-shadow:0 8px 20px rgba(8,72,184,.07)}
+#chat{scrollbar-color:#8fc1ff transparent}
+@media(max-width:640px){
+ .card{border-radius:16px}.rest-card{border-radius:15px}
+ .fast-strip b{font-size:15.5px}.offer-banner{padding:17px 18px}
+ .bottom-nav{bottom:8px;width:calc(100% - 12px)}
+}
+@media(prefers-reduced-motion:reduce){.view.active{animation:none}button::after{display:none}}
 </style></head><body>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
  <div class="splash-logo" aria-hidden="true">🧞</div>
