@@ -613,7 +613,7 @@ function payDemo(u,args={}){
     confirmationId:confirmation_id,method,provider:PAY_METHODS[method],
     amountPaise:conf.totalPaise,currency:'INR',demo:true,used:false,orderId:null,
     status:method==='cod'?'demo_cod':'demo_paid',createdAt:istNow(),
-    message:'DEMO payment hai — real paisa nahi kata, Paytm se koi asli transaction nahi hua.'};
+    message:'This is a DEMO payment — No real money was charged and no real Paytm transaction happened.'};
   payments.set(payment.id,payment);
   return payment;
 }
