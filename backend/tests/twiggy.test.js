@@ -1145,5 +1145,5 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-25.24');
+  assert.equal(health.json.version,'2026-12-26.1');
 });

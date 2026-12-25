@@ -371,7 +371,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
 @media(max-width:560px){.page-guide{flex-direction:column;gap:2px}.auth-choice{grid-template-columns:1fr}}
 /* ===== Genie Wish Jar (signature, v2026-12-25.17) — Twiggy's own identity ===== */
 
-/* ===== Genie Mood Thali (major signature, v2026-12-25.24) ===== */
+/* ===== Genie Mood Thali (major signature, v2026-12-26.1) ===== */
 .mood-thali{border:3px solid #00a98f;background:linear-gradient(150deg,#e9fff6,#eaf4ff 55%,#fff7e6);position:relative;overflow:hidden;margin:14px 0}
 .mood-thali:before{content:"🍽️";position:absolute;right:12px;top:4px;font-size:56px;opacity:.16}
 .thali-moods{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -412,7 +412,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
 #toast.err{background:#7a1020;border-color:#ff7a90}
 #toast.ok{background:#065f46;border-color:#34d399}
 
-/* ===== First-impression polish (v2026-12-25.24) — visual only, flow unchanged ===== */
+/* ===== First-impression polish (v2026-12-26.1) — visual only, flow unchanged ===== */
 #splash{background:
  radial-gradient(560px 380px at 12% 8%,rgba(255,183,71,.35),transparent 62%),
  radial-gradient(640px 420px at 88% 12%,rgba(0,194,168,.28),transparent 62%),
@@ -439,19 +439,29 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
 .rest-thumb{background:linear-gradient(150deg,#e1efff,#e6fbf6 65%,#fff3e0)}
 h2{letter-spacing:-.015em}
 @media(prefers-reduced-motion:reduce){#splash:before,#splash .splash-logo,.welcome-hero .big-emoji{animation:none}}
+
+/* ===== Brief simple UI (v2026-12-26.1) — short text, big buttons, less crowd ===== */
+button{min-height:52px;font-size:16px;padding:13px 20px}
+.card{padding:20px}.card>.help{font-size:15px;line-height:1.5}
+.page-guide,.ai-strip{font-size:15px;padding:10px 14px;margin-bottom:10px}
+h2{font-size:20px}.eyebrow{font-size:11px}
+.mood-thali,.wish-jar,section[aria-labelledby="planner-title"]{border-radius:20px;margin:16px 0}
+.mood-thali h2,.wish-jar h2{font-size:24px!important}
+.bottom-nav button{min-height:58px}
+@media(max-width:640px){button{min-height:52px}.card{padding:16px}}
 </style></head><body>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
  <div class="splash-logo" aria-hidden="true">🧞</div>
  <h2>Twiggy Genie</h2>
- <p>Welcome! Order food safely with an AI assistant — within your diet, allergy and budget rules.</p>
+ <p>Order food safely with AI.</p>
  <div class="splash-bar" aria-hidden="true"><i></i></div>
  <button type="button" onclick="hideSplash()">Get started →</button>
- <span class="mut small">Login first, then search, order and track live.</span>
+ <span class="mut small">Login, search, order, track.</span>
 </div>
 <header>
  <div class="logo" aria-hidden="true">🧞</div>
- <div><h1>Twiggy Genie</h1><div class="sub">Safe food ordering with an AI assistant · MCP · Hinglish + voice</div></div>
+ <div><h1>Twiggy Genie</h1><div class="sub">Safe food ordering with AI</div></div>
  <div class="spacer"></div><span id="who" class="who">Guest</span>
  <button type="button" class="ghost" id="speakBtn" onclick="toggleSpeak()" aria-pressed="false">🔇 Voice reply</button>
  <button type="button" class="ghost hidden" id="logoutBtn" onclick="logout()">Logout</button>
@@ -474,14 +484,13 @@ h2{letter-spacing:-.015em}
  <button type="button" data-step="admin" onclick="showView('admin')">🛠 Admin</button>
 </nav>
 <main>
-<div class="ai-strip" data-ai-page="login"><b>🧞 Genie AI here</b><span>Login so Genie remembers your diet, allergies, budget, city and usual order — then it orders safely for you on every next page.</span></div><div class="view" id="view-login"><div class="view-narrow"><section class="card welcome-hero"><span class="big-emoji">🧞</span>
+<div class="ai-strip" data-ai-page="login"><b>🧞 Genie AI here</b><span>Genie remembers your diet, allergy and budget.</span></div><div class="view" id="view-login"><div class="view-narrow"><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="loginGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
- <p class="help">Order food safely with an AI assistant — within your diet, allergy and budget rules.<br>
- Login first, then search, chat with AI, review your cart, pay with Paytm (DEMO) and track live — step by step, one clear page at a time.</p>
+ <p class="help">Order food safely with AI.<br>Login → Search → Cart → Pay (DEMO) → Track.</p>
  <div class="next-row"><button type="button" onclick="showView('search')">🔎 Search food →</button>
  <button type="button" class="ghost" onclick="showView('chat')">🧞 Ask the AI</button>
- <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login</h2><p class="help" id="accountHelp">Welcome back. Enter your email and password to continue.</p>
-  <div class="page-guide"><b>✨ Genie Path · Step 1</b><span><b>How to log in:</b> use email and password, <b>mobile OTP</b>, or Continue with Google. New here? Tap <b>Create account</b>. After login, your Welcome Dashboard will open.</span></div><div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Checking the backend…</div>
+ <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login</h2><p class="help" id="accountHelp">Enter email and password.</p>
+  <div class="page-guide"><b>✨ Genie Path · Step 1</b><span><b>How to log in:</b> email, mobile OTP, or Google.</span></div><div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Checking the backend…</div>
   <div id="authMsg" class="auth-msg" aria-live="polite"></div>
   <form id="auth-login" onsubmit="event.preventDefault();doLogin()">
    <label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" value="demo@twiggy.in" placeholder="demo@twiggy.in">
@@ -510,23 +519,23 @@ h2{letter-spacing:-.015em}
    <div class="auth-links"><button type="button" onclick="authTab('login')">Back to login</button></div>
   </form>
   <form id="auth-otp" class="hidden" onsubmit="event.preventDefault();verifyOtpLogin()">
-   <p class="help"><b>How mobile OTP login works:</b> enter your 10-digit Indian mobile number, tap <b>Send OTP</b>, then enter the 6-digit code and tap <b>Verify OTP &amp; Login</b>. No password is needed. If this number is new, your account is created automatically.</p>
+   <p class="help">Enter mobile, tap Send OTP, then verify.</p>
    <label for="otp-name">Your name (only for a new account)</label><input id="otp-name" autocomplete="name" placeholder="For example: Vivek">
    <label for="otp-phone">Mobile number</label><input id="otp-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210" value="9876543210">
    <div class="form-action"><button type="button" id="otpSendBtn" onclick="requestOtpLogin()">📩 Send OTP</button></div>
    <div id="otpDemoBox" class="otp-box hidden" aria-live="polite"></div>
    <label for="otp-code">6-digit OTP</label><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
    <div class="form-action"><button type="submit" id="otpVerifyBtn">✅ Verify OTP &amp; Login →</button></div>
-   <p class="mut small">⚠ DEMO OTP: no real SMS is sent. The demo OTP appears in the yellow box above so you can test the complete flow. It expires in 5 minutes and works only once.</p>
+   <p class="mut small">DEMO OTP. No real SMS. Valid 5 minutes.</p>
    <div class="auth-links"><button type="button" onclick="authTab('login')">Back to email login</button></div>
   </form>
   <div class="auth-divider">or continue with</div>
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Loading Continue with Google…</p>
-  <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview and mobile OTP shows a demo code on screen; no real email or SMS is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
-<div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Welcome Dashboard:</b> choose your city, build the major signature <b>Genie Mood Thali</b> for your mood, open the <b>Genie Wish Jar</b> for three safe choices, tap a food category or restaurant card, or build a Smart Meal Planner combo. Next, search or ask the AI.</span></div>
-<div class="ai-strip" data-ai-page="dashboard"><b>🧞 Genie AI here</b><span>The major signature <b>Genie Mood Thali</b> (mood → 4-part thali plate), the <b>Genie Wish Jar</b> and the <b>Smart Meal Planner</b> work on this page. Tap a category or restaurant and AI opens it in chat.</span></div>
-<div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Order with AI, pay demo, track live — diet, allergy &amp; budget safe.</span></div>
+  <p class="mut small">Demo only. No real email or SMS.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
+<div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Home:</b> pick city, food, or a Genie card below.</span></div>
+<div class="ai-strip" data-ai-page="dashboard"><b>🧞 Genie AI here</b><span>Mood Thali, Wish Jar and Meal Planner are here.</span></div>
+<div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Safe order. Demo pay. Live track.</span></div>
 <div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#e1efff">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
 <button type="button" class="offer-banner" onclick="showView('cart')" aria-label="Offers, go to cart">
  <b>🎉 Big food offers, demo prices!</b>
@@ -536,7 +545,7 @@ h2{letter-spacing:-.015em}
 <section class="card mood-thali" aria-labelledby="thali-title">
  <div class="eyebrow">🍽️ Major signature · Only on Twiggy Genie</div>
  <h2 id="thali-title" style="font-size:26px">Genie Mood Thali — a full thali for your mood</h2>
- <p class="help">Pick your mood and Genie builds a real <b>4-part thali plate</b> — Starter, Main course, Bread/Rice and Sweet/Drink — from <b>one open restaurant</b>, inside your budget and your diet &amp; allergy rules. Every part shows why Genie picked it, with a Thali Score and spice balance.</p>
+ <p class="help">Pick a mood. Genie builds a safe 4-part thali in your budget.</p>
  <div class="thali-moods" role="group" aria-label="Choose your thali mood">
   <button type="button" class="thali-mood" data-mood="celebration" onclick="pickThaliMood('celebration',this)">🎉 Celebration</button>
   <button type="button" class="thali-mood active" data-mood="comfort" onclick="pickThaliMood('comfort',this)">🤗 Comfort</button>
@@ -553,12 +562,11 @@ h2{letter-spacing:-.015em}
  <div id="thaliBox"></div>
 </section>
 <div class="grid-head"><h2>🍽️ Popular near you in <span id="gridCity">Lucknow</span></h2>
-<span class="mut small">Tap a restaurant card — Genie AI will open it in chat</span></div>
+<span class="mut small">Tap a card to open in chat</span></div>
 <div class="rest-grid" id="homeGrid" aria-label="Restaurants near you"><p class="empty">Loading restaurants…</p></div>
 <div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="dashGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
- <p class="help">Order food safely with an AI assistant — within your diet, allergy and budget rules.<br>
- Login first, then search, chat with AI, review your cart, pay with Paytm (DEMO) and track live — step by step, one clear page at a time.</p>
+ <p class="help">Order food safely with AI.<br>Login → Search → Cart → Pay (DEMO) → Track.</p>
  <div class="loc-row"><label for="locSelect" style="margin:0">📍 My location (city):</label>
  <select id="locSelect" onchange="saveLocation()">
  <option>Lucknow</option><option>Delhi</option><option>Mumbai</option>
@@ -577,7 +585,7 @@ h2{letter-spacing:-.015em}
   <p class="mut small">Search and chat work as a guest too, but login remembers your profile, addresses, past orders and “my usual”.</p></section><section class="card wish-jar" aria-labelledby="wish-title">
  <div class="eyebrow">✨ Signature feature · Only on Twiggy Genie</div>
  <h2 id="wish-title" style="font-size:24px">🫙 Genie Wish Jar — one wish, three safe choices</h2>
- <p class="help">This is Twiggy Genie’s own way to order. Make <b>one wish</b> — for example “biryani” or “something light” — set your budget and people, and Genie gives you <b>exactly three safe choices</b> from three different open restaurants. Every choice shows <b>why it is safe</b> for your diet, allergies and budget. Pick one and add it to your cart in one tap.</p>
+ <p class="help">One wish. Three safe choices. Tap to add to cart.</p>
  <div class="wish-form">
   <div><label for="wish-text">Your wish</label><input id="wish-text" placeholder="For example: biryani" value="biryani" autocomplete="off"></div>
   <div><label for="wish-budget">Total budget (₹)</label><input id="wish-budget" type="number" min="49" value="600"></div>
@@ -589,7 +597,7 @@ h2{letter-spacing:-.015em}
 </section><section class="card" aria-labelledby="planner-title" style="border:2px solid #7cc4ff;background:linear-gradient(160deg,#eef7ff,#ffffff)">
  <div class="eyebrow">⭐ Major feature · Smart Meal Planner</div>
  <h2 id="planner-title" style="font-size:22px">🍱 Plan a complete meal in your budget</h2>
- <p class="help">Tell Genie your budget and how many people are eating. It builds a complete meal — main course, side and dessert/drink — from one restaurant, inside your diet and allergy rules. Then add the full plan to your cart in one click.</p>
+ <p class="help">Budget + people. Genie builds a full safe meal.</p>
  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
   <div><label for="plan-budget">Total budget (₹)</label><input id="plan-budget" type="number" min="99" value="800"></div>
   <div><label for="plan-people">People</label><input id="plan-people" type="number" min="1" max="8" value="2"></div>
@@ -618,9 +626,9 @@ h2{letter-spacing:-.015em}
   </div>
  </section></aside></div>
 <div class="next-row"><button type="button" onclick="showView('search')">Next: Search food →</button><button type="button" class="ghost" onclick="showView('chat')">🧞 Next: AI Chat →</button><button type="button" class="ghost" onclick="showView('cart')">🛒 View cart</button></div></div>
-<div class="view" id="view-search"><div class="page-guide"><b>✨ Genie Path · Step 3</b><span><b>How to search:</b> type a dish or restaurant, tap Search, and Genie will show matching restaurants in AI Chat. You can also set a mood or health goal here.</span></div><div class="ai-strip" data-ai-page="search"><b>🧞 Genie AI here</b><span>Search is AI-powered: your dish, city, mood and health goal go to Genie, and matching safe restaurants open in AI Chat.</span></div><div class="grid2"><div><section class="card" aria-labelledby="search-title"><div class="eyebrow">Step 3 · Search</div>
+<div class="view" id="view-search"><div class="page-guide"><b>✨ Genie Path · Step 3</b><span><b>How to search:</b> type food, tap Search.</span></div><div class="ai-strip" data-ai-page="search"><b>🧞 Genie AI here</b><span>Genie finds safe restaurants for you.</span></div><div class="grid2"><div><section class="card" aria-labelledby="search-title"><div class="eyebrow">Step 3 · Search</div>
  <h2 id="search-title" style="font-size:22px">🔎 What would you like to eat? Search</h2>
- <p class="help">Type a dish or restaurant — Genie will search in <b id="locText">Lucknow</b> and show restaurants on the chat page. Change your city on the Welcome page.</p>
+ <p class="help">Search in <b id="locText">Lucknow</b>. Change city on Home.</p>
  <form class="composer" id="searchForm"><label class="hidden" for="searchInput">Search food</label>
  <input id="searchInput" placeholder='For example: biryani, pizza, pure veg chinese' autocomplete="off">
  <button>Search →</button></form>
@@ -630,7 +638,7 @@ h2{letter-spacing:-.015em}
  <button type="button" class="chip" onclick="quickSearch('chinese in Gomti Nagar')">🍜 Chinese</button>
  <button type="button" class="chip" onclick="quickSearch('my usual')">⭐ My usual</button></div>
  <div class="next-row"><button type="button" class="ghost" onclick="showView('dashboard')">← Back: Welcome</button><button type="button" onclick="showView('chat')">Next: AI Chat →</button><button type="button" class="ghost" onclick="showView('cart')">🛒 View cart</button></div></section></div><aside><section class="card" aria-labelledby="mood-title"><h2 id="mood-title">🌿 Mood &amp; health goal</h2>
-  <p class="help">Tell Genie your mood or goal — suggestions stay within your diet, allergy and budget rules.</p>
+  <p class="help">Safe suggestions for your mood.</p>
   <label for="health-goal">Health goal</label>
   <select id="health-goal" onchange="saveHealthGoal()">
    <option value="none">None — no goal</option>
@@ -646,7 +654,7 @@ h2{letter-spacing:-.015em}
    <button type="button" class="chip" onclick="send('light healthy food')">🥗 Light food</button>
   </div>
   <p class="mut small">You can also say in chat: "more protein please", "tired", "sad" — Hinglish works too.</p></section></aside></div></div>
-<div class="view" id="view-chat"><div class="page-guide"><b>✨ Genie Path · Step 4</b><span><b>How to order with AI:</b> type or speak what you want, tap a restaurant, open its menu, and add dishes. Genie checks your diet, allergies and budget before ordering.</span></div><div class="ai-strip" data-ai-page="chat"><b>🧞 Genie AI here</b><span>Talk or type in English or Hinglish. Genie searches, shows menus, builds your cart and orders only after your confirmation.</span></div><section class="card chat-card" aria-labelledby="chat-title">
+<div class="view" id="view-chat"><div class="page-guide"><b>✨ Genie Path · Step 4</b><span><b>How to order with AI:</b> type food, tap restaurant, add dish.</span></div><div class="ai-strip" data-ai-page="chat"><b>🧞 Genie AI here</b><span>English or Hinglish. Order only after you say yes.</span></div><section class="card chat-card" aria-labelledby="chat-title">
  <div class="section-head"><div><div class="eyebrow">Genie chat</div><h2 id="chat-title">What would you like to eat?</h2></div>
  <span class="mut small">No order without your confirmation</span></div>
  <div id="chat" aria-live="polite" aria-label="Chat messages"></div>
@@ -659,7 +667,7 @@ h2{letter-spacing:-.015em}
  </form>
 <p class="voice-hint">🎤 Tap the mic and say “I want biryani” — Hinglish works too. Turn on 🔊 Voice reply and Genie will speak back.</p>
 </section><div class="next-row"><button type="button" class="ghost" onclick="showView('search')">← Back: Search</button><button type="button" onclick="showView('cart')">Next: View cart →</button></div></div>
-<div class="view" id="view-cart"><div class="page-guide"><b>✨ Genie Path · Step 5</b><span><b>Review your cart:</b> check every item and quantity, apply a demo coupon if you like, then tap Checkout to see the final bill.</span></div><div class="grid2"><div><section class="card" aria-labelledby="cart-title"><h2 id="cart-title">🛒 Your Cart</h2><p class="help">Review your items, then check out.</p><div id="cart"><p class="empty">Your cart is empty. Ask for a dish in chat.</p></div>
+<div class="view" id="view-cart"><div class="page-guide"><b>✨ Genie Path · Step 5</b><span><b>Cart:</b> check items, then Checkout.</span></div><div class="grid2"><div><section class="card" aria-labelledby="cart-title"><h2 id="cart-title">🛒 Your Cart</h2><p class="help">Review your items, then check out.</p><div id="cart"><p class="empty">Your cart is empty. Ask for a dish in chat.</p></div>
   <label for="coupon">Coupon code</label>
   <div class="inline-field"><input id="coupon" placeholder="GENIE10">
   <button type="button" class="ghost" onclick="applyCoupon()">Apply</button></div>
@@ -668,7 +676,7 @@ h2{letter-spacing:-.015em}
   <button type="button" class="danger" id="clearCartBtn" onclick="clearCart()" disabled>🗑 Clear cart</button>
   <button type="button" onclick="checkoutBtn()">Next: Checkout → Payment</button></div>
   <div id="pref" class="mut small"></div><p class="note" id="cartNote" aria-live="polite"></p>
-  <div class="ai-strip" data-ai-page="cart"><b>🧞 Genie AI here</b><span>Before checkout, Genie re-checks this cart on the server: diet, allergies, budget, restaurant open and the best demo coupon.</span></div>
+  <div class="ai-strip" data-ai-page="cart"><b>🧞 Genie AI here</b><span>Genie checks diet, allergy and budget.</span></div>
   <div class="actions"><button type="button" id="aiCartBtn" onclick="aiCartCheck('cart')">🧞 Genie AI: check my cart</button></div>
   <div id="aiCartBox" aria-live="polite"></div></section></div><aside><section class="card" aria-labelledby="offers-title"><h2 id="offers-title">🎟️ Offers</h2>
   <div id="offers" class="mut small"></div>
@@ -680,7 +688,7 @@ h2{letter-spacing:-.015em}
   <div class="inline-field"><input id="groupCode" placeholder="ABC123">
   <button type="button" class="ghost" onclick="joinGroup()">Join</button></div>
   <div id="groupBox" class="small"></div></section></aside></div><div class="next-row"><button type="button" class="ghost" onclick="showView('chat')">← Back: AI Chat</button><button type="button" onclick="checkoutBtn()">Next: Checkout → Payment</button></div></div>
-<div class="view" id="view-payment"><div class="page-guide"><b>✨ Genie Path · Step 6</b><span><b>How to pay:</b> check the bill, choose Paytm, UPI, Card or Cash on Delivery, then tap Pay. This is a DEMO payment — no real money is charged.</span></div><div class="view-narrow"><div class="paytm-panel">
+<div class="view" id="view-payment"><div class="page-guide"><b>✨ Genie Path · Step 6</b><span><b>How to pay:</b> check bill, choose method, tap Pay. DEMO only.</span></div><div class="view-narrow"><div class="paytm-panel">
  <div class="paytm-head"><span class="demo-badge">DEMO PAYMENT</span>
  <h2>💳 Paytm Payment</h2>
  <p style="margin:4px 0 0">This is a demo only — <b>no real money is charged</b> and no real Paytm transaction happens.</p></div>
@@ -695,16 +703,16 @@ h2{letter-spacing:-.015em}
   <label class="pay-method"><input type="radio" name="payMethod" value="card"><span><b>Debit / Credit Card</b> <span class="demo-badge">DEMO</span><br><span class="mut small">No card number will be asked</span></span></label>
   <label class="pay-method"><input type="radio" name="payMethod" value="cod"><span><b>Cash on Delivery</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Pay cash when food arrives (demo)</span></span></label>
   <button type="button" class="pay-btn" id="payBtn" onclick="payNow()" disabled>Pay with Paytm (DEMO)</button>
-  <div class="ai-strip" data-ai-page="payment"><b>🧞 Genie AI here</b><span>Before you pay, Genie verifies the bill against your diet, allergy and budget rules. Payment is DEMO — no real money is charged.</span></div>
+  <div class="ai-strip" data-ai-page="payment"><b>🧞 Genie AI here</b><span>Genie checks the bill. DEMO payment.</span></div>
   <div class="actions"><button type="button" class="ghost" id="aiBillBtn" onclick="aiCartCheck('payment')">🧞 Genie AI: check my bill</button></div>
   <div id="aiBillBox" aria-live="polite"></div>
   <p class="note" id="payNote" aria-live="polite"></p>
   <div id="paySuccess"></div>
   <div class="next-row"><button type="button" class="ghost" onclick="showView('cart')">← Back to cart</button><button type="button" class="ghost" onclick="showView('tracking')">Next: Live Tracking →</button></div>
  </div></div></div></div>
-<div class="view" id="view-tracking"><div class="page-guide"><b>✨ Genie Path · Step 7</b><span><b>Track your order:</b> watch each live stage from placed to delivered. Your order history and delivery addresses are also on this page.</span></div><div class="grid2"><div><section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Live Tracking — where is my order?</h2>
+<div class="view" id="view-tracking"><div class="page-guide"><b>✨ Genie Path · Step 7</b><span><b>Track your order:</b> see live status here.</span></div><div class="grid2"><div><section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Live Tracking — where is my order?</h2>
   <div id="track"><p class="empty">No active order yet.</p></div>
-  <div class="ai-strip" data-ai-page="tracking"><b>🧞 Genie AI here</b><span>Ask Genie where your order is — it reads the live tracking status and answers in chat, in English or Hinglish.</span></div>
+  <div class="ai-strip" data-ai-page="tracking"><b>🧞 Genie AI here</b><span>Ask Genie where your order is.</span></div>
   <div class="actions"><button type="button" id="aiTrackBtn" onclick="askGenieTracking()">🧞 Ask Genie: where is my order?</button></div></section><section class="card" aria-labelledby="history-title"><h2 id="history-title">🧾 Order history</h2>
   <div id="history"><p class="empty">No orders yet.</p></div>
   <p class="mut small">Tap <b>Cancel order</b> on a placed or accepted order to cancel it. Cancelled orders show status CANCELLED and cannot be cancelled again.</p></section>
@@ -714,15 +722,15 @@ h2{letter-spacing:-.015em}
   <label for="addr-line">Address</label><input id="addr-line" placeholder="House, street, area" autocomplete="street-address">
   <label for="addr-city">City</label><input id="addr-city" placeholder="Lucknow" autocomplete="address-level2">
   <div class="form-action"><button type="button" onclick="addAddress()">Add address</button></div></section></aside></div><div class="next-row"><button type="button" onclick="showView('chat')">🧞 Order again with AI →</button><button type="button" class="ghost" onclick="showView('profile')">👤 Next: Profile</button><button type="button" class="ghost" onclick="showView('admin')">🛠 Admin</button></div></div>
-<div class="view" id="view-admin"><div class="page-guide"><b>✨ Genie Path · Admin</b><span><b>Admin dashboard:</b> tap Refresh to see users, orders, demo payments and MCP tools. This page is for checking the complete system.</span></div><div class="ai-strip" data-ai-page="admin"><b>🧞 Genie AI here</b><span>This page proves the AI system: MCP tools, guardrail blocks, orders and demo payments from chat, Wish Jar and Meal Planner.</span></div><section class="card" aria-labelledby="admin-title"><div class="eyebrow">Admin · DEMO</div>
+<div class="view" id="view-admin"><div class="page-guide"><b>✨ Genie Path · Admin</b><span><b>Admin:</b> tap Refresh to see system data.</span></div><div class="ai-strip" data-ai-page="admin"><b>🧞 Genie AI here</b><span>MCP tools, orders and demo payments.</span></div><section class="card" aria-labelledby="admin-title"><div class="eyebrow">Admin · DEMO</div>
  <h2 id="admin-title" style="font-size:22px">🛠 Admin Dashboard</h2>
- <p class="help">Demo admin page — shows in-memory demo data, not real business data. Login required (demo@twiggy.in / demo1234).</p>
+ <p class="help">Demo data only. Login needed.</p>
  <div class="actions"><button type="button" onclick="loadAdmin()">🔄 Refresh</button></div>
  <p class="note" id="adminNote" aria-live="polite"></p>
  <div id="adminBox"><p class="empty">Tap Refresh to load stats.</p></div></section><section class="card" aria-labelledby="mcp-title"><h2 id="mcp-title">🔌 MCP</h2>
   <p class="mut small">POST <code>/mcp</code> · tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order</p></section><div class="next-row"><button type="button" onclick="showView('dashboard')">Next: Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('profile')">👤 Next: Profile</button><button type="button" class="ghost" onclick="showView('tracking')">📍 Live Tracking</button></div></div>
 
-<div class="view" id="view-profile"><div class="page-guide"><b>✨ Genie Path · Profile</b><span><b>Your profile:</b> check your city, diet, allergies and budget. Edit safety rules from the Welcome Dashboard so Genie orders safely for you.</span></div><div class="ai-strip" data-ai-page="profile"><b>🧞 Genie AI here</b><span>Your diet, allergies and budget on this page are the safety rules Genie AI follows everywhere. Test them below.</span></div><div class="view-narrow">
+<div class="view" id="view-profile"><div class="page-guide"><b>✨ Genie Path · Profile</b><span><b>Profile:</b> city, diet, allergy and budget.</span></div><div class="ai-strip" data-ai-page="profile"><b>🧞 Genie AI here</b><span>These are your safety rules.</span></div><div class="view-narrow">
 <section class="card profile-hero"><div class="profile-avatar" aria-hidden="true">👤</div>
  <h2 id="profName" style="font-size:26px">Guest</h2>
  <p class="help" id="profEmail">Login to see your profile, orders and preferences.</p>
@@ -742,7 +750,7 @@ h2{letter-spacing:-.015em}
  <button type="button" class="ghost" onclick="showView('search')">🔎 Next: Search →</button></div>
  <div id="aiProfileBox" aria-live="polite"></div>
 </section><section class="card" aria-labelledby="txn-title"><h2 id="txn-title">💳 Transaction history <span class="demo-badge">DEMO</span></h2>
- <p class="help">Every payment you make is saved here with the order, payment method, amount, status and date/time. All payments are DEMO — no real money is charged. If you cancel an order, its transaction is marked refunded (DEMO).</p>
+ <p class="help">Demo payments saved here. No real money.</p>
  <div id="txnHistory"><p class="empty">No transactions yet. Place an order and pay (DEMO) to see it here.</p></div>
  <div class="next-row"><button type="button" class="ghost" onclick="loadTransactions()">🔄 Refresh transactions</button>
  <button type="button" class="ghost" onclick="showView('tracking')">🧾 My orders &amp; tracking</button></div>
@@ -813,7 +821,7 @@ async function loadProfile(fill=true){await ensureToken();try{user=await api('/a
  const pref=await api('/api/preferences');
  $('pref').textContent=pref.usual?('Usual: '+pref.usual.restaurantName+' · '+pref.orderCount+' past order(s)'):'';
  }catch(e){token=null;localStorage.removeItem('tg_token');await ensureToken();}}
-function authTab(t){['login','signup','forgot','otp'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password',otp:'📱 Mobile OTP Login'};const helps={login:'Welcome back. Enter your email and password to continue.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.',otp:'No email or password needed. Enter your mobile number and verify the OTP.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
+function authTab(t){['login','signup','forgot','otp'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password',otp:'📱 Mobile OTP Login'};const helps={login:'Enter email and password.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.',otp:'No email or password needed. Enter your mobile number and verify the OTP.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
 async function onGoogleCredential(response){try{
  const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential})});
  token=j.token;localStorage.setItem('tg_token',token);
