@@ -1,6 +1,6 @@
 # Twiggy Genie 🧞
 
-**Order food from any AI assistant, over MCP** — India AI Open Round 2 (AI Engineer · Build).
+**Order food from any AI assistant, over MCP.**
 
 A commerce API with a deterministic seeded catalogue (**120 restaurants, 3,000 dishes, 6 cities**: Lucknow, Delhi, Mumbai, Bengaluru, Hyderabad, Pune),
 an MCP server (Streamable HTTP) exposing exactly eight tools, server-side guardrails
@@ -31,7 +31,6 @@ Twiggy-Genie/
 ├── START-Twiggy.bat      Windows: double-click se backend + browser
 ├── README.md             ye file — run, API, MCP, guardrails, test login
 ├── ARCHITECTURE.md       design decisions + diagram ki vyakhya
-├── WALKTHROUGH.md        20-minute AI walkthrough ki taiyaari
 ├── render.yaml           Render deploy blueprint (live link ke liye)
 ├── .env.example          local env template (asli secret kabhi commit nahi)
 ├── package.json          scripts: start / test / eval
@@ -220,9 +219,8 @@ Ye ek simple keyword-based suggestion hai, medical/nutrition advice nahi.
 ## Deploy (Render)
 `render.yaml` is included: New → Blueprint → this repo. Set `TWIGGY_SECRET`
 (auto-generated in the blueprint), `NODE_ENV=production`; Render provides
-`PORT`. Health check: `/api/health`. Keep the live link up until 31 Jan.
+`PORT`. Health check: `/api/health`.
 Local env template: `.env.example`. Architecture diagram: `docs/architecture.svg`.
-Walkthrough preparation: `WALKTHROUGH.md`.
 
 ## AI usage log
 AI tools helped scaffold the server, chat engine, UI, tests/evals and docs.
