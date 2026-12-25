@@ -15,7 +15,7 @@ app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Op
 app.use(express.json({limit:'256kb'}));
 app.use('/api',(req,res,next)=>{if(['POST','PUT','PATCH'].includes(req.method)&&req.body!=null&&(typeof req.body!=='object'||Array.isArray(req.body)))
   return res.status(400).json({error:{code:'VALIDATION',message:'JSON object body required',details:{}}});next()});
-app.use(express.static(path.join(__dirname,'..','public')));
+app.use(express.static(path.join(__dirname,'..','frontend')));
 
 function auth(req,res,next){
   try{const h=req.headers.authorization||'';

@@ -8,6 +8,17 @@ an MCP server (Streamable HTTP) exposing exactly eight tools, server-side guardr
 replies, a live tool trace and a cart panel. Money is always **integer paise**,
 timestamps are **IST (+05:30)**, errors are structured `{error:{code,message,details}}`.
 
+## Frontend aur Backend — folder saaf-saaf
+
+| Folder | Kya hai | Andar kya hai |
+|---|---|---|
+| **`frontend/`** | **Frontend** — jo screen par dikhta hai | `index.html` — Genie chat, restaurant/menu, cart, login/register/forgot/Google, order tracking wali poori website |
+| **`backend/`** | **Backend** — peeche ka kaam, jo screen par nahi dikhta | `server.js` start, `app.js` API routes, `commerce.js` cart/order/guardrails, `chat.js` Genie jawab, `mcp.js` 8 MCP tools, `seed.js` 120 restaurant / 3,000 dish data, Google login check |
+
+Dono ek hi project me hain aur **ek hi command se chalte hain** (`npm start`
+ya `START-Twiggy.bat`): backend chalta hai aur wahi `frontend/index.html`
+ko browser me dikhata hai. Alag-alag start karne ki zaroorat nahi hai.
+
 ## Run
 
 ```bash
@@ -34,9 +45,9 @@ Twiggy-Genie/
 ├── render.yaml           Render deploy blueprint (live link ke liye)
 ├── .env.example          local env template (asli secret kabhi commit nahi)
 ├── package.json          scripts: start / test / eval
-├── public/
+├── frontend/             FRONTEND — jo screen par dikhta hai
 │   └── index.html        Genie web app — chat, cart, account, tracking UI
-├── src/
+├── backend/              BACKEND — peeche ka kaam (API, order, MCP)
 │   ├── server.js         entry point, version log ke saath start
 │   ├── app.js            Express routes (auth, commerce, chat, MCP)
 │   ├── commerce.js       core: restaurants, cart, orders, guardrails

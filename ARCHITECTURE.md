@@ -4,12 +4,12 @@
 
 ```
 Browser chat ──SSE──┐
-                    ├─► Express app (src/app.js)
+                    ├─► Express app (backend/app.js)
 AI assistant ──MCP──┘        │
-   (Streamable HTTP)         ├─ src/chat.js      intent engine, multi-turn state
-                             ├─ src/mcp.js       JSON-RPC: initialize/tools/list/tools/call
-                             └─ src/commerce.js  single source of truth
-                                  ├─ src/seed.js  deterministic 120 restaurants / 3,000 dishes
+   (Streamable HTTP)         ├─ backend/chat.js      intent engine, multi-turn state
+                             ├─ backend/mcp.js       JSON-RPC: initialize/tools/list/tools/call
+                             └─ backend/commerce.js  single source of truth
+                                  ├─ backend/seed.js  deterministic 120 restaurants / 3,000 dishes
                                   └─ in-memory stores: users, carts, orders
 ```
 
