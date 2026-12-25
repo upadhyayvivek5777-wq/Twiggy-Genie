@@ -570,3 +570,35 @@ test('smart meal planner: complete budget meal, guardrails, one-click cart',asyn
   const noAuth=await call('POST','/api/meal-plan',{body:{budgetRupees:800,people:2}});
   assert.equal(noAuth.status,401);
 });
+test('mobile OTP login: demo OTP, wrong code, single-use, new account, page guides',async()=>{
+  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
+  for(const k of ['Login with mobile OTP','id="auth-otp"','id="otp-phone"','id="otp-code"',
+    '/api/auth/otp/request','/api/auth/otp/verify','DEMO OTP — no real SMS was sent',
+    'Genie Path · Step 1','Genie Path · Step 2','Genie Path · Step 3','Genie Path · Step 4',
+    'Genie Path · Step 5','Genie Path · Step 6','Genie Path · Step 7','How to log in:',
+    'How to search:','How to order with AI:','How to pay:','Track your order:'])
+    assert.ok(html.includes(k),k);
+  assert.equal((html.match(/class="page-guide"/g)||[]).length,9,'one English guide per page');
+  const bad=await call('POST','/api/auth/otp/request',{body:{phone:'12345'}});
+  assert.equal(bad.status,400);
+  const phone='98'+String(Date.now()).slice(-8);
+  const req=await call('POST','/api/auth/otp/request',{body:{phone:'+91 '+phone}});
+  assert.equal(req.status,200,JSON.stringify(req.json));
+  assert.match(req.json.demoOtp,/^\d{6}$/);assert.match(req.json.message,/no real SMS/);
+  const wrong=await call('POST','/api/auth/otp/verify',{body:{phone,otp:req.json.demoOtp==='000000'?'111111':'000000'}});
+  assert.equal(wrong.status,401);assert.equal(wrong.json.error.code,'OTP_INVALID');
+  const ok=await call('POST','/api/auth/otp/verify',{body:{phone,otp:req.json.demoOtp,name:'OTP User'}});
+  assert.equal(ok.status,200,JSON.stringify(ok.json));
+  assert.equal(ok.json.created,true);assert.equal(ok.json.user.phone,phone);
+  assert.equal(ok.json.user.phoneVerified,true);assert.equal(ok.json.user.authProvider,'phone-otp');
+  assert.equal(ok.json.user.email,null);
+  const profile=await call('GET','/api/profile',{token:ok.json.token});
+  assert.equal(profile.json.phoneVerified,true);
+  const reuse=await call('POST','/api/auth/otp/verify',{body:{phone,otp:req.json.demoOtp}});
+  assert.equal(reuse.status,422,'OTP is single-use');
+  // demo account can also log in by mobile OTP (same account, not a duplicate)
+  const demoReq=await call('POST','/api/auth/otp/request',{body:{phone:'9876543210'}});
+  assert.equal(demoReq.status,200);
+  const demoOk=await call('POST','/api/auth/otp/verify',{body:{phone:'9876543210',otp:demoReq.json.demoOtp}});
+  assert.equal(demoOk.json.created,false);assert.equal(demoOk.json.user.email,'demo@twiggy.in');
+});

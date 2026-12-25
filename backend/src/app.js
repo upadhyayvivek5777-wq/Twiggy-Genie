@@ -7,7 +7,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-25.14';
+const VERSION='2026-12-25.15';
 
 const app=express();
 app.disable('x-powered-by');
@@ -28,6 +28,8 @@ app.get('/api/health',(req,res)=>res.json({ok:true,service:'twiggy-genie',versio
 app.get('/api/config',(req,res)=>res.json({googleClientId:googleClientId()||null,version:VERSION}));
 app.post('/api/auth/register',wrap(req=>C.register(req.body||{})));
 app.post('/api/auth/login',wrap(req=>C.login(req.body||{})));
+app.post('/api/auth/otp/request',wrap(req=>C.requestOtp(req.body||{})));
+app.post('/api/auth/otp/verify',wrap(req=>C.verifyOtp(req.body||{})));
 app.post('/api/auth/google',async(req,res,next)=>{
   try{
     const idToken=(req.body||{}).idToken||(req.body||{}).credential;
@@ -35,7 +37,7 @@ app.post('/api/auth/google',async(req,res,next)=>{
     res.json(C.googleLogin(profile));
   }catch(e){
     if(e&&e.code&&e.status)return next(e);
-    next(new ApiError(401,'GOOGLE_LOGIN_FAILED','Google login nahi hua. Dobara try karo.'));
+    next(new ApiError(401,'GOOGLE_LOGIN_FAILED','Google login failed. Please try again.'));
   }
 });
 app.post('/api/auth/forgot-password',wrap(req=>C.forgotPassword(req.body||{})));

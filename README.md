@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.14 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.15 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -47,8 +47,12 @@ Profile, Admin**, quick-delivery app jaisi **unique blue theme** (apna design, k
 card dabao to Genie AI chat me wo restaurant khul jata hai. Pura English UI,
 step by step:
 
-1. **🔐 Login / Register** — pehla page. Continue with Google, email login,
-   Sign up (register) ya Forgot password. Demo: `demo@twiggy.in` / `demo1234`.
+1. **🔐 Login / Register** — pehla page. Email login, **📱 mobile OTP login**
+   (10-digit number → 6-digit OTP verify; **DEMO OTP screen par dikhta hai,
+   real SMS nahi jata**), Continue with Google, Sign up (register) ya
+   Forgot password. Demo: `demo@twiggy.in` / `demo1234`, demo mobile
+   `9876543210`. Har page ke upar **✨ Genie Path** English instruction
+   strip hai — us page par kya karna hai, step by step.
 2. **🏠 Welcome Dashboard** — login ke baad welcome page, naam, khana tiles,
    **📍 location (city) select** aur profile/safety rules.
 3. **🔎 Search** — khana search karo (AI location wali city me dhundhta hai;
@@ -66,7 +70,7 @@ Dono terminal band mat karna.
 Test / eval:
 ```bash
 cd backend
-npm test           # 26 test cases (backend/tests/)
+npm test           # 28 test cases (backend/tests/)
 npm run eval       # 78-intent eval harness -> evals/REPORT.md
 # root folder se bhi npm start / npm test / npm run eval chalega
 ```
@@ -188,7 +192,7 @@ sees *why* (e.g. `ALLERGEN_BLOCKED`) instead of a crash.
 
 `npm run eval` runs **78 intents** (discovery, menu, cart, multi-turn confirmation,
 guardrails, injection, full MCP flow, auth) against a live server and writes
-`evals/report.json` + `evals/REPORT.md`. Current: **78/78 pass**. Tests: **27/27 pass**.
+`evals/report.json` + `evals/REPORT.md`. Current: **78/78 pass**. Tests: **28/28 pass**.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
 
@@ -208,6 +212,12 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
   in production (`NODE_ENV=production`) the token would be emailed and is not returned.
   `POST /api/auth/reset-password {token,newPassword}` — token is stored hashed, expires in
   30 minutes, single-use. UI: Account card → Forgot password tab (also `/?resetToken=...`).
+- **Mobile OTP login (DEMO)**: `POST /api/auth/otp/request {phone}` →
+  6-digit OTP (stored hashed, 5-minute expiry, 5 attempts, single-use);
+  `POST /api/auth/otp/verify {phone,otp,name?}` logs in or auto-creates the
+  account. **No real SMS is sent** — the OTP is returned as a clearly
+  labelled demo preview and shown in a yellow box in the UI. In production,
+  send it through an SMS provider and never return it in the response.
 - **Profile**: name, address/city, diet, allergens, budget — `GET/PUT /api/profile`.
 - **Preference memory / reorder**: `GET /api/preferences` (favourite restaurant/dishes,
   usual order), `POST /api/reorder` refills the cart from the last order (guardrails re-checked).
@@ -229,7 +239,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
 | Guardrails (allergen / diet incl. jain & eggetarian / budget / injection) | ✅ live |
 | Evals (78 intents, report in `evals/REPORT.md`) | ✅ live |
 | Mood + health goal (Hinglish chat, profile goal, guardrail-filtered suggestions) | ✅ live |
-| Register + login + forgot password (demo email preview in dev only) + Continue with Google | ✅ live (Google origin must be authorised in Google Cloud) |
+| Register + login + mobile OTP (DEMO, no real SMS) + forgot password (demo email preview) + Continue with Google | ✅ live (Google origin must be authorised in Google Cloud) |
 | Group order shared link (`/?group=CODE`, members add, host checkout) | ✅ live |
 | Scheduled orders, reorder / "mera usual", preference memory | ✅ live |
 | Offers & coupons (GENIE10, FIRST50, FREEDEL, FEAST20) | ✅ live |
@@ -237,7 +247,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
 | Print receipt (only receipt prints), clear cart, delete address, cancel/delete order, delete account | ✅ live |
 | Hinglish + voice in/out (browser Web Speech, feature-detected) | ✅ live |
 | Metrics (`GET /api/metrics`, auth) + health (`GET /api/health`) | ✅ live |
-| Real payments / real email / persistent DB | ❌ mock only, by design |
+| Real payments / real email / real SMS / persistent DB | ❌ mock only, by design |
 
 ## Test login & MCP endpoint
 - Demo login: `demo@twiggy.in` / `demo1234` (veg, peanut allergen, ₹1000 budget).

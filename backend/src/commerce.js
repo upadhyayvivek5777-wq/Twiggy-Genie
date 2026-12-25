@@ -10,6 +10,8 @@ const dishById=new Map(dishes.map(d=>[d.id,d]));
 const users=new Map();      // id -> user
 const byEmail=new Map();
 const byGoogleId=new Map();
+const byPhone=new Map();
+const otpChallenges=new Map(); // phone -> {hash,expiresAt,attempts,lastSentAt} (OTP itself never stored)
 const carts=new Map();      // userId -> {restaurantId, items:Map dishId->qty}
 const orders=new Map();     // id -> order
 const confirmations=new Map(); // confirmation_id -> {userId,cartHash,totalPaise,budgetWarned,expiresAt}
@@ -38,7 +40,7 @@ function verify(token){
   return u;
 }
 function publicProfile(u){return{id:u.id,name:u.name,email:u.email,phone:u.phone||null,
-  authProvider:u.googleId?(u.passwordHash?'google+email':'google'):'email',emailVerified:!!u.emailVerified,
+  authProvider:u.googleId?(u.passwordHash?'google+email':'google'):(u.phoneVerified&&!u.passwordHash?'phone-otp':'email'),emailVerified:!!u.emailVerified,phoneVerified:!!u.phoneVerified,
   diet:u.profile.diet,allergens:u.profile.allergens,healthGoal:u.profile.healthGoal||'none',city:u.profile.city,
   budget:u.profile.budgetPaise==null?null:u.profile.budgetPaise/100,
   budgetPaise:u.profile.budgetPaise,
@@ -74,12 +76,20 @@ function verifyPassword(password,stored){
   const got=crypto.scryptSync(String(password),salt,64);
   return crypto.timingSafeEqual(got,Buffer.from(hash,'hex'));}
 function validEmail(e){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(e||''))}
-function createUser({name,email,phone,password,profile,googleId,emailVerified}={}){
+function normalizePhone(raw){
+  let d=String(raw||'').replace(/\D/g,'');
+  if(d.length===12&&d.startsWith('91'))d=d.slice(2);
+  if(d.length===11&&d.startsWith('0'))d=d.slice(1);
+  return /^[6-9]\d{9}$/.test(d)?d:null;
+}
+function createUser({name,email,phone,password,profile,googleId,emailVerified,phoneVerified}={}){
   if(email&&byEmail.has(String(email).trim().toLowerCase()))throw err(409,'EMAIL_EXISTS','Email already registered');
-  const u={id:`user_${++userSeq}`,name:String(name||'Guest').trim()||'Guest',email:email?String(email).trim().toLowerCase():null,phone:phone||null,
+  const cleanPhone=phone?(normalizePhone(phone)||String(phone).trim()):null;
+  if(cleanPhone&&byPhone.has(cleanPhone))throw err(409,'PHONE_EXISTS','This mobile number is already registered');
+  const u={id:`user_${++userSeq}`,name:String(name||'Guest').trim()||'Guest',email:email?String(email).trim().toLowerCase():null,phone:cleanPhone,phoneVerified:!!phoneVerified,
     passwordHash:password?hashPassword(password):null,googleId:googleId||null,emailVerified:!!emailVerified,
     profile:normalizeProfile(profile),addresses:[],defaultAddressId:null,createdAt:istNow()};
-  users.set(u.id,u);if(u.email)byEmail.set(u.email,u.id);if(u.googleId)byGoogleId.set(u.googleId,u.id);
+  users.set(u.id,u);if(u.email)byEmail.set(u.email,u.id);if(u.googleId)byGoogleId.set(u.googleId,u.id);if(u.phone)byPhone.set(u.phone,u.id);
   carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});
   const a={id:`addr_${++addrSeq}`,label:'Home',line:u.profile.address,city:u.profile.city};u.addresses.push(a);u.defaultAddressId=a.id;
   return u;
@@ -94,8 +104,48 @@ function register(body={}){
 function login(body={}){
   const id=body.email?byEmail.get(String(body.email).trim().toLowerCase()):null;
   const u=id?users.get(id):null;
-  if(!u||!verifyPassword(body.password,u.passwordHash))throw err(401,'INVALID_CREDENTIALS','Email ya password galat hai. Demo: demo@twiggy.in / demo1234');
+  if(!u||!verifyPassword(body.password,u.passwordHash))throw err(401,'INVALID_CREDENTIALS','Email or password is incorrect. Demo: demo@twiggy.in / demo1234');
   return{token:issueToken(u),user:publicProfile(u)};
+}
+
+// Mobile OTP login (DEMO): no real SMS is sent by this project. The OTP is
+// shown on screen as a clearly labelled demo preview so the flow can be
+// tested end to end. Only a hash of the OTP is stored; it expires in
+// 5 minutes, allows 5 attempts and is single-use. In production, send the
+// OTP through an SMS provider and never return it in the API response.
+function requestOtp(body={}){
+  const phone=normalizePhone(body.phone||body.mobile);
+  if(!phone)throw err(400,'VALIDATION','Enter a valid 10-digit Indian mobile number');
+  const prev=otpChallenges.get(phone);
+  if(prev&&Date.now()-prev.lastSentAt<20000)
+    throw err(429,'OTP_TOO_SOON','Please wait a few seconds before requesting a new OTP');
+  const otp=String(crypto.randomInt(100000,1000000));
+  otpChallenges.set(phone,{hash:crypto.createHash('sha256').update(phone+':'+otp).digest('hex'),
+    expiresAt:Date.now()+5*60*1000,attempts:0,lastSentAt:Date.now()});
+  return{ok:true,phone,maskedPhone:'+91 ******'+phone.slice(-4),expiresInMins:5,
+    message:'OTP created. This is a DEMO — no real SMS was sent. Use the demo OTP shown on screen.',
+    demoOtp:otp,demoNote:'DEMO ONLY — no real SMS was sent to this number.'};
+}
+function verifyOtp(body={}){
+  const phone=normalizePhone(body.phone||body.mobile);
+  const otp=String(body.otp||body.code||'').trim();
+  if(!phone)throw err(400,'VALIDATION','Enter a valid 10-digit Indian mobile number');
+  if(!/^\d{6}$/.test(otp))throw err(400,'VALIDATION','Enter the 6-digit OTP');
+  const rec=otpChallenges.get(phone);
+  if(!rec||Date.now()>rec.expiresAt){otpChallenges.delete(phone);
+    throw err(422,'OTP_EXPIRED','OTP is invalid or expired. Request a new OTP.');}
+  if(rec.attempts>=5){otpChallenges.delete(phone);
+    throw err(429,'OTP_ATTEMPTS','Too many wrong attempts. Request a new OTP.');}
+  const got=crypto.createHash('sha256').update(phone+':'+otp).digest('hex');
+  if(!crypto.timingSafeEqual(Buffer.from(got),Buffer.from(rec.hash))){
+    rec.attempts++;
+    throw err(401,'OTP_INVALID','Wrong OTP. Please check the 6-digit code and try again.');}
+  otpChallenges.delete(phone); // single-use
+  let u=null;const id=byPhone.get(phone);if(id)u=users.get(id);
+  let created=false;
+  if(!u){u=createUser({name:body.name||'Genie User',phone,phoneVerified:true,profile:body.profile||{}});created=true;}
+  else u.phoneVerified=true;
+  return{token:issueToken(u),user:publicProfile(u),created};
 }
 // Continue with Google: verified Google profile -> create, link, or return.
 // Same verified email links to the existing email account (password kept).
@@ -144,7 +194,8 @@ function resetPassword(body={}){
     throw err(422,'RESET_TOKEN_INVALID','Reset link is invalid or expired. Request a new one.');}
   const u=users.get(rec.userId);if(!u)throw err(422,'RESET_TOKEN_INVALID','Reset link is invalid.');
   u.passwordHash=hashPassword(body.newPassword);
-  for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k); // single-use + revoke siblings
+  for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k);
+  // single-use + revoke siblings
   return{ok:true,message:'Password updated. Please log in with your new password.'};
 }
 // Eval contract: POST /api/eval/token {diet:'veg|jain|eggetarian|nonveg',
@@ -569,6 +620,7 @@ function deleteAccount(u,body={}){
   for(const[oid,o]of orders)if(o.userId===u.id)orders.delete(oid);
   for(const[cid,c]of confirmations)if(c.userId===u.id)confirmations.delete(cid);
   for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k);
+  if(u.phone)otpChallenges.delete(u.phone);
   for(const[code,g]of groups){
     if(g.hostId===u.id)groups.delete(code);
     else g.members.delete(u.id);
@@ -576,6 +628,7 @@ function deleteAccount(u,body={}){
   carts.delete(u.id);
   if(u.email)byEmail.delete(u.email);
   if(u.googleId)byGoogleId.delete(u.googleId);
+  if(u.phone)byPhone.delete(u.phone);
   users.delete(u.id);
   return{ok:true,message:'Account aur uska data delete ho gaya.'};
 }
@@ -691,7 +744,7 @@ function payDemo(u,args={}){
 function maskEmail(e){if(!e)return 'guest';const[a,b]=e.split('@');return (a.slice(0,2)+'***@'+(b||''))}
 // Demo admin overview: logged-in account only, emails masked, clearly demo data.
 function adminOverview(u){
-  if(!u.email)throw err(403,'ADMIN_LOGIN_REQUIRED','Admin dashboard ke liye pehle login karo (demo@twiggy.in).');
+  if(!u.email&&!u.phoneVerified)throw err(403,'ADMIN_LOGIN_REQUIRED','Please log in first to open the Admin dashboard.');
   const os=[...orders.values()].sort((a,b)=>b.id.localeCompare(a.id));
   return{demo:true,note:'DEMO admin dashboard — in-memory demo data, real business data nahi hai.',
     metrics:metricsView(),
@@ -707,10 +760,10 @@ function metricsView(){const os=[...orders.values()];
   avgOrderPaise:os.length?Math.round(os.reduce((s,o)=>s+o.totalPaise,0)/os.length):0,
   restaurants:restaurants.length,dishes:dishes.length,uptimeSec:Math.round(process.uptime()),time:istNow()}}
 // Demo/test login for judges (documented in README; in-memory only)
-try{createUser({name:'Demo User',email:'demo@twiggy.in',password:'demo1234',
+try{createUser({name:'Demo User',email:'demo@twiggy.in',phone:'9876543210',phoneVerified:true,password:'demo1234',
  profile:{diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000,address:'Hazratganj, Lucknow'}})}catch(e){}
 
-module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
+module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,requestOtp,verifyOtp,normalizePhone,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
   searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
   previewOrder,placeOrder,payDemo,adminOverview,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
   stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size})};

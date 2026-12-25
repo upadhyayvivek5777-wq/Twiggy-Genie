@@ -305,7 +305,7 @@ input,select{border-color:#a9ccff}input:focus,select:focus{border-color:#0b6bff;
 .eta-badge{background:#e1efff;color:#0848b8;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:900}
 .rest-card{border-radius:18px}.offer-banner{background:linear-gradient(100deg,#063a8f,#0b6bff 55%,#00c2a8)}
 
-/* ===== Sharp attractive polish (v2026-12-25.14) — visual only, flow unchanged ===== */
+/* ===== Sharp attractive polish (v2026-12-25.15) — visual only, flow unchanged ===== */
 :root{--ink:#0a1f3d;--blue:#0b6bff;--blue2:#35a7ff;--mint:#00c2a8;--ring:0 0 0 4px rgba(11,107,255,.16)}
 ::selection{background:#0b6bff;color:#fff}
 body{background:
@@ -362,6 +362,13 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
  .bottom-nav{bottom:8px;width:calc(100% - 12px)}
 }
 @media(prefers-reduced-motion:reduce){.view.active{animation:none}button::after{display:none}}
+.page-guide{display:flex;gap:10px;align-items:flex-start;background:linear-gradient(90deg,#eaf4ff,#e9fff6);border:1px solid #bcd8ff;border-left:5px solid #0877e8;border-radius:14px;padding:11px 14px;margin:0 0 14px;font-size:14px;line-height:1.45}
+.page-guide b{color:#075db3;white-space:nowrap}
+.otp-box{background:#fff8e6;border:1.5px dashed #f2b705;border-radius:14px;padding:12px 14px;margin-top:12px;text-align:center}
+.otp-code{font-size:30px;font-weight:900;letter-spacing:8px;color:#075db3}
+#otp-code{font-size:22px;font-weight:800;letter-spacing:6px;text-align:center}
+.auth-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+@media(max-width:560px){.page-guide{flex-direction:column;gap:2px}.auth-choice{grid-template-columns:1fr}}
 </style></head><body>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
  <div class="splash-logo" aria-hidden="true">🧞</div>
@@ -403,13 +410,14 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
  <div class="next-row"><button type="button" onclick="showView('search')">🔎 Search food →</button>
  <button type="button" class="ghost" onclick="showView('chat')">🧞 Ask the AI</button>
  <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login</h2><p class="help" id="accountHelp">Welcome back. Enter your email and password to continue.</p>
-  <div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Checking the backend…</div>
+  <div class="page-guide"><b>✨ Genie Path · Step 1</b><span><b>How to log in:</b> use email and password, <b>mobile OTP</b>, or Continue with Google. New here? Tap <b>Create account</b>. After login, your Welcome Dashboard will open.</span></div><div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Checking the backend…</div>
   <div id="authMsg" class="auth-msg" aria-live="polite"></div>
   <form id="auth-login" onsubmit="event.preventDefault();doLogin()">
    <label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" value="demo@twiggy.in" placeholder="demo@twiggy.in">
    <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" value="demo1234" placeholder="demo1234">
    <div class="form-action"><button type="submit" id="loginBtn">✅ Login →</button></div>
-   <div class="auth-links"><button type="button" onclick="authTab('signup')">New here? Create account</button><button type="button" onclick="authTab('forgot')">Forgot password?</button></div>
+   <div class="auth-choice"><button type="button" class="ghost" onclick="authTab('otp')">📱 Login with mobile OTP</button><button type="button" class="ghost" onclick="authTab('signup')">New here? Create account</button></div>
+   <div class="auth-links"><button type="button" onclick="authTab('forgot')">Forgot password?</button></div>
    <div class="demo-box"><b>Demo account is ready</b><br><span class="mut small">demo@twiggy.in / demo1234 — already filled above, just tap Login. Or one click:</span>
    <div class="form-action"><button type="button" class="ghost" onclick="demoLogin()">⚡ Demo login — one click</button></div></div>
   </form>
@@ -430,11 +438,22 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
    <div class="form-action"><button type="button" id="resetBtn" onclick="doReset()">✅ Set new password</button></div>
    <div class="auth-links"><button type="button" onclick="authTab('login')">Back to login</button></div>
   </form>
+  <form id="auth-otp" class="hidden" onsubmit="event.preventDefault();verifyOtpLogin()">
+   <p class="help"><b>How mobile OTP login works:</b> enter your 10-digit Indian mobile number, tap <b>Send OTP</b>, then enter the 6-digit code and tap <b>Verify OTP &amp; Login</b>. No password is needed. If this number is new, your account is created automatically.</p>
+   <label for="otp-name">Your name (only for a new account)</label><input id="otp-name" autocomplete="name" placeholder="For example: Vivek">
+   <label for="otp-phone">Mobile number</label><input id="otp-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="98765 43210" value="9876543210">
+   <div class="form-action"><button type="button" id="otpSendBtn" onclick="requestOtpLogin()">📩 Send OTP</button></div>
+   <div id="otpDemoBox" class="otp-box hidden" aria-live="polite"></div>
+   <label for="otp-code">6-digit OTP</label><input id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="------">
+   <div class="form-action"><button type="submit" id="otpVerifyBtn">✅ Verify OTP &amp; Login →</button></div>
+   <p class="mut small">⚠ DEMO OTP: no real SMS is sent. The demo OTP appears in the yellow box above so you can test the complete flow. It expires in 5 minutes and works only once.</p>
+   <div class="auth-links"><button type="button" onclick="authTab('login')">Back to email login</button></div>
+  </form>
   <div class="auth-divider">or continue with</div>
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Loading Continue with Google…</p>
-  <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview; no real email is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
-<div class="view" id="view-dashboard">
+  <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview and mobile OTP shows a demo code on screen; no real email or SMS is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
+<div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Welcome Dashboard:</b> choose your city, tap a food category or restaurant card, or build a Smart Meal Planner combo. Next, search or ask the AI.</span></div>
 <div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Order with AI, pay demo, track live — diet, allergy &amp; budget safe.</span></div>
 <div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#e1efff">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
 <button type="button" class="offer-banner" onclick="showView('cart')" aria-label="Offers, go to cart">
@@ -494,7 +513,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
    <div class="form-action"><button type="button" class="danger" onclick="deleteAccount()">Delete my account</button></div>
   </div>
  </section></aside></div></div>
-<div class="view" id="view-search"><div class="grid2"><div><section class="card" aria-labelledby="search-title"><div class="eyebrow">Step 3 · Search</div>
+<div class="view" id="view-search"><div class="page-guide"><b>✨ Genie Path · Step 3</b><span><b>How to search:</b> type a dish or restaurant, tap Search, and Genie will show matching restaurants in AI Chat. You can also set a mood or health goal here.</span></div><div class="grid2"><div><section class="card" aria-labelledby="search-title"><div class="eyebrow">Step 3 · Search</div>
  <h2 id="search-title" style="font-size:22px">🔎 What would you like to eat? Search</h2>
  <p class="help">Type a dish or restaurant — Genie will search in <b id="locText">Lucknow</b> and show restaurants on the chat page. Change your city on the Welcome page.</p>
  <form class="composer" id="searchForm"><label class="hidden" for="searchInput">Search food</label>
@@ -522,7 +541,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
    <button type="button" class="chip" onclick="send('light healthy food')">🥗 Light food</button>
   </div>
   <p class="mut small">You can also say in chat: "more protein please", "tired", "sad" — Hinglish works too.</p></section></aside></div></div>
-<div class="view" id="view-chat"><section class="card chat-card" aria-labelledby="chat-title">
+<div class="view" id="view-chat"><div class="page-guide"><b>✨ Genie Path · Step 4</b><span><b>How to order with AI:</b> type or speak what you want, tap a restaurant, open its menu, and add dishes. Genie checks your diet, allergies and budget before ordering.</span></div><section class="card chat-card" aria-labelledby="chat-title">
  <div class="section-head"><div><div class="eyebrow">Genie chat</div><h2 id="chat-title">What would you like to eat?</h2></div>
  <span class="mut small">No order without your confirmation</span></div>
  <div id="chat" aria-live="polite" aria-label="Chat messages"></div>
@@ -535,7 +554,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
  </form>
 <p class="voice-hint">🎤 Tap the mic and say “I want biryani” — Hinglish works too. Turn on 🔊 Voice reply and Genie will speak back.</p>
 </section><div class="next-row"><button type="button" class="ghost" onclick="showView('search')">← Search</button><button type="button" onclick="showView('cart')">🛒 View cart →</button></div></div>
-<div class="view" id="view-cart"><div class="grid2"><div><section class="card" aria-labelledby="cart-title"><h2 id="cart-title">🛒 Your Cart</h2><p class="help">Review your items, then check out.</p><div id="cart"><p class="empty">Your cart is empty. Ask for a dish in chat.</p></div>
+<div class="view" id="view-cart"><div class="page-guide"><b>✨ Genie Path · Step 5</b><span><b>Review your cart:</b> check every item and quantity, apply a demo coupon if you like, then tap Checkout to see the final bill.</span></div><div class="grid2"><div><section class="card" aria-labelledby="cart-title"><h2 id="cart-title">🛒 Your Cart</h2><p class="help">Review your items, then check out.</p><div id="cart"><p class="empty">Your cart is empty. Ask for a dish in chat.</p></div>
   <label for="coupon">Coupon code</label>
   <div class="inline-field"><input id="coupon" placeholder="GENIE10">
   <button type="button" class="ghost" onclick="applyCoupon()">Apply</button></div>
@@ -553,7 +572,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
   <div class="inline-field"><input id="groupCode" placeholder="ABC123">
   <button type="button" class="ghost" onclick="joinGroup()">Join</button></div>
   <div id="groupBox" class="small"></div></section></aside></div></div>
-<div class="view" id="view-payment"><div class="view-narrow"><div class="paytm-panel">
+<div class="view" id="view-payment"><div class="page-guide"><b>✨ Genie Path · Step 6</b><span><b>How to pay:</b> check the bill, choose Paytm, UPI, Card or Cash on Delivery, then tap Pay. This is a DEMO payment — no real money is charged.</span></div><div class="view-narrow"><div class="paytm-panel">
  <div class="paytm-head"><span class="demo-badge">DEMO PAYMENT</span>
  <h2>💳 Paytm Payment</h2>
  <p style="margin:4px 0 0">This is a demo only — <b>no real money is charged</b> and no real Paytm transaction happens.</p></div>
@@ -568,14 +587,14 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
   <div id="paySuccess"></div>
   <div class="next-row"><button type="button" class="ghost" onclick="showView('cart')">← Back to cart</button></div>
  </div></div></div></div>
-<div class="view" id="view-tracking"><div class="grid2"><div><section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Live Tracking — where is my order?</h2>
+<div class="view" id="view-tracking"><div class="page-guide"><b>✨ Genie Path · Step 7</b><span><b>Track your order:</b> watch each live stage from placed to delivered. Your order history and delivery addresses are also on this page.</span></div><div class="grid2"><div><section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Live Tracking — where is my order?</h2>
   <div id="track"><p class="empty">No active order yet.</p></div></section><section class="card" aria-labelledby="history-title"><h2 id="history-title">🧾 Order history</h2>
   <div id="history"><p class="empty">No orders yet.</p></div></section></div><aside><section class="card" aria-labelledby="address-title"><h2 id="address-title">🏠 Delivery Address</h2><p class="help">Your saved addresses will appear here.</p><div id="addresses"></div>
   <label for="addr-label">Label</label><input id="addr-label" placeholder="Home / Office">
   <label for="addr-line">Address</label><input id="addr-line" placeholder="House, street, area" autocomplete="street-address">
   <label for="addr-city">City</label><input id="addr-city" placeholder="Lucknow" autocomplete="address-level2">
   <div class="form-action"><button type="button" onclick="addAddress()">Add address</button></div></section></aside></div></div>
-<div class="view" id="view-admin"><section class="card" aria-labelledby="admin-title"><div class="eyebrow">Admin · DEMO</div>
+<div class="view" id="view-admin"><div class="page-guide"><b>✨ Genie Path · Admin</b><span><b>Admin dashboard:</b> tap Refresh to see users, orders, demo payments and MCP tools. This page is for checking the complete system.</span></div><section class="card" aria-labelledby="admin-title"><div class="eyebrow">Admin · DEMO</div>
  <h2 id="admin-title" style="font-size:22px">🛠 Admin Dashboard</h2>
  <p class="help">Demo admin page — shows in-memory demo data, not real business data. Login required (demo@twiggy.in / demo1234).</p>
  <div class="actions"><button type="button" onclick="loadAdmin()">🔄 Refresh</button></div>
@@ -583,7 +602,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
  <div id="adminBox"><p class="empty">Tap Refresh to load stats.</p></div></section><section class="card" aria-labelledby="mcp-title"><h2 id="mcp-title">🔌 MCP</h2>
   <p class="mut small">POST <code>/mcp</code> · tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order</p></section></div>
 
-<div class="view" id="view-profile"><div class="view-narrow">
+<div class="view" id="view-profile"><div class="page-guide"><b>✨ Genie Path · Profile</b><span><b>Your profile:</b> check your city, diet, allergies and budget. Edit safety rules from the Welcome Dashboard so Genie orders safely for you.</span></div><div class="view-narrow">
 <section class="card profile-hero"><div class="profile-avatar" aria-hidden="true">👤</div>
  <h2 id="profName" style="font-size:26px">Guest</h2>
  <p class="help" id="profEmail">Login to see your profile, orders and preferences.</p>
@@ -637,19 +656,20 @@ async function ensureToken(){if(token)return;
  const j=await api('/api/eval/token',{method:'POST',body:JSON.stringify({diet:'nonveg',allergens:[],city:'Lucknow',budget:500})});
  token=j.token;localStorage.setItem('tg_token',token);}
 async function loadProfile(fill=true){await ensureToken();try{user=await api('/api/profile');
- $('who').textContent=user.email?('👤 '+user.name+' · '+user.email):'Guest';
- $('logoutBtn').classList.toggle('hidden',!user.email);
+ const identity=user.email||(user.phoneVerified?('+91 '+user.phone):null);
+ $('who').textContent=identity?('👤 '+user.name+' · '+identity):'Guest';
+ $('logoutBtn').classList.toggle('hidden',!identity);
  setCityUI(user.city);
- $('profName').textContent=user.email?user.name:'Guest';
- $('profEmail').textContent=user.email?user.email:'Login to see your profile, orders and preferences.';
+ $('profName').textContent=identity?user.name:'Guest';
+ $('profEmail').textContent=identity?identity+(user.phoneVerified&&!user.email?' · Mobile verified ✓':''):'Login to see your profile, orders and preferences.';
  $('profCity').textContent=user.city||'Lucknow';
  $('profDiet').textContent=user.diet||'Any';
  $('profAllergens').textContent=(user.allergens&&user.allergens.length)?user.allergens.join(', '):'None set';
  $('profBudget').textContent=user.budget?('₹'+user.budget):'Not set';
- $('profLoginBtn').classList.toggle('hidden',!!user.email);
- $('profLogoutBtn').classList.toggle('hidden',!user.email);
- const ab=$('alreadyBtn');if(ab)ab.style.display=user.email?'':'none';
- if(user.email){const g=$('dashGreeting');if(g)g.textContent='Welcome, '+user.name+'! 🎉';const lg=$('loginGreeting');if(lg)lg.textContent='Welcome back, '+user.name+'!'}
+ $('profLoginBtn').classList.toggle('hidden',!!identity);
+ $('profLogoutBtn').classList.toggle('hidden',!identity);
+ const ab=$('alreadyBtn');if(ab)ab.style.display=identity?'':'none';
+ if(identity){const g=$('dashGreeting');if(g)g.textContent='Welcome, '+user.name+'! 🎉';const lg=$('loginGreeting');if(lg)lg.textContent='Welcome back, '+user.name+'!'}
  if(fill&&document.activeElement.tagName!=='INPUT'&&document.activeElement.tagName!=='SELECT'){
   $('p-name').value=user.name||'';$('p-address').value=user.address||'';
   $('diet').value=user.diet||'any';$('allergens').value=(user.allergens||[]).join(', ');
@@ -657,7 +677,7 @@ async function loadProfile(fill=true){await ensureToken();try{user=await api('/a
  const pref=await api('/api/preferences');
  $('pref').textContent=pref.usual?('Usual: '+pref.usual.restaurantName+' · '+pref.orderCount+' past order(s)'):'';
  }catch(e){token=null;localStorage.removeItem('tg_token');await ensureToken();}}
-function authTab(t){['login','signup','forgot'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password'};const helps={login:'Welcome back. Enter your email and password to continue.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
+function authTab(t){['login','signup','forgot','otp'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password',otp:'📱 Mobile OTP Login'};const helps={login:'Welcome back. Enter your email and password to continue.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.',otp:'No email or password needed. Enter your mobile number and verify the OTP.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
 async function onGoogleCredential(response){try{
  const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential})});
  token=j.token;localStorage.setItem('tg_token',token);
@@ -675,6 +695,25 @@ async function initGoogle(){try{
 }catch(e){$('googleNote').textContent='Google login could not load. Please login with email.'}}
 initGoogle();
 authTab('login');
+
+async function requestOtpLogin(){const phone=$('otp-phone').value.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'');
+ if(!/^[6-9]\d{9}$/.test(phone)){authMsg('❌ Enter a valid 10-digit Indian mobile number.','err');return}
+ const btn=$('otpSendBtn');btn.disabled=true;btn.textContent='⏳ Creating OTP…';
+ try{const j=await api('/api/auth/otp/request',{method:'POST',body:JSON.stringify({phone})});
+  const box=$('otpDemoBox');box.classList.remove('hidden');
+  box.innerHTML='📩 <b>DEMO OTP — no real SMS was sent</b><br><span class="mut small">For '+esc(j.maskedPhone)+' · valid for '+j.expiresInMins+' minutes · use it only once</span><div class="otp-code">'+esc(j.demoOtp)+'</div><span class="mut small">The code is filled below. Tap Verify OTP &amp; Login.</span>';
+  $('otp-code').value=j.demoOtp;authMsg('✅ Demo OTP created. Tap Verify OTP & Login.','ok');
+ }catch(e){authMsg('❌ '+e.message,'err')}
+ finally{btn.disabled=false;btn.textContent='📩 Send OTP again'}}
+async function verifyOtpLogin(){const phone=$('otp-phone').value.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,''),otp=$('otp-code').value.trim();
+ if(!/^[6-9]\d{9}$/.test(phone)){authMsg('❌ Enter a valid 10-digit Indian mobile number first.','err');return}
+ if(!/^\d{6}$/.test(otp)){authMsg('❌ Tap Send OTP first, then enter the 6-digit code.','err');return}
+ const btn=$('otpVerifyBtn');btn.disabled=true;btn.textContent='⏳ Verifying OTP…';
+ try{const j=await api('/api/auth/otp/verify',{method:'POST',body:JSON.stringify({phone,otp,name:$('otp-name').value.trim()||undefined})});
+  token=<redacted>
+  authMsg('✅ Mobile verified! Welcome, '+j.user.name+' 🎉','ok');checkBackend();showView('dashboard');
+ }catch(e){authMsg('❌ OTP verification failed: '+e.message,'err')}
+ finally{btn.disabled=false;btn.textContent='✅ Verify OTP & Login →'}}
 async function doLogin(){const email=$('li-email').value.trim().toLowerCase(),pass=$('li-pass').value;
  if(!email||!pass){authMsg('❌ Enter both email and password. Demo: demo@twiggy.in / demo1234','err');return}
  const btn=$('loginBtn');btn.disabled=true;btn.textContent='⏳ Logging in…';authMsg('⏳ Logging in…','info');
@@ -900,7 +939,7 @@ function showView(name){currentView=name;
  window.scrollTo({top:0,behavior:'smooth'});
  if(name==='admin')loadAdmin();
  if(name==='dashboard')loadHomeGrid();
- if(name==='dashboard'&&user&&user.email)$('dashGreeting').textContent='Welcome, '+user.name+'! 🎉';
+ if(name==='dashboard'&&user&&(user.email||user.phoneVerified))$('dashGreeting').textContent='Welcome, '+user.name+'! 🎉';
 }
 let myCity='Lucknow';
 function setCityUI(c){if(!c)return;myCity=c;const gc=$('gridCity');if(gc)gc.textContent=c;const s=$('locSelect');if(s)s.value=c;const t=$('locText');if(t)t.textContent=c}
@@ -981,7 +1020,7 @@ async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin
 function hideSplash(){const sp=$('splash');if(sp)sp.classList.add('hide')}
 setTimeout(hideSplash,1800);
 showView('login');
-loadProfile().then(async()=>{showView(user&&user.email?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
+loadProfile().then(async()=>{showView(user&&(user.email||user.phoneVerified)?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
  try{renderCart(await api('/api/cart'))}catch(e){} loadOffers();loadAddresses();loadHistory(); if(groupParam)joinGroup();
  if(lastOrderId){try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){localStorage.removeItem('tg_order');lastOrderId=null}}});
 </script></body></html>
