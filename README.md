@@ -16,7 +16,7 @@ cd backend
 npm install
 npm run dev
 ```
-Check: `Version: 2026-12-26.1` at http://127.0.0.1:3000
+Check: `Version: 2026-12-26.2` at http://127.0.0.1:3000
 
 Terminal 2 — frontend:
 ```bash

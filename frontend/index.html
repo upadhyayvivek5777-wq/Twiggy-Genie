@@ -449,6 +449,29 @@ h2{font-size:20px}.eyebrow{font-size:11px}
 .mood-thali h2,.wish-jar h2{font-size:24px!important}
 .bottom-nav button{min-height:58px}
 @media(max-width:640px){button{min-height:52px}.card{padding:16px}}
+
+/* ===== Payment highlighted simple (v2026-12-26.2) ===== */
+.paytm-panel{border:3px solid #00b9f1;box-shadow:0 18px 44px rgba(0,120,200,.22)}
+.pay-method{border:2px solid #e3d5c2;transition:all .15s ease}
+.pay-method:hover{border-color:#00b9f1;transform:translateY(-1px)}
+.pay-method:has(input:checked),.pay-method.selected{background:linear-gradient(120deg,#e6f7ff,#fff7e6);border:3px solid #00a8d8;box-shadow:0 10px 26px rgba(0,168,216,.28)}
+.pay-method:has(input:checked) b,.pay-method.selected b{color:#005f86;font-size:17px}
+.pay-method .sel-mark{margin-left:auto;font-weight:900;color:#00a8d8;visibility:hidden}
+.pay-method:has(input:checked) .sel-mark,.pay-method.selected .sel-mark{visibility:visible}
+.pay-btn{font-size:19px;font-weight:900;padding:19px;border:3px solid #ffd166;box-shadow:0 14px 32px rgba(0,90,160,.35);cursor:pointer}
+.pay-btn:hover:not(:disabled){transform:translateY(-2px) scale(1.01)}
+.pay-btn:disabled{opacity:.75;cursor:wait}
+.pay-btn.loading{animation:payPulse 1s ease-in-out infinite}
+@keyframes payPulse{50%{filter:brightness(1.35)}}
+.pay-total-big{margin:14px 0;padding:18px;border-radius:18px;text-align:center;background:linear-gradient(120deg,#002e6e,#00b9f1);color:#fff;box-shadow:0 14px 32px rgba(0,90,160,.30)}
+.pay-total-big small{display:block;font-weight:800;letter-spacing:.08em}
+.pay-total-big b{display:block;font-size:42px;line-height:1.1}
+#payNote{display:none;margin:14px 0 0;padding:14px 16px;border-radius:16px;font-size:16px;font-weight:800;line-height:1.45}
+#payNote.show{display:block}
+#payNote.ok{background:#e7f8ee;border:2px solid #43d17c;color:#126b36}
+#payNote.err{background:#ffecec;border:2px solid #ff8a8a;color:#9c1c1c}
+#payNote.warn{background:#fff3e0;border:2px solid #ffb84d;color:#8a5200}
+#payNote.info{background:#e6f7ff;border:2px solid #00b9f1;color:#005f86}
 </style></head><body>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
@@ -694,15 +717,15 @@ h2{font-size:20px}.eyebrow{font-size:11px}
  <p style="margin:4px 0 0">This is a demo only — <b>no real money is charged</b> and no real Paytm transaction happens.</p></div>
  <div style="padding:14px 18px 0"><div class="step"><span class="num">1</span><span><b>Check your bill</b> below.</span></div>
  <div class="step"><span class="num">2</span><span><b>Choose a payment method</b> — Paytm, UPI, Card or Cash on Delivery.</span></div>
- <div class="step"><span class="num">3</span><span><b>Tap the Pay button.</b> If Genie asks to confirm (big bill or above your budget), the button will say <b>“Yes, I confirm”</b> — tap it once more to finish.</span></div></div>
+ <div class="step"><span class="num">3</span><span><b>Tap the big Pay button.</b> Big bill? Tap <b>“Yes, I confirm”</b> once more.</span></div></div>
  <div style="padding:18px 18px 0"><div id="payBill"><p class="empty">No bill yet. Go to your Cart and tap Checkout — your bill will appear here.</p>
  <div class="next-row"><button type="button" onclick="showView('cart')">🛒 Go to Cart → Checkout</button></div></div></div>
  <div class="pay-methods" role="radiogroup" aria-label="Payment method (demo)">
-  <label class="pay-method"><input type="radio" name="payMethod" value="paytm" checked><span><b>Paytm Wallet / UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">A demo flow like the Paytm app</span></span></label>
-  <label class="pay-method"><input type="radio" name="payMethod" value="upi"><span><b>UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">GPay / PhonePe / Paytm UPI (demo)</span></span></label>
-  <label class="pay-method"><input type="radio" name="payMethod" value="card"><span><b>Debit / Credit Card</b> <span class="demo-badge">DEMO</span><br><span class="mut small">No card number will be asked</span></span></label>
-  <label class="pay-method"><input type="radio" name="payMethod" value="cod"><span><b>Cash on Delivery</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Pay cash when food arrives (demo)</span></span></label>
-  <button type="button" class="pay-btn" id="payBtn" onclick="payNow()" disabled>Pay with Paytm (DEMO)</button>
+  <label class="pay-method"><input type="radio" name="payMethod" value="paytm" checked><span><b>Paytm Wallet / UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">A demo flow like the Paytm app</span></span><span class="sel-mark">✓ SELECTED</span></label>
+  <label class="pay-method"><input type="radio" name="payMethod" value="upi"><span><b>UPI</b> <span class="demo-badge">DEMO</span><br><span class="mut small">GPay / PhonePe / Paytm UPI (demo)</span></span><span class="sel-mark">✓ SELECTED</span></label>
+  <label class="pay-method"><input type="radio" name="payMethod" value="card"><span><b>Debit / Credit Card</b> <span class="demo-badge">DEMO</span><br><span class="mut small">No card number will be asked</span></span><span class="sel-mark">✓ SELECTED</span></label>
+  <label class="pay-method"><input type="radio" name="payMethod" value="cod"><span><b>Cash on Delivery</b> <span class="demo-badge">DEMO</span><br><span class="mut small">Pay cash when food arrives (demo)</span></span><span class="sel-mark">✓ SELECTED</span></label>
+  <button type="button" class="pay-btn" id="payBtn" onclick="payNow()">🛒 First make your bill from Cart →</button>
   <div class="ai-strip" data-ai-page="payment"><b>🧞 Genie AI here</b><span>Genie checks the bill. DEMO payment.</span></div>
   <div class="actions"><button type="button" class="ghost" id="aiBillBtn" onclick="aiCartCheck('payment')">🧞 Genie AI: check my bill</button></div>
   <div id="aiBillBox" aria-live="polite"></div>
@@ -1233,44 +1256,53 @@ $('searchForm').onsubmit=e=>{e.preventDefault();const v=$('searchInput').value.t
 const PAY_LABEL={paytm:'Pay with Paytm (DEMO)',upi:'Pay with UPI (DEMO)',
  card:'Pay with Card (DEMO)',cod:'Place order — Cash on Delivery (DEMO)'};
 let paying=false,payConfirmStep=false;
+function setPayNote(msg,type){const n=$('payNote');n.textContent=msg||'';
+ n.className=msg?'note show '+(type||'info'):'note'}
+function syncPayMethods(){document.querySelectorAll('.pay-method').forEach(l=>{
+ const r=l.querySelector('input[name=payMethod]');l.classList.toggle('selected',!!(r&&r.checked))})}
 function payMethod(){const r=document.querySelector('input[name=payMethod]:checked');return r?r.value:'paytm'}
-function updatePayBtn(){const b=$('payBtn');if(!previewData)return;
- b.disabled=false;
+function updatePayBtn(){const b=$('payBtn');syncPayMethods();
+ if(!previewData){b.disabled=false;b.classList.remove('loading');
+  b.textContent='🛒 First make your bill from Cart →';return}
+ b.disabled=false;b.classList.remove('loading');
  b.textContent=payConfirmStep
   ?'✅ Yes, I confirm — pay '+inr(previewData.totalPaise)+' (DEMO)'
   :PAY_LABEL[payMethod()]+' · '+inr(previewData.totalPaise)}
 document.querySelectorAll('input[name=payMethod]').forEach(r=>r.addEventListener('change',()=>{
  // Method badla to purana pending payment chhodo; naya method hi chalega.
- pendingPayment=null;updatePayBtn();
- if(previewData)$('payNote').textContent='Payment method changed to '+PAY_LABEL[payMethod()]+'. Now tap the Pay button.'}));
+ pendingPayment=null;payConfirmStep=false;updatePayBtn();
+ setPayNote('✅ Selected: '+PAY_LABEL[payMethod()]+'. '+(previewData?'Now tap the big Pay button below.':'First go to Cart and tap Checkout to make your bill.'),'ok');
+ toast('✅ Selected: '+PAY_LABEL[payMethod()],'ok')}));
 function renderBill(p){previewData=p;pendingPayment=null;payConfirmStep=false;
+ $('payBtn').onclick=payNow;
  $('payBill').innerHTML='<div class="cart-restaurant">'+esc(p.restaurantName||'')+'</div>'
  +p.items.map(i=>`<div class="row"><span>${i.qty} × ${esc(i.name)}</span><span>${inr(i.lineTotalPaise)}</span></div>`).join('')
  +`<div class="row"><span>Subtotal</span><span>${inr(p.subtotalPaise)}</span></div>`
  +(p.discountPaise?`<div class="row"><span>Discount${p.couponCode?' ('+esc(p.couponCode)+')':''}</span><span>-${inr(p.discountPaise)}</span></div>`:'')
  +`<div class="row"><span>Delivery fee</span><span>${inr(p.deliveryFeePaise)}</span></div>`
  +`<div class="row"><span>Taxes (5%)</span><span>${inr(p.taxesPaise)}</span></div>`
- +`<div class="row total"><span>Total to pay</span><span>${inr(p.totalPaise)}</span></div>`
+ +`<div class="pay-total-big"><small>TOTAL TO PAY · DEMO</small><b>${inr(p.totalPaise)}</b></div>`
  +(p.address?`<p class="mut small">📍 Delivery: ${esc(p.address)}</p>`:'')
  +(p.warnings&&p.warnings.length?'<p class="note">⚠ '+p.warnings.map(w=>esc(w.message)).join('<br>')
    +'<br><b>Do not worry:</b> tap Pay, Genie will ask you to confirm, then the button will say “Yes, I confirm” — tap it once more and your order will be placed.</p>':'');
  updatePayBtn();
- $('payNote').textContent='Step 1 done: bill is ready. Step 2: choose a payment method. Step 3: tap the Pay button.';
+ setPayNote('✅ Bill ready: '+inr(p.totalPaise)+' (DEMO). Choose a method, then tap the big Pay button.','ok');
  $('paySuccess').innerHTML='';}
 async function payNow(){
  if(paying)return; // double-click par ek hi payment/order
  if(!previewData){const m='❌ No bill yet. Go to Cart and tap Checkout first — then your bill and the Pay button will work.';
-  $('payNote').textContent=m;toast(m,'err');
+  setPayNote(m,'err');toast(m,'err');showView('cart');
   $('paySuccess').innerHTML='<div class="next-row"><button type="button" onclick="showView(\'cart\')">🛒 Go to Cart → Checkout</button></div>';return}
- paying=true;$('payBtn').disabled=true;$('payBtn').textContent='Processing demo payment…';
- $('payNote').textContent='Please wait — demo payment is processing. Do not tap again.';
+ paying=true;$('payBtn').disabled=true;$('payBtn').classList.add('loading');
+ $('payBtn').textContent='⏳ Processing demo payment… please wait';
+ setPayNote('⏳ Please wait — demo payment is processing. Do not tap again.','info');
  try{await ensureToken();
   // Har baar server ko method batao: ek bill par ek hi payment record banta hai.
   pendingPayment=await api('/api/payment/demo',{method:'POST',
    body:JSON.stringify({confirmation_id:previewData.confirmation_id,method:payMethod()})});
   const order=await api('/api/orders',{method:'POST',
    body:JSON.stringify({confirmation_id:previewData.confirmation_id,paymentId:pendingPayment.id})});
-  $('payNote').textContent='';
+  setPayNote('✅ Payment successful (DEMO). Order placed!','ok');
   $('paySuccess').innerHTML='<div class="step" style="margin-top:12px"><span class="num">✅</span><span>'
    +'<b>Demo payment successful!</b> '+esc(order.payment?order.payment.provider:pendingPayment.provider)+' · '+inr(order.totalPaise)
    +'<br>Order <b>'+esc(order.id)+'</b> placed successfully. No real money was charged (DEMO).'
@@ -1278,7 +1310,9 @@ async function payNow(){
    +'<div class="next-row"><button type="button" onclick="showView(\'tracking\')">📍 View live tracking →</button></div></span></div>';
   toast('✅ Payment successful (DEMO). Order placed!','ok');
   previewData=null;pendingPayment=null;payConfirmStep=false;renderCart(null);
-  $('payBtn').disabled=true;$('payBtn').textContent='✅ Paid (DEMO) — order placed';
+  $('payBtn').disabled=false;$('payBtn').classList.remove('loading');
+  $('payBtn').textContent='✅ Paid (DEMO) — order placed · Tap for tracking';
+  $('payBtn').onclick=()=>showView('tracking');
   try{renderTrack(await api('/api/orders/'+order.id+'/track'))}catch(e){toast('⚠ Order placed, but live tracking could not load. Tap View live tracking to try again.','err')}
   loadHistory();loadTransactions();loadProfile(false);
  }catch(e){
@@ -1287,14 +1321,14 @@ async function payNow(){
    payConfirmStep=true;updatePayBtn();
    const m='⚠ '+e.message+' Your demo payment is only pending — nothing is charged. '
     +'If you agree, tap the “Yes, I confirm” button above once more to finish.';
-   $('payNote').textContent=m;toast('⚠ One more tap: “Yes, I confirm” — then your order will be placed.','err');
+   setPayNote(m,'warn');toast('⚠ One more tap: “Yes, I confirm” — then your order will be placed.','err');
   }else if(e.code==='CONFIRMATION_INVALID'||e.code==='PAYMENT_INVALID'||e.code==='CART_EMPTY'){
    previewData=null;pendingPayment=null;payConfirmStep=false;
-   $('payNote').textContent='❌ '+e.message;toast('❌ '+e.message,'err');
-   $('payBtn').disabled=true;$('payBtn').textContent='Bill expired — make a fresh bill from Cart';
+   setPayNote('❌ '+e.message,'err');toast('❌ '+e.message,'err');
+   $('payBtn').disabled=false;$('payBtn').classList.remove('loading');$('payBtn').textContent='Bill expired — make a fresh bill from Cart';
    $('paySuccess').innerHTML='<div class="next-row"><button type="button" onclick="showView(\'cart\')">🛒 Go to Cart → Checkout again</button></div>';
   }else{
-   $('payNote').textContent='❌ '+e.message+' You can tap Pay again to retry.';
+   setPayNote('❌ '+e.message+' You can tap Pay again to retry.','err');
    toast('❌ '+e.message,'err');updatePayBtn();
   }
  }finally{paying=false}}
@@ -1319,7 +1353,7 @@ async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin
 function hideSplash(){const sp=$('splash');if(sp)sp.classList.add('hide')}
 setTimeout(hideSplash,1800);
 showView('login');
-loadProfile().catch(()=>{}).then(async()=>{showView(user&&(user.email||user.phoneVerified)?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
+syncPayMethods();updatePayBtn();loadProfile().catch(()=>{}).then(async()=>{showView(user&&(user.email||user.phoneVerified)?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
  try{renderCart(await api('/api/cart'))}catch(e){renderCart(null)} loadOffers();loadAddresses();loadHistory(); if(groupParam)joinGroup();
  if(lastOrderId){try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){localStorage.removeItem('tg_order');lastOrderId=null}}});
 </script></body></html>

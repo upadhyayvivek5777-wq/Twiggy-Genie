@@ -986,7 +986,7 @@ test('payment fix: pending until order, one record per bill, confirm guidance',a
   // UI: payment steps, confirm button, method label, purana toast bug nahi
   const fs=require('node:fs'),path=require('node:path');
   const html=fs.readFileSync(path.join(__dirname,'..','..','frontend','index.html'),'utf8');
-  for(const k of ['Check your bill','Choose a payment method','Tap the Pay button',
+  for(const k of ['Check your bill','Choose a payment method','Tap the big Pay button',
     'Yes, I confirm','PAY_LABEL','Place order — Cash on Delivery (DEMO)',
     'Go to Cart → Checkout','Paid (DEMO) — order placed','demo payment is only pending'])
     assert.ok(html.includes(k),k);
@@ -1145,5 +1145,18 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.1');
+  assert.equal(health.json.version,'2026-12-26.2');
+});
+
+test('payment highlighted simple: pay button band nahi, selected method saaf (TC-56)',async()=>{
+  const fs=require('node:fs');const path=require('node:path');
+  const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
+  assert.ok(!/id="payBtn"[^>]*disabled/.test(html),'pay button shuru me disabled nahi');
+  assert.ok(html.includes('First make your bill from Cart'),'bina bill saaf label');
+  assert.ok(html.includes('.pay-method:has(input:checked)')&&html.includes('✓ SELECTED'),'selected method highlighted');
+  assert.ok(html.includes('pay-total-big')&&html.includes('TOTAL TO PAY'),'total bada highlighted');
+  assert.ok(html.includes('setPayNote')&&html.includes('Processing demo payment'),'loading + note');
+  assert.ok(html.includes('syncPayMethods'),'method sync');
+  const health=await call('GET','/api/health');
+  assert.equal(health.json.version,'2026-12-26.2');
 });
