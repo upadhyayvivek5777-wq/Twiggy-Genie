@@ -1148,7 +1148,7 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.4');
+  assert.equal(health.json.version,'2026-12-26.5');
 });
 
 test('payment highlighted simple: pay button band nahi, selected method saaf (TC-56)',async()=>{
@@ -1161,7 +1161,7 @@ test('payment highlighted simple: pay button band nahi, selected method saaf (TC
   assert.ok(html.includes('setPayNote')&&html.includes('Processing demo payment'),'loading + note');
   assert.ok(html.includes('syncPayMethods'),'method sync');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.4');
+  assert.equal(health.json.version,'2026-12-26.5');
 });
 
 test('data save: server restart ke baad login, order, transaction, cart, profile bacha rahe (TC-57)',async()=>{
@@ -1216,7 +1216,7 @@ test('data save: server restart ke baad login, order, transaction, cart, profile
     await new Promise(res=>srv.child.on('exit',res));
     srv=await startServer();
     const health=await req(srv.base,'GET','/api/health');
-    assert.equal(health.json.version,'2026-12-26.4');
+    assert.equal(health.json.version,'2026-12-26.5');
     assert.equal(health.json.dataSaved,true);
     // purana token bhi chale (secret file me save hai)
     r=await req(srv.base,'GET','/api/profile',{token});
@@ -1267,7 +1267,7 @@ test('MongoDB optional: mock connect/save/load + .env parse + file fallback (TC-
   const info=await C.initPersistence({uri:''});
   assert.equal(info.mongoConnected,false);assert.equal(info.mode,'file');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.4');
+  assert.equal(health.json.version,'2026-12-26.5');
   assert.equal(health.json.persistence,'file');
   assert.equal(health.json.mongoConnected,false);
   // Admin overview: data mode + users/orders count saaf dikhe
@@ -1279,4 +1279,31 @@ test('MongoDB optional: mock connect/save/load + .env parse + file fallback (TC-
   assert.ok(admin.json.dataMode.users>=1);
   assert.ok(admin.json.dataMode.orders>=1);
   assert.ok(admin.json.dataMode.transactions>=0);
+});
+
+test('AI chat turant jawab: help/budget/allergy/payment/delivery/unknown (TC-59)',async()=>{
+  const reg=await call('POST','/api/auth/register',
+    {body:{name:'Chat QA',email:`chatqa${Date.now()}@x.in`,password:'secret1',diet:'veg',budget:1000}});
+  assert.equal(reg.status,200);const token=reg.json.token;
+  const say=async m=>{const r=await call('POST','/api/chat',{token,body:{message:m,stream:false}});
+    assert.equal(r.status,200,m);
+    const t=r.json.events.find(e=>e.type==='text');assert.ok(t&&t.text.length>10,m);return t.text;};
+  assert.match(await say('namaste'),/Mood Thali/);
+  assert.match(await say('help'),/biryani chahiye/);
+  assert.match(await say('mera budget kitna hai'),/₹1000/);
+  assert.match(await say('mera budget 800'),/₹800/);
+  assert.match(await say('mera budget kitna hai'),/₹800/);
+  assert.match(await say('mujhe peanut allergy hai'),/peanut/);
+  assert.match(await say('meri allergy kya hai'),/peanut/);
+  assert.match(await say('payment kaise karu'),/DEMO/);
+  assert.match(await say('delivery time kitna hai'),/minute/);
+  assert.match(await say('pure veg milega kya'),/veg/);
+  assert.match(await say('coupon kaise lagau'),/GENIE10/);
+  assert.match(await say('aaj mausam kaisa hai?'),/galat jawab nahi dunga/);
+  assert.match(await say('thank you'),/Khushi/);
+  // khana wala sawal ab bhi restaurant de, help menu nahi
+  const ev=await call('POST','/api/chat',{token,body:{message:'biryani chahiye',stream:false}});
+  assert.ok(ev.json.events.some(e=>e.type==='restaurants'));
+  const health=await call('GET','/api/health');
+  assert.equal(health.json.version,'2026-12-26.5');
 });

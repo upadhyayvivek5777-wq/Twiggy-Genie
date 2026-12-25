@@ -70,6 +70,8 @@ aur neeche saaf **Next: … →** button hai.
 | TC-57 | Data save | Register → profile save → order + Paytm DEMO → cart me dish → server band karke dobara chalao | Login (password + purana token), profile, order history, transaction history aur cart sab bacha rahe; data file `backend/data/` me, git me nahi | Automated + Live |
 | TC-45 | Fresh clone | GitHub se naya clone, `npm ci`, test | Backend test sab pass, frontend install ok | Live (push se pehle) |
 
+| TC-59 | AI Chat turant jawab | Namaste, help, budget kitna/set, allergy save/kya hai, payment kaise, delivery time, pure veg, coupon kaise, unknown sawal, thank you, biryani chahiye | Har sawal ka turant saaf jawab, budget/allergy profile me save, unknown par help menu (galat guess nahi), khana wala sawal restaurant de | Automated + Live |
+
 ## Kaise chalaye
 
 ```bash

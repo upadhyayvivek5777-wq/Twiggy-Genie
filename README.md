@@ -1,70 +1,87 @@
 # Twiggy Genie 🧞
 
-**Order food safely with AI.**
+**Order food safely with AI chat.**
 
 - 120 restaurants, 3,000 dishes, 6 cities.
-- Genie chat in English and Hinglish.
-- Diet, allergy and budget safety on the server.
+- Genie chat in English and Hinglish — any question, instant answer.
+- Diet, allergy and budget safety checked on the server.
 - MCP server with exactly 8 tools.
 - Demo payment only. No real money.
 
 ## Run
 
 Terminal 1 — backend:
+
 ```bash
 cd backend
 npm install
 npm run dev
 ```
-Check: `Version: 2026-12-26.4` at http://127.0.0.1:3000
+
+Check the line: `Version: 2026-12-26.5` and `Data: ✅ MongoDB connected`
+(or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
+
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
+
 Open http://127.0.0.1:5173
 
-Windows: double-click `START-Twiggy.bat`.
+Windows shortcut: double-click `START-Twiggy.bat`.
 
 Demo login: `demo@twiggy.in` / `demo1234`
 Demo mobile OTP number: `9876543210` (demo code shows on screen, no real SMS)
 
-## How to use
+## How to use — page by page
 
-1. **Login** — email, mobile OTP, or Google.
-2. **Home** — pick city and food.
-3. **Search** — type a dish.
+1. **Login** — email, mobile OTP, Google, register or forgot password.
+2. **Home** — pick your city and food.
+3. **Search** — type a dish name.
 4. **AI Chat** — type or speak, for example `biryani chahiye`.
-5. **Cart** — check items and coupon.
+5. **Cart** — check items, apply a coupon.
 6. **Payment** — Paytm / UPI / Card / COD, all DEMO.
-7. **Tracking** — live order status.
-8. **Admin** — users, orders and demo payments.
+7. **Tracking** — live order status, cancel order.
+8. **Admin** — users, orders, demo payments and data-save status.
+9. **Profile** — diet, allergies, budget, city, order and transaction history.
+
+## Ask the AI anything
+
+Genie answers instantly, in English or Hinglish:
+
+- `biryani chahiye` — finds restaurants
+- `thali banao teekha 900 budget 2 log` — builds a Mood Thali
+- `meri wish pizza 600 budget 2 people` — three safe choices
+- `mera budget 800` — sets your budget
+- `mujhe peanut allergy hai` — saves allergy, such dishes get blocked
+- `payment kaise karu` · `delivery time kitna hai` · `mera order kahan hai`
+- `help` — full help menu. Unknown questions get the help menu, never a wrong guess.
 
 ## Main features
 
-- **🍽️ Genie Mood Thali** — pick a mood, get a safe 4-part thali.
+- **🍽️ Genie Mood Thali** — pick a mood, get a safe 4-part thali with a score.
 - **🫙 Genie Wish Jar** — one wish, three safe choices.
-- **🍱 Smart Meal Planner** — full meal in your budget.
-- Search, menu, cart, coupon and group order.
-- Order history, transaction history and cancel order — saved on this computer, restart ke baad bhi bacha rahe.
+- **🍱 Smart Meal Planner** — full meal inside your budget.
+- Search, menu, cart, coupon, group order and reorder.
+- Order history, transaction history and cancel order — saved, restart ke baad bhi bacha rahe.
 - Voice and Hinglish chat.
-- Profile with diet, allergies, budget and city.
 
-## MongoDB (optional)
+## MongoDB (optional, recommended)
 
-Bina MongoDB bhi app chalega — data file me save hoga.
-MongoDB connect karna ho to:
+Without MongoDB the app still runs — data saves in a file on this computer.
+To connect MongoDB so every user's data is saved and checkable in Admin:
 
-1. MongoDB Atlas par free cluster banao, database user aur password banao.
-2. Atlas se connection link copy karo.
-3. `backend/.env.example` ko copy karke `backend/.env` banao.
-4. `.env` me apna link dalo: `MONGODB_URI=mongodb+srv://...`
-5. Backend dobara chalao. Line dikhegi: `Data: ✅ MongoDB connected`
+1. Create a free cluster on MongoDB Atlas, make a database user and password.
+2. Copy the connection link from Atlas.
+3. Copy `backend/.env.example` to `backend/.env`.
+4. Put your link in `.env`: `MONGODB_URI=mongodb+srv://...`
+5. Restart the backend. The line will show: `Data: ✅ MongoDB connected`
 
-Asli link chat me ya GitHub par kabhi mat dalo. `.env` gitignore me hai.
-Link galat ho to app rukega nahi, file data mode chalega.
+Never put the real link in chat or on GitHub. `.env` is gitignored.
+If the link is wrong, the app does not stop — file data mode runs instead.
 
 ## Test
 
@@ -74,7 +91,8 @@ npm test
 npm run eval
 ```
 
-Current: **41/41 tests pass, 78/78 evals pass.**
+Current: **42/42 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-59).
 
 ## Get a test token
 
@@ -102,7 +120,7 @@ Without it, the order fails. This is by design.
 
 ## Safety rules
 
-- Allergy and diet are checked on the server.
+- Allergy and diet are checked on the server, not just in the UI.
 - Over budget: user must confirm again.
 - Over ₹2,000: extra confirmation.
 - Closed restaurant cannot take an order.
@@ -119,8 +137,10 @@ evals/      Eval report
 
 ## Honest limits
 
-- Your account, cart, orders and demo transactions are saved in MongoDB if `MONGODB_URI` is set in `backend/.env`, otherwise in `backend/data/` on this computer. A restart does not clear them.
-- Payment, OTP and forgot-password email are DEMO.
+- Account, cart, orders and demo transactions save in MongoDB if
+  `MONGODB_URI` is set in `backend/.env`, otherwise in `backend/data/`
+  on this computer. A restart does not clear them.
+- Payment, OTP and forgot-password email are DEMO — no real money, no real SMS.
 - Google login needs the site address added in Google Cloud.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) and [TEST-CASES.md](TEST-CASES.md).

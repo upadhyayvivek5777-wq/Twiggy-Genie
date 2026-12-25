@@ -293,6 +293,41 @@ function handleMessage(u,raw){
     }else say(r.error.message);
     return events;
   }
+
+  // --- instant answers: koi bhi sawal, turant saaf jawab (local, fast) ---
+  const HELP='🧞 Main ye kar sakta hoon: 1) Khana dhundho — "biryani chahiye" 2) Mood Thali — "thali banao teekha 900 budget 2 log" 3) Wish Jar — "meri wish pizza 600 budget 2 people" 4) Cart — "cart dikhao" 5) Order — "checkout" fir "yes" 6) Track — "mera order kahan hai" 7) Cancel — "cancel my order" 8) Coupon — "offers dikhao". Apna sawal bolo, turant jawab dunga.';
+  if(/^(hi|hello|hey|namaste|namaskar)\b/.test(t)){say('Namaste! 🧞 '+HELP);return events}
+  if(/\b(thank you|thanks|dhanyavad|shukriya)\b/.test(t)){say('Khushi hui madad karke! Kuch aur chahiye to bolo — khana, thali ya order track.');return events}
+  if(/\b(help|madad|kya kar sakte|kaise order|order kaise|kaise use|kaise chalega)\b/.test(t)){say(HELP);return events}
+  const budgetSet=t.match(/(?:mera budget|budget set|budget rakho|budget karo)\s*(?:₹|rs\.?)?\s*(\d{2,6})/);
+  if(budgetSet){const b=Number(budgetSet[1]);try{C.updateProfile(u,{budget:b});
+    say(`Budget set ho gaya: ₹${b}. Isse upar ka order hoga to main pehle tumse confirm karunga.`);}catch(e){say(e.message)}return events}
+  if(/\bbudget\b.*\b(kitna|kya|hai)\b|\bmera budget\b/.test(t)){
+    say(u.profile.budgetPaise?`Tumhara budget ₹${u.profile.budgetPaise/100} hai. Badalna ho to bolo "mera budget 800".`:'Abhi budget set nahi hai. Bolo "mera budget 800" to set kar dunga.');return events}
+  const allergySet=t.match(/\b(peanut|milk|egg|gluten|soy|fish|shellfish|tree nut|mustard|sesame)\b.*\ballergy\b|\ballergy\b.*\b(peanut|milk|egg|gluten|soy|fish|shellfish|tree nut|mustard|sesame)\b/);
+  if(allergySet){const a=(allergySet[1]||allergySet[2]).replace(' ','_');
+    const list=[...new Set([...(u.profile.allergens||[]),a])];
+    try{C.updateProfile(u,{allergens:list});
+      say(`Allergy save ho gayi: ${list.join(', ')}. Aisi dish cart me jane se server rok dega.`);}catch(e){say(e.message)}return events}
+  if(/\ballergy\b|\ballergen\b/.test(t)){
+    say((u.profile.allergens&&u.profile.allergens.length)
+      ?`Tumhari allergy list: ${u.profile.allergens.join(', ')}. Aisi dish server cart me nahi jane dega.`
+      :'Abhi koi allergy save nahi hai. Bolo "mujhe peanut allergy hai" to save kar dunga, fir aisi dish block ho jayegi.');return events}
+  if(/\b(payment|paytm|upi|card|cash on delivery|cod|paisa kaise|pay kaise)\b/.test(t)){
+    say('Payment Cart → Checkout → Payment page par hota hai. Paytm, UPI, Card ya Cash on Delivery choose kar sakte ho. Ye sab DEMO hai — asli paisa nahi katega. Chat me order karo to Cash on Delivery (DEMO) save hota hai.');return events}
+  if(/\b(delivery time|kitni der|kab ayega|kab aayega|kitne minute|eta)\b/.test(t)){
+    const last=C.listOrders(u)[0];
+    say(last?`Tumhara last order ${last.id} ${last.statusLabel||last.status} hai, ETA lagbhag ${last.etaMins||30} minute. "Mera order kahan hai" bolo to live status dunga.`
+      :'Har restaurant par ETA minute me likha dikhta hai, aam taur par 20-40 minute. Order ke baad Tracking page par live status dikhega.');return events}
+  if(/\b(veg hai|pure veg milega|shakahari milega|jain milega)\b/.test(t)){
+    say(`Ha, pure veg options milenge. Tumhari diet profile me "${u.profile.diet}" hai, server usi hisab se dish rokta hai. "Pure veg restaurants dikhao" bolo to list dunga.`);return events}
+  if(/\b(coupon|offer)\b.*\b(kaise|kahan|kaha)\b/.test(t)){
+    say('Coupon Cart page par lagta hai, ya chat me bolo "apply GENIE10". Saare offers dekhne ke liye bolo "offers dikhao".');return events}
+  // unknown question: galat guess nahi, saaf help menu
+  if((/\?/.test(text)||/^(kya|kaise|kaun|kyun|kyu|kab|kahan|kaha|what|how|why|when|where|who)\b/.test(t))
+     &&!CUISINE_WORDS.some(c=>t.includes(c))){
+    say('Ye sawal samajh nahi aaya, galat jawab nahi dunga. '+HELP);return events}
+
   // --- search restaurants (default discovery intent) ---
   const cuisine=CUISINE_WORDS.find(c=>t.includes(c));
   const vegOnly=/pure veg|veg only|vegetarian/.test(t)||['veg','jain','vegan'].includes(u.profile.diet);
