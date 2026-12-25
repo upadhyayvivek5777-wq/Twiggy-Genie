@@ -7,14 +7,14 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-25.17';
+const VERSION='2026-12-25.18';
 
 const app=express();
 app.disable('x-powered-by');
 app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'});next()});
 app.use(express.json({limit:'256kb'}));
 app.use('/api',(req,res,next)=>{if(['POST','PUT','PATCH'].includes(req.method)&&req.body!=null&&(typeof req.body!=='object'||Array.isArray(req.body)))
-  return res.status(400).json({error:{code:'VALIDATION',message:'JSON object body required',details:{}}});next()});
+  return res.status(400).json({error:{code:'VALIDATION',message:'Please fill the form and try again.',details:{}}});next()});
 app.use(express.static(path.join(__dirname,'..','..','frontend')));
 
 function auth(req,res,next){
@@ -103,7 +103,7 @@ app.post('/mcp',auth,(req,res)=>{
 });
 app.options('/mcp',(req,res)=>res.set({'Access-Control-Allow-Origin':'*','Access-Control-Allow-Methods':'POST,OPTIONS','Access-Control-Allow-Headers':'Content-Type,Authorization,Mcp-Session-Id,MCP-Protocol-Version'}).status(204).end());
 app.get('/mcp',(req,res)=>res.status(405).json({error:{code:'METHOD_NOT_ALLOWED',
-  message:'Use POST /mcp with JSON-RPC (initialize, tools/list, tools/call) and a bearer token'}}));
+  message:'Use POST /mcp with JSON-RPC (initialize, tools/list, tools/call) and a bearer token from POST /api/eval/token'}}));
 
 // Genie chat with SSE streaming: tool trace, cart panel updates, token-by-token text
 app.post('/api/chat',auth,(req,res)=>{
@@ -128,11 +128,17 @@ app.post('/api/chat',auth,(req,res)=>{
   step();
 });
 
-app.use((req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'Unknown route'}}));
-app.use((e,req,res,next)=>{ // structured errors everywhere
-  const status=e instanceof ApiError?e.status:(e.status||500);
-  const code=e instanceof ApiError?e.code:(status===400?'BAD_JSON':status===413?'PAYLOAD_TOO_LARGE':'INTERNAL');
-  const message=status>=500?'Internal server error':(status===400?'Malformed JSON body':e.message);
+app.use((req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'This page or action was not found. Please go back and try again.'}}));
+app.use((e,req,res,next)=>{ // structured errors everywhere, plain English for the user
+  const isApi=e instanceof ApiError;
+  const status=isApi?e.status:(e.status||500);
+  const code=isApi?e.code:(status===400?'BAD_JSON':status===413?'PAYLOAD_TOO_LARGE':'INTERNAL');
+  // A real validation error (wrong email, short password, bad OTP...) must
+  // show its own clear reason — never a technical "malformed" message.
+  const message=isApi?e.message
+    :status>=500?'Something went wrong on our side. Please try again.'
+    :status===413?'That was too large to send. Please try with less text.'
+    :'Please check what you typed and try again.';
   res.status(status).json({error:{code,message,details:e.details||{}}});
 });
 module.exports=app;

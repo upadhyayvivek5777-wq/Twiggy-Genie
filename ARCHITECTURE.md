@@ -130,3 +130,12 @@ None of those change the tool contracts or guardrail semantics.
 - **Test cases:** [TEST-CASES.md](TEST-CASES.md) lists TC-01…TC-48 across
   every page and flow; `cd backend && npm test` runs the automated suite and
   `npm run eval` runs 78 eval intents.
+
+## Error handling (v2026-12-25.18)
+
+Every API error is structured `{error:{code,message}}` with a plain-English
+message that names the real reason (wrong email, short password, bad OTP,
+empty cart, wrong coupon, too-large budget, closed restaurant). Validation
+errors never collapse into a technical body-parse message. In the UI, a toast
+shows every success/error on the page the user is on, form fields validate
+before sending, and no list section fails silently blank.

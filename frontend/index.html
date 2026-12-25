@@ -389,7 +389,15 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
 .ai-result{background:#f4f9ff;border:1px solid #bcd8ff;border-radius:14px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.55}
 .ai-result .ai-head{font-weight:900;color:#075db3}
 @media(max-width:560px){.ai-strip{flex-direction:column;gap:2px}}
+/* ===== Toast (v2026-12-25.18): no message hides on another page ===== */
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,16px);z-index:90;max-width:min(92vw,560px);
+ background:#0b2a5b;color:#fff;border:2px solid #38b6ff;border-radius:14px;padding:12px 16px;font-size:15px;
+ font-weight:600;box-shadow:0 14px 34px rgba(2,32,71,.35);opacity:0;pointer-events:none;transition:.25s}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+#toast.err{background:#7a1020;border-color:#ff7a90}
+#toast.ok{background:#065f46;border-color:#34d399}
 </style></head><body>
+<div id="toast" role="status" aria-live="polite"></div>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
  <div class="splash-logo" aria-hidden="true">🧞</div>
  <h2>Twiggy Genie</h2>
@@ -694,6 +702,12 @@ const foodEmoji=t=>{t=String(t||'').toLowerCase();
  if(/paneer|veg|salad/.test(t))return '🥗'; if(/chicken|kebab|tandoor/.test(t))return '🍗';
  return '🍽️'};
 function add(cls,text){const d=document.createElement('div');d.className=cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
+let toastTimer=null;
+function toast(text,kind='info'){const el=$('toast');if(!el)return;el.textContent=text;
+ el.className='show'+(kind==='err'?' err':kind==='ok'?' ok':'');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.className=''},4200)}
+window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.message)||'';
+ toast('❌ '+(m||'Something went wrong. Please try again.'),'err')});
 async function api(path,opts={}){let r;
  try{r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}})}
  catch(e){throw new Error('The backend is not running. Run npm run dev in the backend terminal, then try again.')}
@@ -764,12 +778,13 @@ async function verifyOtpLogin(){const phone=$('otp-phone').value.replace(/\D/g,'
  if(!/^\d{6}$/.test(otp)){authMsg('❌ Tap Send OTP first, then enter the 6-digit code.','err');return}
  const btn=$('otpVerifyBtn');btn.disabled=true;btn.textContent='⏳ Verifying OTP…';
  try{const j=await api('/api/auth/otp/verify',{method:'POST',body:JSON.stringify({phone,otp,name:$('otp-name').value.trim()||undefined})});
-  token=<redacted>
+  token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
   authMsg('✅ Mobile verified! Welcome, '+j.user.name+' 🎉','ok');checkBackend();showView('dashboard');
  }catch(e){authMsg('❌ OTP verification failed: '+e.message,'err')}
  finally{btn.disabled=false;btn.textContent='✅ Verify OTP & Login →'}}
 async function doLogin(){const email=$('li-email').value.trim().toLowerCase(),pass=$('li-pass').value;
  if(!email||!pass){authMsg('❌ Enter both email and password. Demo: demo@twiggy.in / demo1234','err');return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg('❌ Please enter a valid email address, like name@example.com.','err');return}
  const btn=$('loginBtn');btn.disabled=true;btn.textContent='⏳ Logging in…';authMsg('⏳ Logging in…','info');
  try{const j=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email,password:pass})});
   token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
@@ -779,6 +794,7 @@ async function doLogin(){const email=$('li-email').value.trim().toLowerCase(),pa
 async function demoLogin(){$('li-email').value='demo@twiggy.in';$('li-pass').value='demo1234';await doLogin()}
 async function doSignup(){const name=$('su-name').value.trim(),email=$('su-email').value.trim().toLowerCase();
  if(!name||!email||!$('su-pass').value){authMsg('❌ Enter name, email and password.','err');return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg('❌ Please enter a valid email address, like name@example.com.','err');return}
  if($('su-pass').value.length<6){authMsg('❌ Password must be at least 6 characters.','err');return}
  if($('su-pass').value!==$('su-pass2').value){authMsg('❌ Both passwords do not match. Please type again.','err');return}
  const btn=$('signupBtn');btn.disabled=true;btn.textContent='⏳ Creating your account…';
@@ -789,6 +805,7 @@ async function doSignup(){const name=$('su-name').value.trim(),email=$('su-email
  finally{btn.disabled=false;btn.textContent='✅ Create account →'}}
 async function doForgot(){const email=$('fp-email').value.trim().toLowerCase();
  if(!email){authMsg('❌ Enter your email first.','err');return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg('❌ Please enter a valid email address, like name@example.com.','err');return}
  const btn=$('forgotBtn');btn.disabled=true;btn.textContent='⏳ Sending the code…';
  try{const j=await api('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email})});
   $('fp-note').textContent=j.message+(j.demoEmail?('\n\n📧 DEMO EMAIL (no real email was sent)\nTo: '+j.demoEmail.to+'\nThe reset code is filled in below.'+'\nThe code is valid for '+j.demoEmail.expiresInMins+' minutes'):'');
@@ -797,13 +814,17 @@ async function doForgot(){const email=$('fp-email').value.trim().toLowerCase();
  }catch(e){authMsg('❌ '+e.message,'err')}
  finally{btn.disabled=false;btn.textContent='Send reset code →'}}
 async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value){authMsg('❌ Enter the reset code and a new password.','err');return}
+ if($('fp-newpass').value.length<6){authMsg('❌ New password must be at least 6 characters.','err');return}
  try{const j=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:$('fp-token').value.trim(),newPassword:$('fp-newpass').value})});
   authMsg('✅ '+j.message+' Now login below.','ok');authTab('login');
  }catch(e){authMsg('❌ Could not set password: '+e.message,'err')}}
 function logout(){token=null;localStorage.removeItem('tg_token');location.reload()}
 let lastWish=null;
-async function openWishJar(){await ensureToken();const btn=$('wishBtn');btn.disabled=true;btn.textContent='✨ Genie is choosing…';
- try{const jar=await api('/api/wish-jar',{method:'POST',body:JSON.stringify({wish:$('wish-text').value.trim(),budgetRupees:Number($('wish-budget').value)||600,people:Number($('wish-people').value)||2,city:(user&&user.city)||undefined})});
+async function openWishJar(){const wb=Number($('wish-budget').value),wp=Number($('wish-people').value);
+ if(!Number.isFinite(wb)||wb<49){$('wishNote').textContent='❌ Budget must be at least ₹49. Please increase the budget.';return}
+ if(!Number.isInteger(wp)||wp<1||wp>8){$('wishNote').textContent='❌ People must be a whole number between 1 and 8.';return}
+ const btn=$('wishBtn');btn.disabled=true;btn.textContent='✨ Genie is choosing…';
+ try{await ensureToken();const jar=await api('/api/wish-jar',{method:'POST',body:JSON.stringify({wish:$('wish-text').value.trim(),budgetRupees:Number($('wish-budget').value)||600,people:Number($('wish-people').value)||2,city:(user&&user.city)||undefined})});
   lastWish=jar;
   $('wishBox').innerHTML='<div class="wish-grid">'+jar.choices.map(c=>
    '<article class="wish-card"><div class="wish-label">'+esc(c.label)+'</div>'
@@ -823,8 +844,11 @@ async function addWishToCart(dishId,qty){await ensureToken();
   renderCart(c);$('wishNote').textContent='✅ Added to your cart. Review it on the Cart page.';showView('cart');
  }catch(e){$('wishNote').textContent='❌ '+e.message}}
 let lastPlan=null;
-async function buildMealPlan(){await ensureToken();const btn=$('planBtn');btn.disabled=true;btn.textContent='⏳ Planning your meal…';
- try{const plan=await api('/api/meal-plan',{method:'POST',body:JSON.stringify({budgetRupees:Number($('plan-budget').value)||800,people:Number($('plan-people').value)||2,city:(user&&user.city)||undefined})});
+async function buildMealPlan(){const pb=Number($('plan-budget').value),pp=Number($('plan-people').value);
+ if(!Number.isFinite(pb)||pb<99){$('planNote').textContent='❌ Budget must be at least ₹99. Please increase the budget.';return}
+ if(!Number.isInteger(pp)||pp<1||pp>8){$('planNote').textContent='❌ People must be a whole number between 1 and 8.';return}
+ const btn=$('planBtn');btn.disabled=true;btn.textContent='⏳ Planning your meal…';
+ try{await ensureToken();const plan=await api('/api/meal-plan',{method:'POST',body:JSON.stringify({budgetRupees:Number($('plan-budget').value)||800,people:Number($('plan-people').value)||2,city:(user&&user.city)||undefined})});
   lastPlan=plan;
   $('planBox').innerHTML='<div style="background:#fff;border:1px solid #bcd8ff;border-radius:14px;padding:14px;margin-top:10px">'
    +'<b style="font-size:17px">🍱 '+esc(plan.title)+'</b><br><span class="mut small">'+esc(plan.restaurant.name)+' · '+esc(plan.restaurant.area)+', '+esc(plan.city)+' · ⭐ '+plan.restaurant.rating+' · 🛵 '+plan.restaurant.etaMins+' min</span>'
@@ -858,9 +882,10 @@ function renderTrack(t){if(!t)return;lastOrderId=t.orderId;localStorage.setItem(
    try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){clearInterval(trackTimer)}},5000);}
 async function send(text){if(busy)return;busy=true;$('sendBtn').disabled=true;try{await ensureToken();add('msg me',text);
  const bubble=add('msg bot','…');let first=true,full='';
- const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-  body:JSON.stringify({message:text})});
- if(!res.ok){const j=await res.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||'Request failed')}
+ let res;try{res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+  body:JSON.stringify({message:text})})}
+ catch(e){throw new Error('The backend is not running. Run npm run dev in the backend terminal, then try again.')}
+ if(!res.ok){const j=await res.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||'Something went wrong. Please try again.')}
  const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
  while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});
   let idx;while((idx=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,idx);buf=buf.slice(idx+2);
@@ -910,15 +935,24 @@ async function aiProfileCheck(){const box=$('aiProfileBox');
 async function clearCart(){if(!lastCart||!lastCart.items.length)return;
  if(!confirm('Delete all items from your cart?'))return;
  try{await ensureToken();renderCart(await api('/api/cart',{method:'DELETE'}));
- $('coupon').value='';add('msg bot','Cart cleared.')}catch(e){add('msg bot',e.message)}}
-async function applyCoupon(){try{await ensureToken();const r=await api('/api/cart/coupon',{method:'POST',body:JSON.stringify({code:$('coupon').value})});
- renderCart(r.cart);add('msg bot','Coupon '+r.coupon.code+' applied — '+r.coupon.description)}catch(e){add('msg bot',e.message)}}
-async function checkoutBtn(){try{await ensureToken();$('cartNote').textContent='Preparing your bill…';
+ $('coupon').value='';$('cartNote').textContent='✅ Cart cleared.';toast('✅ Cart cleared.','ok');add('msg bot','Cart cleared.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
+async function applyCoupon(){const code=$('coupon').value.trim();
+ if(!code){$('cartNote').textContent='❌ Please enter a coupon code first, for example GENIE10.';toast('❌ Please enter a coupon code first, for example GENIE10.','err');return}
+ try{await ensureToken();const r=await api('/api/cart/coupon',{method:'POST',body:JSON.stringify({code})});
+ renderCart(r.cart);$('cartNote').textContent='✅ Coupon '+r.coupon.code+' applied — '+r.coupon.description;
+ toast('✅ Coupon '+r.coupon.code+' applied','ok');add('msg bot','Coupon '+r.coupon.code+' applied — '+r.coupon.description)}
+ catch(e){$('cartNote').textContent='❌ '+e.message;toast('❌ '+e.message,'err');add('msg bot',e.message)}}
+async function checkoutBtn(){if(!lastCart||!lastCart.items.length){
+  $('cartNote').textContent='❌ Your cart is empty. Add a dish first, then checkout.';
+  toast('❌ Your cart is empty. Add a dish first, then checkout.','err');return}
+ const v0=$('scheduleAt').value;
+ if(v0&&new Date(v0).getTime()<Date.now()){$('cartNote').textContent='❌ Please choose a future date and time for the scheduled order.';return}
+ try{await ensureToken();$('cartNote').textContent='Preparing your bill…';
  const v=$('scheduleAt').value;const body={};
  if(v)body.scheduledFor=new Date(v).toISOString();
  const p=await api('/api/orders/preview',{method:'POST',body:JSON.stringify(body)});
  $('cartNote').textContent='';renderBill(p);showView('payment');
- }catch(e){$('cartNote').textContent=e.message}}
+ }catch(e){$('cartNote').textContent='❌ '+e.message;toast('❌ '+e.message,'err')}}
 let myGroup=null;
 function renderGroup(g){myGroup=g;$('groupCode').value=g.code;
  $('groupBox').innerHTML='<b>Code '+esc(g.code)+'</b> · '+esc(g.restaurantName||'choose a restaurant')+'<br>'
@@ -930,25 +964,27 @@ function renderGroup(g){myGroup=g;$('groupCode').value=g.code;
  +'<button type="button" class="ghost" onclick="groupAddCart()">Send my cart to the group</button>'
  +'<button type="button" onclick="groupCheckout()">Group checkout</button></div>'}
 async function createGroup(){try{await ensureToken();renderGroup(await api('/api/groups',{method:'POST',body:'{}'}));
- add('msg bot','Group created. Share the link with friends so they can join and add food.')}catch(e){add('msg bot',e.message)}}
-async function joinGroup(){try{await ensureToken();renderGroup(await api('/api/groups/'+encodeURIComponent($('groupCode').value.trim())+'/join',{method:'POST',body:'{}'}));
- add('msg bot','Joined the group!')}catch(e){add('msg bot',e.message)}}
-async function refreshGroup(){if(!myGroup)return;try{renderGroup(await api('/api/groups/'+myGroup.code))}catch(e){add('msg bot',e.message)}}
+ toast('✅ Group created. Share the link with friends.','ok');add('msg bot','Group created. Share the link with friends so they can join and add food.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
+async function joinGroup(){if(!$('groupCode').value.trim()){toast('❌ Please enter the group code first.','err');return}
+ try{await ensureToken();renderGroup(await api('/api/groups/'+encodeURIComponent($('groupCode').value.trim())+'/join',{method:'POST',body:'{}'}));
+ toast('✅ Joined the group!','ok');add('msg bot','Joined the group!')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
+async function refreshGroup(){if(!myGroup)return;try{renderGroup(await api('/api/groups/'+myGroup.code))}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 function copyGroup(){if(myGroup&&navigator.clipboard)navigator.clipboard.writeText(location.origin+myGroup.sharePath)}
 async function groupAddCart(){if(!myGroup)return;try{if(!lastCart||!lastCart.items.length)throw new Error('First add food to your cart from chat, then send it to the group.');
  for(const i of lastCart.items)await api('/api/groups/'+myGroup.code+'/items',{method:'POST',body:JSON.stringify({dishId:i.dishId,quantity:i.qty})});
- await refreshGroup();add('msg bot','Your food was added to the group.')}catch(e){add('msg bot',e.message)}}
+ await refreshGroup();toast('✅ Your food was added to the group.','ok');add('msg bot','Your food was added to the group.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function groupCheckout(){if(!myGroup)return;try{const r=await api('/api/groups/'+myGroup.code+'/checkout',{method:'POST',body:'{}'});
- renderCart(r.cart);add('msg bot','Group food added to your cart. Say "Checkout".')}catch(e){add('msg bot',e.message)}}
+ renderCart(r.cart);toast('✅ Group food added to your cart.','ok');add('msg bot','Group food added to your cart. Say "Checkout".')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function loadAddresses(){try{const j=await api('/api/addresses');
  $('addresses').innerHTML=j.addresses.map(a=>'<div class="row"><span>'+(a.id===j.defaultAddressId?'⭐ ':'')+'<b>'+esc(a.label)+'</b> '+esc(a.line)+', '+esc(a.city)+'</span>'
  +'<span><button type="button" class="ghost compact" onclick="defaultAddress(\''+a.id+'\')">Use</button> '
- +'<button type="button" class="danger compact" aria-label="Delete address '+esc(a.label)+'" onclick="delAddress(\''+a.id+'\')">Delete</button></span></div>').join('')||'<span class="mut">No address</span>'}catch(e){}}
-async function addAddress(){try{await api('/api/addresses',{method:'POST',body:JSON.stringify({label:$('addr-label').value,line:$('addr-line').value,city:$('addr-city').value})});
- $('addr-line').value='';loadAddresses();add('msg bot','Address added.')}catch(e){add('msg bot',e.message)}}
-async function defaultAddress(id){try{await api('/api/addresses/'+id+'/default',{method:'POST',body:'{}'});loadAddresses();loadProfile()}catch(e){add('msg bot',e.message)}}
-async function delAddress(id){if(!confirm('Ye address delete kar dein?'))return;
- try{await api('/api/addresses/'+id,{method:'DELETE'});loadAddresses();add('msg bot','Address deleted.')}catch(e){add('msg bot',e.message)}}
+ +'<button type="button" class="danger compact" aria-label="Delete address '+esc(a.label)+'" onclick="delAddress(\''+a.id+'\')">Delete</button></span></div>').join('')||'<span class="mut">No address saved yet.</span>'}catch(e){$('addresses').innerHTML='<span class="mut">❌ Addresses could not load. '+esc(e.message)+'</span>'}}
+async function addAddress(){if(!$('addr-line').value.trim()){toast('❌ Please enter your full address line.','err');return}
+ try{await ensureToken();await api('/api/addresses',{method:'POST',body:JSON.stringify({label:$('addr-label').value,line:$('addr-line').value,city:$('addr-city').value})});
+ $('addr-line').value='';loadAddresses();toast('✅ Address added.','ok');add('msg bot','Address added.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
+async function defaultAddress(id){try{await api('/api/addresses/'+id+'/default',{method:'POST',body:'{}'});loadAddresses();loadProfile();toast('✅ Delivery address updated.','ok')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
+async function delAddress(id){if(!confirm('Delete this address?'))return;
+ try{await api('/api/addresses/'+id,{method:'DELETE'});loadAddresses();toast('✅ Address deleted.','ok');add('msg bot','Address deleted.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function loadTransactions(){try{await ensureToken();const j=await api('/api/transactions');
  const html=j.transactions.length?j.transactions.map(t=>'<div class="row"><span><b>'+esc(t.id)+'</b> · '+esc(t.provider)
   +'<br><span class="mut">'+esc(t.method)+' · '+esc(t.status)+(t.orderId?' · order '+esc(t.orderId):'')
@@ -958,7 +994,8 @@ async function loadTransactions(){try{await ensureToken();const j=await api('/ap
   +'<p class="mut small">Total paid (DEMO, refunded excluded): <b>'+inr(j.totalPaidPaise)+'</b> · '+j.count+' transaction(s) saved</p>'
   :'<p class="empty">No transactions yet. Place an order and pay (DEMO) to see it here.</p>';
  const a=$('txnHistory');if(a)a.innerHTML=html;const b=$('txnHistoryTrack');if(b)b.innerHTML=html;
- }catch(e){}}
+ }catch(e){const h='<p class="empty">❌ Transaction history could not load. '+esc(e.message)+'</p>';
+  const a=$('txnHistory');if(a)a.innerHTML=h;const b=$('txnHistoryTrack');if(b)b.innerHTML=h}}
 async function loadHistory(){try{const j=await api('/api/orders');
  $('history').innerHTML=j.orders.length?j.orders.slice(0,6).map(o=>'<div class="row"><span><b>'+esc(o.id)+'</b> '+esc(o.restaurantName)
  +'<br><span class="mut">'+esc(o.statusCode||o.statusLabel)+' · '+esc(String(o.placedAt||'').replace('T',' ').slice(0,16))+' IST'
@@ -968,9 +1005,9 @@ async function loadHistory(){try{const j=await api('/api/orders');
  +'<button type="button" class="ghost compact" onclick="reorderId(\''+o.id+'\')">Reorder</button>'
  +(['placed','accepted'].includes(o.status)?'<button type="button" class="danger compact" onclick="cancelOrder(\''+o.id+'\')">✖ Cancel order</button>':'')
  +(['delivered','cancelled'].includes(o.status)?'<button type="button" class="danger compact" onclick="deleteOrder(\''+o.id+'\')">Delete</button>':'')
- +'</span></span></div>').join(''):'<span class="mut">No orders yet.</span>'}catch(e){}}
+ +'</span></span></div>').join(''):'<span class="mut">No orders yet.</span>'}catch(e){$('history').innerHTML='<span class="mut">❌ Order history could not load. '+esc(e.message)+'</span>'}}
 async function reorderId(id){try{const r=await api('/api/reorder',{method:'POST',body:JSON.stringify({orderId:id})});
- renderCart(r.cart);add('msg bot','Your previous order is in the cart. Say "Checkout".')}catch(e){add('msg bot',e.message)}}
+ renderCart(r.cart);toast('✅ Your previous order is in the cart.','ok');showView('cart');add('msg bot','Your previous order is in the cart. Say "Checkout".')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function printReceipt(orderId){try{await ensureToken();
  const o=await api('/api/orders/'+encodeURIComponent(orderId));
  $('receipt').innerHTML='<h1>Twiggy Genie</h1><p class="receipt-sub">Order receipt</p>'
@@ -988,47 +1025,48 @@ async function printReceipt(orderId){try{await ensureToken();
  +'<div class="row total"><span>Total</span><span>'+inr(o.totalPaise)+'</span></div>'
  +(o.payment?'<div class="row"><span>Payment</span><span>'+esc(o.payment.provider)+' · '+esc(o.payment.id)+'</span></div>':'')+'<p class="receipt-note">Thank you! DEMO payment only — no real money charged.</p>';
  window.print();
- }catch(e){add('msg bot',e.message)}}
+ }catch(e){toast('❌ Receipt could not load. '+e.message,'err');add('msg bot',e.message)}}
 async function cancelOrder(orderId){if(!confirm('Cancel this order? The status will become CANCELLED and the DEMO payment will be marked refunded in your transaction history.'))return;
  try{await ensureToken();const r=await api('/api/orders/'+encodeURIComponent(orderId)+'/cancel',{method:'POST',body:'{}'});
  add('msg bot','✅ '+(r.message||('Order '+r.orderId+' is CANCELLED.')));
  loadHistory();loadTransactions();
  renderTrack(await api('/api/orders/'+orderId+'/track'));showView('tracking');
- }catch(e){add('msg bot','❌ '+e.message);loadHistory();loadTransactions()}}
-async function deleteOrder(orderId){if(!confirm('Ye order history se delete kar dein?'))return;
+ }catch(e){toast('❌ '+e.message,'err');add('msg bot','❌ '+e.message);loadHistory();loadTransactions()}}
+async function deleteOrder(orderId){if(!confirm('Delete this order from your history?'))return;
  try{await ensureToken();await api('/api/orders/'+encodeURIComponent(orderId),{method:'DELETE'});
- add('msg bot','Removed from order history.');loadHistory();
+ toast('✅ Removed from order history.','ok');add('msg bot','Removed from order history.');loadHistory();
  if(lastOrderId===orderId){clearInterval(trackTimer);lastOrderId=null;localStorage.removeItem('tg_order');
   $('track').innerHTML='<p class="empty">No active order yet.</p>'}
- }catch(e){add('msg bot',e.message)}}
+ }catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function deleteAccount(){
- if($('delete-account-confirm').value.trim()!=='DELETE'){add('msg bot','Type DELETE to delete your account.');return}
- if(!confirm('Pakka? Account aur saara data delete ho jayega.'))return;
+ if($('delete-account-confirm').value.trim()!=='DELETE'){toast('❌ Type DELETE to delete your account.','err');add('msg bot','Type DELETE to delete your account.');return}
+ if(!confirm('Are you sure? Your account and all its data will be deleted.'))return;
  try{await ensureToken();await api('/api/account',{method:'DELETE',body:JSON.stringify({
   confirmation:'DELETE',password:$('delete-account-password').value})});
  token=null;lastOrderId=null;localStorage.removeItem('tg_token');localStorage.removeItem('tg_order');
  alert('Account deleted.');location.reload();
- }catch(e){add('msg bot',e.message)}}
+ }catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function loadOffers(){try{const j=await api('/api/offers');
- $('offers').innerHTML=j.offers.map(o=>'<div class="row"><span><b>'+o.code+'</b> '+esc(o.description)+'</span><span>min ₹'+(o.minSubtotalPaise/100)+'</span></div>').join('')}catch(e){}}
+ $('offers').innerHTML=j.offers.map(o=>'<div class="row"><span><b>'+o.code+'</b> '+esc(o.description)+'</span><span>min ₹'+(o.minSubtotalPaise/100)+'</span></div>').join('')}catch(e){$('offers').textContent='❌ Offers could not load. '+e.message}}
 async function saveProfile(){try{await ensureToken();
  const allergens=$('allergens').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
  const budget=$('budget').value;
- if(budget!==''&&(!Number.isFinite(Number(budget))||Number(budget)<0))throw new Error('Budget sahi number me dalo.');
+ if(budget!==''&&(!Number.isFinite(Number(budget))||Number(budget)<0))throw new Error('Please enter your budget as a number of ₹0 or more.');
+ if(budget!==''&&Number(budget)>1000000)throw new Error('That budget looks too large. Please enter a budget up to ₹10,00,000.');
  await api('/api/profile',{method:'PUT',body:JSON.stringify({name:$('p-name').value,address:$('p-address').value,
   diet:$('diet').value,allergens,healthGoal:$('health-goal').value,budgetPaise:budget===''?null:Number(budget)*100})});
- add('msg bot','Profile saved. Guardrails updated.');loadProfile(false);}catch(e){add('msg bot',e.message)}}
+ toast('✅ Profile saved. Safety rules updated.','ok');add('msg bot','Profile saved. Guardrails updated.');loadProfile(false);}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function saveHealthGoal(){try{await ensureToken();
  const u=await api('/api/profile',{method:'PUT',body:JSON.stringify({healthGoal:$('health-goal').value})});
  add('msg bot','Health goal set: '+u.healthGoal+'. Now tap a mood chip or tell me in chat, and suggestions will match.');
- }catch(e){add('msg bot',e.message)}}
+ toast('✅ Health goal saved.','ok');}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 function toggleSpeak(){speak=!speak;$('speakBtn').textContent=speak?'🔊 Voice reply ON':'🔇 Voice reply';$('speakBtn').setAttribute('aria-pressed',speak?'true':'false');
  if(!speak&&'speechSynthesis'in window)speechSynthesis.cancel()}
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SR){const rec=new SR();rec.lang='en-IN';rec.interimResults=false;
  rec.onresult=e=>{const t=e.results[0][0].transcript;$('msg').value=t;send(t)};
  rec.onerror=()=>add('msg bot','Voice input did not work. Please type instead.');
- $('micBtn').onclick=()=>{$('micBtn').disabled=true;$('msg').placeholder='🎤 Boliye…';try{rec.start()}catch(e){$('micBtn').disabled=false}};
+ $('micBtn').onclick=()=>{$('micBtn').disabled=true;$('msg').placeholder='🎤 Speak now…';try{rec.start()}catch(e){$('micBtn').disabled=false}};
  rec.onend=()=>{$('micBtn').disabled=false;$('msg').placeholder='Try: "I want biryani"'};}
 else{$('micBtn').disabled=true;$('micBtn').title='Voice input not supported in this browser';}
 $('f').onsubmit=e=>{e.preventDefault();const v=$('msg').value.trim();
@@ -1057,7 +1095,7 @@ let myCity='Lucknow';
 function setCityUI(c){if(!c)return;myCity=c;const gc=$('gridCity');if(gc)gc.textContent=c;const s=$('locSelect');if(s)s.value=c;const t=$('locText');if(t)t.textContent=c}
 async function saveLocation(){const c=$('locSelect').value;setCityUI(c);
  try{await ensureToken();await api('/api/profile',{method:'PUT',body:JSON.stringify({city:c})});
- add('msg bot','📍 Location set: '+c+'. The AI will search restaurants here.')}catch(e){add('msg bot',e.message)}}
+ toast('📍 Location set: '+c,'ok');add('msg bot','📍 Location set: '+c+'. The AI will search restaurants here.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 
 const thumbBg=['linear-gradient(145deg,#ffe3c2,#fff3e0)','linear-gradient(145deg,#ffd9ec,#fff0f6)','linear-gradient(145deg,#d2efff,#eef8ff)','linear-gradient(145deg,#d3f2dd,#eefaf1)','linear-gradient(145deg,#e6dcff,#f5f0ff)','linear-gradient(145deg,#fff0c2,#fffaf0)'];
 async function loadHomeGrid(){const grid=$('homeGrid');if(!grid)return;
@@ -1075,12 +1113,14 @@ async function loadHomeGrid(){const grid=$('homeGrid');if(!grid)return;
   grid.querySelectorAll('.rest-card').forEach(c=>c.onclick=()=>quickSearch(c.dataset.rest+' restaurants'));
  }catch(e){grid.innerHTML='<p class="empty">Restaurants could not load. Check the backend is running, then refresh.</p>'}}
 $('topSearchForm').onsubmit=e=>{e.preventDefault();const v=$('topSearchInput').value.trim();
- if(v){$('topSearchInput').value='';quickSearch(/restaurant/i.test(v)?v:v+' restaurants')}};
+ if(!v){toast('❌ Type a dish or restaurant name first, for example biryani.','err');$('topSearchInput').focus();return}
+ $('topSearchInput').value='';quickSearch(/restaurant/i.test(v)?v:v+' restaurants')};
 function quickSearch(q){showView('chat');
  if(/(chahiye|restaurants|pizza|biryani|chinese|veg)/i.test(q)&&!/\bin\b/i.test(q))q=q+' in '+myCity;
  send(q)}
 $('searchForm').onsubmit=e=>{e.preventDefault();const v=$('searchInput').value.trim();
- if(v){$('searchInput').value='';quickSearch(v)}};
+ if(!v){toast('❌ Type a dish or restaurant name first, for example biryani.','err');$('searchInput').focus();return}
+ $('searchInput').value='';quickSearch(v)};
 function renderBill(p){previewData=p;pendingPayment=null;
  $('payBill').innerHTML='<div class="cart-restaurant">'+esc(p.restaurantName||'')+'</div>'
  +p.items.map(i=>`<div class="row"><span>${i.qty} × ${esc(i.name)}</span><span>${inr(i.lineTotalPaise)}</span></div>`).join('')
@@ -1093,7 +1133,7 @@ function renderBill(p){previewData=p;pendingPayment=null;
  +(p.warnings&&p.warnings.length?'<p class="note">⚠ '+p.warnings.map(w=>esc(w.message)).join('<br>')+'</p>':'');
  $('payBtn').disabled=false;$('payBtn').textContent='Pay with Paytm (DEMO) · '+inr(p.totalPaise);
  $('payNote').textContent='';$('paySuccess').innerHTML='';}
-async function payNow(){if(!previewData)return;$('payBtn').disabled=true;$('payNote').textContent='Processing demo payment…';
+async function payNow(){if(!previewData){$('payNote').textContent='❌ Please check your bill first. Go to Cart and tap Checkout.';toast('❌ Please check your bill first. Go to Cart and tap Checkout.','err');return}$('payBtn').disabled=true;$('payNote').textContent='Processing demo payment…';
  try{await ensureToken();
   if(!pendingPayment){const method=document.querySelector('input[name=payMethod]:checked').value;
    pendingPayment=await api('/api/payment/demo',{method:'POST',
@@ -1106,9 +1146,9 @@ async function payNow(){if(!previewData)return;$('payBtn').disabled=true;$('payN
    +'<br>Order <b>'+esc(order.id)+'</b> placed successfully. No real money was charged (DEMO).'
    +'<div class="next-row"><button type="button" onclick="showView(\'tracking\')">📍 View live tracking →</button></div></span></div>';
   previewData=null;pendingPayment=null;renderCart(null);
-  try{renderTrack(await api('/api/orders/'+order.id+'/track'))}catch(e){}
+  try{renderTrack(await api('/api/orders/'+order.id+'/track'))}catch(e){toast('⚠ Order placed, but live tracking could not load. Tap View live tracking to try again.','err')}
   loadHistory();loadTransactions();loadProfile(false);
- }catch(e){$('payNote').textContent=e.message
+ }catch(e){$('payNote').textContent='❌ '+e.message;toast('❌ '+e.message,'err')
    +(/budget|high-value/i.test(e.message)?' If you agree, tap Pay again to confirm and place the order.':'');
   $('payBtn').disabled=false;}}
 async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin/overview');
@@ -1132,7 +1172,7 @@ async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin
 function hideSplash(){const sp=$('splash');if(sp)sp.classList.add('hide')}
 setTimeout(hideSplash,1800);
 showView('login');
-loadProfile().then(async()=>{showView(user&&(user.email||user.phoneVerified)?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
- try{renderCart(await api('/api/cart'))}catch(e){} loadOffers();loadAddresses();loadHistory(); if(groupParam)joinGroup();
+loadProfile().catch(()=>{}).then(async()=>{showView(user&&(user.email||user.phoneVerified)?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
+ try{renderCart(await api('/api/cart'))}catch(e){renderCart(null)} loadOffers();loadAddresses();loadHistory(); if(groupParam)joinGroup();
  if(lastOrderId){try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){localStorage.removeItem('tg_order');lastOrderId=null}}});
 </script></body></html>

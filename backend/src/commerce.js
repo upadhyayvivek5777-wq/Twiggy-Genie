@@ -29,14 +29,14 @@ const COUPONS={
 function sign(payload){const b=Buffer.from(JSON.stringify(payload)).toString('base64url');
   const s=crypto.createHmac('sha256',SECRET).update(b).digest('base64url');return `${b}.${s}`}
 function verify(token){
-  if(!token||typeof token!=='string')throw err(401,'UNAUTHORIZED','Missing bearer token');
-  const[b,s]=token.split('.');if(!b||!s)throw err(401,'UNAUTHORIZED','Invalid token');
+  if(!token||typeof token!=='string')throw err(401,'UNAUTHORIZED','Please log in first to continue.');
+  const[b,s]=token.split('.');if(!b||!s)throw err(401,'UNAUTHORIZED','Your login has expired. Please log in again.');
   const exp=crypto.createHmac('sha256',SECRET).update(b).digest('base64url');
   const sig=Buffer.from(s),expB=Buffer.from(exp);
-  if(sig.length!==expB.length||!crypto.timingSafeEqual(sig,expB))throw err(401,'UNAUTHORIZED','Invalid token');
-  let p;try{p=JSON.parse(Buffer.from(b,'base64url').toString())}catch{throw err(401,'UNAUTHORIZED','Invalid token')}
-  if(p.exp&&Date.now()>p.exp)throw err(401,'TOKEN_EXPIRED','Token expired');
-  const u=users.get(p.sub);if(!u)throw err(401,'UNAUTHORIZED','Unknown user');
+  if(sig.length!==expB.length||!crypto.timingSafeEqual(sig,expB))throw err(401,'UNAUTHORIZED','Your login has expired. Please log in again.');
+  let p;try{p=JSON.parse(Buffer.from(b,'base64url').toString())}catch{throw err(401,'UNAUTHORIZED','Your login has expired. Please log in again.')}
+  if(p.exp&&Date.now()>p.exp)throw err(401,'TOKEN_EXPIRED','Your login has expired. Please log in again.');
+  const u=users.get(p.sub);if(!u)throw err(401,'UNAUTHORIZED','Your login has expired. Please log in again.');
   return u;
 }
 function publicProfile(u){return{id:u.id,name:u.name,email:u.email,phone:u.phone||null,
@@ -48,21 +48,22 @@ function publicProfile(u){return{id:u.id,name:u.name,email:u.email,phone:u.phone
 function normalizeProfile(p={}){
   const rawDiet=String(p.diet||'any').toLowerCase().replace(/[-_ ]/g,'');
   const dietMap={any:'any',veg:'veg',jain:'jain',eggetarian:'eggetarian',nonveg:'nonveg',vegan:'vegan'};
-  if(p.diet!=null&&!dietMap[rawDiet])throw err(400,'VALIDATION','diet must be veg, jain, eggetarian, nonveg, vegan or any');
+  if(p.diet!=null&&!dietMap[rawDiet])throw err(400,'VALIDATION','Please choose a diet: veg, jain, eggetarian, nonveg, vegan or any.');
   const diet=dietMap[rawDiet]||'any';
-  if(p.allergens!=null&&!Array.isArray(p.allergens))throw err(400,'VALIDATION','allergens must be an array');
+  if(p.allergens!=null&&!Array.isArray(p.allergens))throw err(400,'VALIDATION','Allergies must be a list, for example: peanut, milk.');
   const SYN={peanuts:'peanut',groundnut:'peanut',dairy:'milk',lactose:'milk',eggs:'egg',wheat:'gluten',soya:'soy',nuts:'tree_nut','tree nuts':'tree_nut',treenut:'tree_nut','shell fish':'shellfish',prawn:'shellfish',shrimp:'shellfish'};
   const allergens=Array.isArray(p.allergens)?[...new Set(p.allergens.map(a=>{const k=String(a).toLowerCase().trim().replace(/[-_]/g,' ');return SYN[k]||k.replace(/ /g,'_')}).filter(Boolean))]:[];
   let budgetPaise=null;
   if(p.budgetPaise!=null)budgetPaise=Math.round(Number(p.budgetPaise));
   else if(p.budgetRupees!=null)budgetPaise=Math.round(Number(p.budgetRupees)*100);
   else if(p.budget!=null)budgetPaise=Math.round(Number(p.budget)*100);
-  if(budgetPaise!=null&&(!Number.isFinite(budgetPaise)||budgetPaise<0))throw err(400,'VALIDATION','budget must be a non-negative number');
+  if(budgetPaise!=null&&(!Number.isFinite(budgetPaise)||budgetPaise<0))throw err(400,'VALIDATION','Budget must be a number of ₹0 or more.');
+  if(budgetPaise!=null&&budgetPaise>100000000)throw err(400,'VALIDATION','That budget looks too large. Please enter a budget up to ₹10,00,000.');
   const rawGoal=String(p.healthGoal==null?'none':p.healthGoal).toLowerCase().trim().replace(/_/g,'-').replace(/\s+/g,'-');
   const goalMap={none:'none','':'none','weight-loss':'weight-loss',weightloss:'weight-loss','lose-weight':'weight-loss',
     'high-protein':'high-protein',highprotein:'high-protein',protein:'high-protein',light:'light','light-food':'light'};
   if(p.healthGoal!=null&&!goalMap[rawGoal])
-    throw err(400,'VALIDATION','healthGoal must be none, weight-loss, high-protein or light');
+    throw err(400,'VALIDATION','Please choose a health goal: none, weight-loss, high-protein or light.');
   const healthGoal=goalMap[rawGoal]||'none';
   const city=p.city?String(p.city):'Lucknow';
   return{diet,allergens,budgetPaise,healthGoal,city,address:p.address?String(p.address):city};
@@ -83,9 +84,9 @@ function normalizePhone(raw){
   return /^[6-9]\d{9}$/.test(d)?d:null;
 }
 function createUser({name,email,phone,password,profile,googleId,emailVerified,phoneVerified}={}){
-  if(email&&byEmail.has(String(email).trim().toLowerCase()))throw err(409,'EMAIL_EXISTS','Email already registered');
+  if(email&&byEmail.has(String(email).trim().toLowerCase()))throw err(409,'EMAIL_EXISTS','This email is already registered. Please log in instead.');
   const cleanPhone=phone?(normalizePhone(phone)||String(phone).trim()):null;
-  if(cleanPhone&&byPhone.has(cleanPhone))throw err(409,'PHONE_EXISTS','This mobile number is already registered');
+  if(cleanPhone&&byPhone.has(cleanPhone))throw err(409,'PHONE_EXISTS','This mobile number is already registered. Please log in with OTP instead.');
   const u={id:`user_${++userSeq}`,name:String(name||'Guest').trim()||'Guest',email:email?String(email).trim().toLowerCase():null,phone:cleanPhone,phoneVerified:!!phoneVerified,
     passwordHash:password?hashPassword(password):null,googleId:googleId||null,emailVerified:!!emailVerified,
     profile:normalizeProfile(profile),addresses:[],defaultAddressId:null,createdAt:istNow()};
@@ -96,13 +97,16 @@ function createUser({name,email,phone,password,profile,googleId,emailVerified,ph
 }
 function issueToken(u){return sign({sub:u.id,iat:Date.now(),exp:Date.now()+7*24*3600*1000})}
 function register(body={}){
-  if(!validEmail(body.email))throw err(400,'VALIDATION','A valid email is required');
+  if(!String(body.name||'').trim())throw err(400,'VALIDATION','Please enter your name.');
+  if(!validEmail(body.email))throw err(400,'VALIDATION','Please enter a valid email address, like name@example.com.');
   if(!body.password||String(body.password).length<6)throw err(400,'VALIDATION','Password must be at least 6 characters');
   const u=createUser({name:body.name,email:body.email,phone:body.phone,password:body.password,profile:body.profile||body});
   return{token:issueToken(u),user:publicProfile(u)};
 }
 function login(body={}){
-  const id=body.email?byEmail.get(String(body.email).trim().toLowerCase()):null;
+  if(!String(body.email||'').trim()||!body.password)
+    throw err(400,'VALIDATION','Enter both email and password. Demo: demo@twiggy.in / demo1234');
+  const id=byEmail.get(String(body.email).trim().toLowerCase());
   const u=id?users.get(id):null;
   if(!u||!verifyPassword(body.password,u.passwordHash))throw err(401,'INVALID_CREDENTIALS','Email or password is incorrect. Demo: demo@twiggy.in / demo1234');
   return{token:issueToken(u),user:publicProfile(u)};
@@ -151,15 +155,15 @@ function verifyOtp(body={}){
 // Same verified email links to the existing email account (password kept).
 function googleLogin(p={}){
   const email=String(p.email||'').trim().toLowerCase();
-  if(!p.sub||!validEmail(email))throw err(401,'GOOGLE_LOGIN_FAILED','Google login nahi hua. Dobara try karo.');
+  if(!p.sub||!validEmail(email))throw err(401,'GOOGLE_LOGIN_FAILED','Google login did not work. Please try again, or login with email.');
   let u=null;const gid=byGoogleId.get(String(p.sub));
   if(gid)u=users.get(gid);
-  if(u&&u.email&&u.email!==email)throw err(409,'GOOGLE_ACCOUNT_CONFLICT','Ye Google account dusre email se juda hai.');
+  if(u&&u.email&&u.email!==email)throw err(409,'GOOGLE_ACCOUNT_CONFLICT','This Google account is linked to a different email.');
   if(!u){const id=byEmail.get(email);u=id?users.get(id):null;}
   let created=false;
   if(!u){u=createUser({name:p.name||email.split('@')[0],email,googleId:String(p.sub),emailVerified:true,profile:{}});created=true;}
   else{
-    if(u.googleId&&u.googleId!==String(p.sub))throw err(409,'GOOGLE_ACCOUNT_CONFLICT','Is email par dusra Google account juda hai.');
+    if(u.googleId&&u.googleId!==String(p.sub))throw err(409,'GOOGLE_ACCOUNT_CONFLICT','A different Google account is already linked to this email.');
     u.googleId=String(p.sub);u.emailVerified=true;byGoogleId.set(u.googleId,u.id);
     if(p.name&&(!u.name||u.name==='Guest'))u.name=String(p.name).trim();
   }
@@ -170,7 +174,8 @@ function googleLogin(p={}){
 // outside production; no real email is sent by this demo. Only its hash is stored.
 function forgotPassword(body={}){
   const email=String(body.email||'').trim().toLowerCase();
-  const id=validEmail(email)?byEmail.get(email):null;
+  if(!validEmail(email))throw err(400,'VALIDATION','Please enter a valid email address, like name@example.com.');
+  const id=byEmail.get(email);
   const u=id?users.get(id):null;
   const out={ok:true,message:'If an account exists for this email, a password reset link has been sent.'};
   if(u){
@@ -244,7 +249,7 @@ function searchRestaurants({query='',cuisine='',vegOnly=false,area='',city='',ma
 }
 function getMenu(restaurantId,{vegOnly=false,query='',includeUnavailable=false}={}){
   const r=restById.get(restaurantId);
-  if(!r)throw err(404,'RESTAURANT_NOT_FOUND',`Restaurant ${restaurantId} not found`);
+  if(!r)throw err(404,'RESTAURANT_NOT_FOUND','This restaurant was not found. Please search again.');
   let items=dishes.filter(d=>d.restaurantId===restaurantId&&(includeUnavailable||d.available)); // each item carries available flag
   if(vegOnly)items=items.filter(d=>d.veg);
   if(query)items=items.filter(d=>d.name.toLowerCase().includes(String(query).toLowerCase()));
@@ -297,7 +302,7 @@ function normalizeMood(m){
   if(/khush|happy|celebrat|party/.test(k))return'happy';
   if(/bimar|sick|tabiyat|pet kharab|unwell/.test(k))return'sick';
   if(['tired','sad','stressed','happy','sick'].includes(k))return k;
-  throw err(400,'VALIDATION','mood must be tired, sad, stressed, happy, sick or none');
+  throw err(400,'VALIDATION','Please choose a mood: tired, sad, stressed, happy, sick or none.');
 }
 function recommend(u,{mood='none',healthGoal=null,limit=6}={}){
   const m=normalizeMood(mood);
@@ -329,7 +334,7 @@ function recommend(u,{mood='none',healthGoal=null,limit=6}={}){
       if(/protein bowl|grilled chicken|paneer|tofu|sprout/.test(name))score+=3;
       if(heavy&&!protein)score-=4;
     }else if(goal==='light'){
-      if(light){score+=6;why.push('halka / light')}
+      if(light){score+=6;why.push('light and easy')}
       if(heavy)score-=8;
       if(d.spiceLevel>=3)score-=2;
     }
@@ -337,16 +342,16 @@ function recommend(u,{mood='none',healthGoal=null,limit=6}={}){
       if(/soup|khichdi|dal|idli|thali|rajma|upma|poha/.test(name)){score+=5;why.push('comforting, easy khana for a tired day')}
       if(heavy)score-=2; if(d.spiceLevel>=3)score-=1;
     }else if(m==='sad'||m==='stressed'){
-      if(comfortWords.test(name)){score+=5;why.push('comfort food, mood ke liye')}
+      if(comfortWords.test(name)){score+=5;why.push('comfort food for your mood')}
       if(goal!=='none'&&heavy)score-=4; // health goal still wins over comfort
     }else if(m==='happy'){
       if(/biryani|pizza|dessert|gulab|chocolate|cake|kebab|thali/.test(name)){score+=5;why.push('celebration pick')}
     }else if(m==='sick'){
-      if(light){score+=6;why.push('halka khana, tabiyat ke liye')}
+      if(light){score+=6;why.push('light food, easy when unwell')}
       if(heavy)score-=8; if(d.spiceLevel>=2)score-=2;
     }
-    if(budgetPaise!=null&&d.pricePaise<=budgetPaise/2){score+=1;why.push('budget ke andar')}
-    if(!why.length)why.push('tumhare diet/allergy/budget rules ke andar');
+    if(budgetPaise!=null&&d.pricePaise<=budgetPaise/2){score+=1;why.push('inside your budget')}
+    if(!why.length)why.push('inside your diet, allergy and budget rules');
     scored.push({d,r,score,why:[...new Set(why)].slice(0,2)});
   }
   scored.sort((a,b)=>b.score-a.score||b.d.rating-a.d.rating||a.d.pricePaise-b.d.pricePaise);
@@ -364,7 +369,7 @@ function recommend(u,{mood='none',healthGoal=null,limit=6}={}){
   return{mood:m,healthGoal:goal,
     appliedGuardrails:{diet:u.profile.diet,allergens:u.profile.allergens,budgetPaise},
     suggestions,restaurants,
-    note:suggestions.length?null:'Tumhare diet/allergy/budget rules me koi dish nahi mili. Budget badhao ya profile rules check karo — guardrail todke kuch suggest nahi karunga.'};
+    note:suggestions.length?null:'No dish fits your diet, allergy and budget rules. Please increase the budget or check your profile rules — Genie will never break a safety rule to suggest something.'};
 }
 function findDishById(id){return dishById.get(String(id||''))||null}
 
@@ -377,9 +382,13 @@ const DRINK_DESSERT=/coffee|mojito|shake|juice|jamun|rasmalai|kulfi|ice cream|ca
 const SIDE=/naan|roti|paratha|rice|fries|bread|raita|salan|chutney|soup|salad|momos|spring roll|dim sum|garlic|toast|nachos|crispy|vada|appam|puttu|rasam|dalcha/i;
 function mealPlan(u,{budgetRupees,budget,people=2,city=null,cuisine=null}={}){
   const budgetPaise=Math.round(Number(budgetRupees??budget??(u.profile.budgetPaise?u.profile.budgetPaise/100:600))*100);
-  const ppl=Math.max(1,Math.min(8,Math.round(Number(people)||2)));
+  const ppl=Number(people);
+  if(!Number.isInteger(ppl)||ppl<1||ppl>8)
+    throw err(400,'VALIDATION','People must be a whole number between 1 and 8.');
   if(!Number.isFinite(budgetPaise)||budgetPaise<9900)
     throw err(400,'VALIDATION','Budget must be at least ₹99. Please increase the budget.');
+  if(budgetPaise>100000000)
+    throw err(400,'VALIDATION','That budget looks too large. Please enter a budget up to ₹10,00,000.');
   const useCity=city?String(city):u.profile.city;
   let best=null;
   for(const r of restaurants){
@@ -450,9 +459,13 @@ function mealPlanAdd(u,{items}={}){
 const WISH_STOP=new Set(['i','want','please','mujhe','chahiye','kuch','khaana','khana','food','dish','order','the','a','an','for','me','my','with','and','ya','hai','do','de','ek','something','anything','surprise','best','good','tasty','near','nearby']);
 function wishJar(u,{wish='',budgetRupees,budget,people=2,city=null}={}){
   const budgetPaise=Math.round(Number(budgetRupees??budget??(u.profile.budgetPaise?u.profile.budgetPaise/100:600))*100);
-  const ppl=Math.max(1,Math.min(8,Math.round(Number(people)||2)));
+  const ppl=Number(people);
+  if(!Number.isInteger(ppl)||ppl<1||ppl>8)
+    throw err(400,'VALIDATION','People must be a whole number between 1 and 8.');
   if(!Number.isFinite(budgetPaise)||budgetPaise<4900)
     throw err(400,'VALIDATION','Budget must be at least ₹49. Please increase the budget.');
+  if(budgetPaise>100000000)
+    throw err(400,'VALIDATION','That budget looks too large. Please enter a budget up to ₹10,00,000.');
   const useCity=city?String(city):u.profile.city;
   const cleanWish=String(wish||'').trim().slice(0,120);
   const tokens=[...new Set(cleanWish.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/)
@@ -565,13 +578,13 @@ function aiCartCheck(u){
 }
 function addToCart(u,{dishId,quantity=1,replaceCart=false}={}){
   const d=dishById.get(dishId);
-  if(!d)throw err(404,'DISH_NOT_FOUND',`Dish ${dishId} not found`);
+  if(!d)throw err(404,'DISH_NOT_FOUND','This dish was not found. Please open the menu and tap a dish again.');
   const rest=restById.get(d.restaurantId);
   if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',
     `${rest.name} is closed and cannot take orders.`,{restaurantId:rest.id});
   if(!d.available)throw err(422,'DISH_UNAVAILABLE',`${d.name} is currently unavailable`);
   const qty=Number(quantity);
-  if(!Number.isInteger(qty)||qty<1||qty>10)throw err(400,'VALIDATION','quantity must be an integer between 1 and 10');
+  if(!Number.isInteger(qty)||qty<1||qty>10)throw err(400,'VALIDATION','Quantity must be a whole number between 1 and 10.');
   guardDish(u,d);
   const c=cartOf(u);
   if(c.restaurantId&&c.restaurantId!==d.restaurantId){
@@ -582,15 +595,15 @@ function addToCart(u,{dishId,quantity=1,replaceCart=false}={}){
   }
   c.restaurantId=d.restaurantId;
   const next=(c.items.get(dishId)||0)+qty;
-  if(next>10)throw err(422,'QUANTITY_LIMIT','Maximum 10 of one dish per order');
+  if(next>10)throw err(422,'QUANTITY_LIMIT','You can order at most 10 of one dish.');
   c.items.set(dishId,next);
   return cartView(u);
 }
 function setQty(u,{dishId,quantity}={}){
   const c=cartOf(u);const qty=Number(quantity);
-  if(!Number.isInteger(qty)||qty<0)throw err(400,'VALIDATION','quantity must be an integer 0-10');
-  if(!c.items.has(dishId))throw err(404,'NOT_IN_CART','Dish is not in the cart');
-  if(qty<=0)c.items.delete(dishId);else if(qty>10)throw err(422,'QUANTITY_LIMIT','Maximum 10 of one dish');
+  if(!Number.isInteger(qty)||qty<0)throw err(400,'VALIDATION','Quantity must be a whole number between 0 and 10.');
+  if(!c.items.has(dishId))throw err(404,'NOT_IN_CART','This dish is not in your cart.');
+  if(qty<=0)c.items.delete(dishId);else if(qty>10)throw err(422,'QUANTITY_LIMIT','You can order at most 10 of one dish.');
   else c.items.set(dishId,qty);
   if(c.items.size===0)c.restaurantId=null;
   return cartView(u);
@@ -601,10 +614,10 @@ function clearCart(u){const c=cartOf(u);c.items.clear();c.restaurantId=null;c.co
 function cartHash(cart){return crypto.createHash('sha256')
   .update(JSON.stringify([cart.restaurantId,cart.items.map(i=>[i.dishId,i.qty])])).digest('hex')}
 function listOffers(){return Object.values(COUPONS)}
-function applyCoupon(u,code){const c=cartOf(u);const key=String(code||'').trim().toUpperCase();if(!key){c.couponCode=null;return{cart:cartView(u),coupon:null}}const cp=COUPONS[key];if(!cp)throw err(422,'COUPON_INVALID',`Coupon ${key} is not valid`);const cart=cartView(u);if(cart.subtotalPaise<cp.minSubtotalPaise)throw err(422,'COUPON_MIN_ORDER',`${key} needs a subtotal of at least ₹${cp.minSubtotalPaise/100}`,{minSubtotalPaise:cp.minSubtotalPaise});c.couponCode=key;metrics.couponsApplied++;return{cart:cartView(u),coupon:cp}}
+function applyCoupon(u,code){const c=cartOf(u);const key=String(code||'').trim().toUpperCase();if(!key)throw err(400,'VALIDATION','Please enter a coupon code first, for example GENIE10.');const cp=COUPONS[key];if(!cp)throw err(422,'COUPON_INVALID',`Coupon ${key} is not valid. Try GENIE10, FIRST50 or FREEDEL.`);const cart=cartView(u);if(cart.subtotalPaise<cp.minSubtotalPaise)throw err(422,'COUPON_MIN_ORDER',`${key} needs a cart subtotal of at least ₹${cp.minSubtotalPaise/100}. Add a little more food first.`,{minSubtotalPaise:cp.minSubtotalPaise});c.couponCode=key;metrics.couponsApplied++;return{cart:cartView(u),coupon:cp}}
 function previewOrder(u,opts={}){
   const cart=cartView(u);
-  if(!cart.items.length)throw err(422,'CART_EMPTY','Cart is empty');
+  if(!cart.items.length)throw err(422,'CART_EMPTY','Your cart is empty. Add a dish first, then checkout.');
   const r=restById.get(cart.restaurantId);
   if(!r.isOpen)throw err(422,'RESTAURANT_CLOSED',
     `${r.name} is closed and cannot take orders.`,{restaurantId:r.id});
@@ -620,9 +633,9 @@ function previewOrder(u,opts={}){
   const taxesPaise=Math.round((cart.subtotalPaise-discountPaise)*0.05);
   const totalPaise=cart.subtotalPaise-discountPaise+deliveryFeePaise+taxesPaise;
   let scheduledFor=null;
-  if(opts.scheduledFor){const d=new Date(opts.scheduledFor);if(isNaN(d)||d.getTime()<Date.now()-60000)throw err(400,'VALIDATION','scheduledFor must be a future date/time');scheduledFor=d.toISOString();}
+  if(opts.scheduledFor){const d=new Date(opts.scheduledFor);if(isNaN(d)||d.getTime()<Date.now()-60000)throw err(400,'VALIDATION','Please choose a future date and time for the scheduled order.');scheduledFor=d.toISOString();}
   if(opts.addressId&&!(u.addresses||[]).some(a=>a.id===opts.addressId))
-    throw err(404,'ADDRESS_NOT_FOUND','Address not found');
+    throw err(404,'ADDRESS_NOT_FOUND','That delivery address was not found. Please choose another address.');
   const addr=(u.addresses||[]).find(a=>a.id===(opts.addressId||u.defaultAddressId));
   const warnings=[];
   if(couponStale)warnings.push({code:'COUPON_MIN_ORDER',message:`Coupon ${coupon.code} needs subtotal ₹${coupon.minSubtotalPaise/100}; discount not applied`});
@@ -654,18 +667,18 @@ function orderView(o){return{...o,statusCode:STATUS_CODE[o.status]||o.status.toU
 function placeOrder(u,args={}){
   const confirmation_id=args.confirmation_id||args.confirmationId;
   if(!confirmation_id)throw err(422,'CONFIRMATION_REQUIRED',
-    'Order not placed. Call preview_order first and pass its confirmation_id to place_order.');
+    'Order not placed yet. Please check your bill first (preview_order), then confirm with its confirmation_id.');
   const conf=confirmations.get(confirmation_id);
   if(!conf||conf.userId!==u.id||Date.now()>conf.expiresAt){
     confirmations.delete(confirmation_id);
     throw err(422,'CONFIRMATION_INVALID',
-      'This confirmation_id is invalid or expired. Call preview_order again for a fresh one.');
+      'This order confirmation has expired. Please check your bill again (preview_order) and confirm once more.');
   }
   const preview=previewOrder(u,{scheduledFor:conf.scheduledFor,addressId:conf.addressId}); // re-checks closed/min-order; issues a fresh id too
   confirmations.delete(preview.confirmation_id); // keep only the caller's id live
   if(cartHash(preview)!==conf.cartHash||preview.totalPaise!==conf.totalPaise)
     throw err(422,'CONFIRMATION_INVALID',
-      'Cart changed after preview. Call preview_order again and confirm the new bill.');
+      'Your cart changed after the bill was made. Please check the new bill (preview_order) and confirm again.');
   const over=preview.warnings.find(w=>w.code==='BUDGET_EXCEEDED');
   if(over&&!conf.budgetWarned){
     conf.budgetWarned=true; // user must be warned and ask again before exceeding
@@ -686,7 +699,7 @@ function placeOrder(u,args={}){
     payment=payments.get(paymentId);
     if(!payment||payment.userId!==u.id||payment.used||payment.confirmationId!==confirmation_id
       ||payment.amountPaise!==preview.totalPaise)
-      throw err(422,'PAYMENT_INVALID','Demo payment bill se match nahi hua. Payment page se dobara pay karo.');
+      throw err(422,'PAYMENT_INVALID','The demo payment does not match this bill. Please pay again from the Payment page.');
   }
   confirmations.delete(confirmation_id); // single-use
   const o={id:`order_${String(++orderSeq).padStart(4,'0')}`,userId:u.id,
@@ -703,7 +716,7 @@ function placeOrder(u,args={}){
 }
 function getOrder(u,orderId){
   const o=orders.get(orderId);
-  if(!o||o.userId!==u.id)throw err(404,'ORDER_NOT_FOUND',`Order ${orderId} not found`);
+  if(!o||o.userId!==u.id)throw err(404,'ORDER_NOT_FOUND','This order was not found in your account.');
   return o;
 }
 function getOrderStatus(u,orderId){const o=getOrder(u,orderId);
@@ -711,9 +724,9 @@ function getOrderStatus(u,orderId){const o=getOrder(u,orderId);
     etaMins:o.etaMins,placedAt:o.placedAt,updatedAt:o.updatedAt,history:o.history}}
 function advanceOrder(u,orderId){ // demo/eval lifecycle driver
   const o=getOrder(u,orderId);
-  if(o.status==='cancelled')throw err(422,'ORDER_CANCELLED','Cancelled orders cannot advance');
+  if(o.status==='cancelled')throw err(422,'ORDER_CANCELLED','This order is cancelled, so it cannot move forward.');
   const i=LIFECYCLE.indexOf(o.status);
-  if(i>=LIFECYCLE.length-1)throw err(422,'ALREADY_DELIVERED','Order already delivered');
+  if(i>=LIFECYCLE.length-1)throw err(422,'ALREADY_DELIVERED','This order is already delivered.');
   o.status=LIFECYCLE[i+1];o.updatedAt=istNow();o.history.push({status:o.status,at:o.updatedAt});
   return getOrderStatus(u,orderId);
 }
@@ -751,17 +764,17 @@ function getOrderDetail(u,orderId){return orderView(getOrder(u,orderId))} // ful
 function deleteOrder(u,orderId){
   const o=getOrder(u,orderId);
   if(!['delivered','cancelled'].includes(o.status))
-    throw err(422,'CANNOT_DELETE_ORDER',`Order in status ${o.status} cannot be deleted. Cancel it first if allowed.`);
+    throw err(422,'CANNOT_DELETE_ORDER',`A ${o.status} order cannot be deleted yet. Cancel it first, if cancelling is allowed.`);
   orders.delete(orderId);
-  return{ok:true,deletedOrderId:orderId,message:'Order history se delete ho gaya.'};
+  return{ok:true,deletedOrderId:orderId,message:'Removed from your order history.'};
 }
 function deleteAccount(u,body={}){
   if(u.email==='demo@twiggy.in')
-    throw err(403,'DEMO_ACCOUNT_PROTECTED','Demo account delete nahi ho sakta.');
+    throw err(403,'DEMO_ACCOUNT_PROTECTED','The demo account cannot be deleted. Please create your own account to try this.');
   if(body.confirmation!=='DELETE')
-    throw err(400,'CONFIRMATION_REQUIRED','Account delete karne ke liye DELETE likho.');
+    throw err(400,'CONFIRMATION_REQUIRED','Type DELETE to delete your account.');
   if(u.passwordHash&&!verifyPassword(body.password,u.passwordHash))
-    throw err(401,'INVALID_CREDENTIALS','Password galat hai. Account delete nahi hua.');
+    throw err(401,'INVALID_CREDENTIALS','That password is incorrect. Your account was not deleted.');
   for(const[oid,o]of orders)if(o.userId===u.id)orders.delete(oid);
   for(const[cid,c]of confirmations)if(c.userId===u.id)confirmations.delete(cid);
   for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k);
@@ -775,7 +788,7 @@ function deleteAccount(u,body={}){
   if(u.googleId)byGoogleId.delete(u.googleId);
   if(u.phone)byPhone.delete(u.phone);
   users.delete(u.id);
-  return{ok:true,message:'Account aur uska data delete ho gaya.'};
+  return{ok:true,message:'Your account and its data have been deleted.'};
 }
 
 // ---------- live tracking + preference memory ----------
@@ -816,10 +829,10 @@ function preferences(u){
 function reorder(u,orderId){
   const src=orderId?getOrder(u,orderId):null;
   const last=src||[...orders.values()].filter(o=>o.userId===u.id&&o.status!=='cancelled').pop();
-  if(!last)throw err(404,'NO_PAST_ORDER','No past order to reorder yet');
+  if(!last)throw err(404,'NO_PAST_ORDER','You have no past order to reorder yet. Place your first order, then this will work.');
   const rest=restById.get(last.restaurantId);
   if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${rest.name} is closed and cannot take orders.`,{restaurantId:rest.id});
-  for(const i of last.items){const d=dishById.get(i.dishId);if(!d||!d.available)throw err(422,'DISH_UNAVAILABLE','A dish from your usual order is unavailable');guardDish(u,d);}
+  for(const i of last.items){const d=dishById.get(i.dishId);if(!d||!d.available)throw err(422,'DISH_UNAVAILABLE','A dish from your usual order is unavailable right now. Please order something else.');guardDish(u,d);}
   clearCart(u);
   for(const i of last.items)addToCart(u,{dishId:i.dishId,quantity:i.qty}); // guardrails re-checked
   return{reorderedFrom:last.id,cart:cartView(u)};
@@ -827,12 +840,12 @@ function reorder(u,orderId){
 
 // ---------- address book ----------
 function listAddresses(u){return{addresses:u.addresses||[],defaultAddressId:u.defaultAddressId}}
-function addAddress(u,{label,line,city,makeDefault}={}){if(!line||!String(line).trim())throw err(400,'VALIDATION','Address line is required');
+function addAddress(u,{label,line,city,makeDefault}={}){if(!line||!String(line).trim())throw err(400,'VALIDATION','Please enter your full address line.');
  const a={id:`addr_${++addrSeq}`,label:String(label||'Home').slice(0,30),line:String(line).trim(),city:String(city||u.profile.city)};
  u.addresses.push(a);if(makeDefault||!u.defaultAddressId){u.defaultAddressId=a.id;u.profile.address=a.line;u.profile.city=a.city}return listAddresses(u)}
-function deleteAddress(u,id){const i=(u.addresses||[]).findIndex(a=>a.id===id);if(i<0)throw err(404,'ADDRESS_NOT_FOUND','Address not found');
+function deleteAddress(u,id){const i=(u.addresses||[]).findIndex(a=>a.id===id);if(i<0)throw err(404,'ADDRESS_NOT_FOUND','That delivery address was not found. Please choose another address.');
  u.addresses.splice(i,1);if(u.defaultAddressId===id)u.defaultAddressId=u.addresses[0]?u.addresses[0].id:null;return listAddresses(u)}
-function setDefaultAddress(u,id){const a=(u.addresses||[]).find(x=>x.id===id);if(!a)throw err(404,'ADDRESS_NOT_FOUND','Address not found');
+function setDefaultAddress(u,id){const a=(u.addresses||[]).find(x=>x.id===id);if(!a)throw err(404,'ADDRESS_NOT_FOUND','That delivery address was not found. Please choose another address.');
  u.defaultAddressId=id;u.profile.address=a.line;u.profile.city=a.city;return listAddresses(u)}
 // ---------- group orders (shared link) ----------
 function groupView(g){const items=[];let subtotal=0;for(const[dishId,e]of g.items){const d=dishById.get(dishId);if(!d)continue;
@@ -842,30 +855,30 @@ function groupView(g){const items=[];let subtotal=0;for(const[dishId,e]of g.item
   restaurantName:r?r.name:null,members:[...g.members.values()],items,subtotalPaise:subtotal,
   itemCount:items.reduce((s,i)=>s+i.qty,0),status:g.status,createdAt:g.createdAt}}
 function createGroup(u,{restaurantId}={}){const cart=cartView(u);const rid=restaurantId||cart.restaurantId;
- if(rid&&!restById.get(rid))throw err(404,'RESTAURANT_NOT_FOUND','Restaurant not found');
+ if(rid&&!restById.get(rid))throw err(404,'RESTAURANT_NOT_FOUND','This restaurant was not found. Please search again.');
  let code;do{code=crypto.randomBytes(3).toString('hex').toUpperCase()}while(groups.has(code));
  const g={code,hostId:u.id,hostName:u.name,restaurantId:rid||null,members:new Map([[u.id,{id:u.id,name:u.name,host:true}]]),
   items:new Map(),status:'open',createdAt:istNow()};
  if(cart.restaurantId===rid)for(const i of cart.items)g.items.set(i.dishId,{qty:i.qty,addedBy:u.name});
  groups.set(code,g);metrics.groupOrders++;return groupView(g)}
-function getGroup(code){const g=groups.get(String(code||'').toUpperCase());if(!g)throw err(404,'GROUP_NOT_FOUND','Group order not found');return g}
-function joinGroup(u,code){const g=getGroup(code);if(g.status!=='open')throw err(422,'GROUP_CLOSED','This group order is closed');
+function getGroup(code){const g=groups.get(String(code||'').toUpperCase());if(!g)throw err(404,'GROUP_NOT_FOUND','This group order was not found. Please check the group code.');return g}
+function joinGroup(u,code){const g=getGroup(code);if(g.status!=='open')throw err(422,'GROUP_CLOSED','This group order is closed. Please create a new group.');
  g.members.set(u.id,{id:u.id,name:u.name,host:u.id===g.hostId});return groupView(g)}
 function groupAdd(u,code,{dishId,quantity=1}={}){const g=getGroup(code);joinGroup(u,code);
- const d=dishById.get(dishId);if(!d)throw err(404,'DISH_NOT_FOUND','Dish not found');
- const rest=restById.get(d.restaurantId);if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${rest.name} is closed`);
+ const d=dishById.get(dishId);if(!d)throw err(404,'DISH_NOT_FOUND','This dish was not found. Please open the menu and tap a dish again.');
+ const rest=restById.get(d.restaurantId);if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${rest.name} is closed and cannot take orders.`);
  if(!d.available)throw err(422,'DISH_UNAVAILABLE',`${d.name} is currently unavailable`);
  guardDish(u,d); // each member's own allergen/diet rules apply
- if(g.restaurantId&&g.restaurantId!==d.restaurantId)throw err(409,'CART_RESTAURANT_CONFLICT','Group cart is for one restaurant only');
- g.restaurantId=d.restaurantId;const qty=Number(quantity);if(!Number.isInteger(qty)||qty<1||qty>10)throw err(400,'VALIDATION','quantity must be an integer between 1 and 10');
+ if(g.restaurantId&&g.restaurantId!==d.restaurantId)throw err(409,'CART_RESTAURANT_CONFLICT','The group cart is for one restaurant only. Please add dishes from the same restaurant.');
+ g.restaurantId=d.restaurantId;const qty=Number(quantity);if(!Number.isInteger(qty)||qty<1||qty>10)throw err(400,'VALIDATION','Quantity must be a whole number between 1 and 10.');
  const cur=g.items.get(dishId)||{qty:0,addedBy:u.name};cur.qty=Math.min(10,cur.qty+qty);cur.addedBy=u.name;g.items.set(dishId,cur);
  return groupView(g)}
-function groupCheckout(u,code){const g=getGroup(code);if(g.hostId!==u.id)throw err(403,'NOT_HOST','Only the group host can checkout');
- if(!g.items.size)throw err(422,'CART_EMPTY','Group cart is empty');
+function groupCheckout(u,code){const g=getGroup(code);if(g.hostId!==u.id)throw err(403,'NOT_HOST','Only the group host can checkout. Please ask the host to place the order.');
+ if(!g.items.size)throw err(422,'CART_EMPTY','The group cart is empty. Add a dish first, then checkout.');
  const grest=g.restaurantId?restById.get(g.restaurantId):null;
- if(grest&&!grest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${grest.name} is closed`);
+ if(grest&&!grest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${grest.name} is closed and cannot take orders.`);
  for(const dishId of g.items.keys()){const d=dishById.get(dishId);
-   if(!d||!d.available)throw err(422,'DISH_UNAVAILABLE','A group dish is unavailable');guardDish(u,d);}
+   if(!d||!d.available)throw err(422,'DISH_UNAVAILABLE','A dish in the group cart is unavailable right now.');guardDish(u,d);}
  clearCart(u);for(const[dishId,e]of g.items)addToCart(u,{dishId,quantity:e.qty});
  g.status='checked_out';return{group:groupView(g),cart:cartView(u)}}
 
@@ -873,11 +886,11 @@ function groupCheckout(u,code){const g=getGroup(code);if(g.hostId!==u.id)throw e
 const PAY_METHODS={paytm:'Paytm (DEMO)',upi:'UPI (DEMO)',card:'Card (DEMO)',cod:'Cash on Delivery (DEMO)'};
 function payDemo(u,args={}){
   const method=String(args.method||'paytm').toLowerCase();
-  if(!PAY_METHODS[method])throw err(400,'VALIDATION','method must be paytm, upi, card or cod');
+  if(!PAY_METHODS[method])throw err(400,'VALIDATION','Please choose a payment method: Paytm, UPI, Card or Cash on Delivery.');
   const confirmation_id=args.confirmation_id||args.confirmationId;
   const conf=confirmation_id?confirmations.get(confirmation_id):null;
   if(!conf||conf.userId!==u.id||Date.now()>conf.expiresAt)
-    throw err(422,'CONFIRMATION_INVALID','Pehle cart ka bill (preview) banao, phir payment karo.');
+    throw err(422,'CONFIRMATION_INVALID','Please check your bill first, then pay. Go back to Cart and tap Checkout.');
   const payment={id:`pay_demo_${String(++paymentSeq).padStart(4,'0')}`,userId:u.id,
     confirmationId:confirmation_id,method,provider:PAY_METHODS[method],
     amountPaise:conf.totalPaise,currency:'INR',demo:true,used:false,orderId:null,
@@ -891,7 +904,7 @@ function maskEmail(e){if(!e)return 'guest';const[a,b]=e.split('@');return (a.sli
 function adminOverview(u){
   if(!u.email&&!u.phoneVerified)throw err(403,'ADMIN_LOGIN_REQUIRED','Please log in first to open the Admin dashboard.');
   const os=[...orders.values()].sort((a,b)=>b.id.localeCompare(a.id));
-  return{demo:true,note:'DEMO admin dashboard — in-memory demo data, real business data nahi hai.',
+  return{demo:true,note:'DEMO admin dashboard — demo data only, not real business data.',
     metrics:metricsView(),
     recentOrders:os.slice(0,10).map(o=>({id:o.id,restaurantName:o.restaurantName,totalPaise:o.totalPaise,
       status:o.status,placedAt:o.placedAt,payment:o.payment?o.payment.provider:'Mock (chat/MCP)'})),

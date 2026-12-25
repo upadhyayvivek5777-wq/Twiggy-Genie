@@ -777,3 +777,98 @@ test('transaction history saved + cancel order + high-value ₹3000 extra confir
   const after=await call('GET',`/api/orders/${placed.json.id}/track`,{token:token2});
   assert.equal(after.json.statusCode,'CANCELLED');
 });
+
+test('error hunt: wrong input shows its real plain-English reason, never technical text',async()=>{
+  const cases=[
+    ['POST','/api/auth/register',{body:{}},/enter your name/i],
+    ['POST','/api/auth/register',{body:{name:'A',email:'abc',password:'secret1'}},/valid email/i],
+    ['POST','/api/auth/register',{body:{name:'A',email:'a@b.in',password:'123'}},/at least 6 characters/i],
+    ['POST','/api/auth/login',{body:{}},/Enter both email and password/i],
+    ['POST','/api/auth/otp/request',{body:{phone:'12345'}},/10-digit/i],
+    ['POST','/api/auth/otp/verify',{body:{phone:'9812345678',otp:'12'}},/6-digit OTP/i],
+    ['POST','/api/auth/forgot-password',{body:{email:'xyz'}},/valid email/i],
+    ['POST','/api/auth/reset-password',{body:{token:'x',newPassword:'12'}},/at least 6 characters/i],
+    ['POST','/api/eval/token',{body:{diet:'keto'}},/choose a diet/i],
+    ['POST','/api/eval/token',{body:{budget:-5}},/Budget must be/i],
+    ['POST','/api/eval/token',{body:{budget:999999999}},/too large/i],
+    ['GET','/api/profile',{},/log in first/i],
+    ['GET','/api/profile',{token:'abc.def'},/login has expired/i],
+    ['GET','/api/nope',{},/not found/i],
+    ['GET','/api/restaurants/rest_9999/menu',{},/restaurant was not found/i],
+  ];
+  for(const[method,path,opts,rx]of cases){
+    const r=await call(method,path,opts);
+    assert.ok(r.status>=400,path+' should fail');
+    assert.match(r.json.error.message,rx,path+' message: '+r.json.error.message);
+    assert.doesNotMatch(r.json.error.message,/Malformed|undefined|bearer|Unknown route/i,path);
+  }
+  const token=await evalUser({diet:'any',city:'Lucknow',budget:100000});
+  const more=[
+    ['POST','/api/orders/preview',{token,body:{}},/cart is empty/i],
+    ['POST','/api/cart/coupon',{token,body:{code:''}},/enter a coupon code/i],
+    ['POST','/api/cart/coupon',{token,body:{code:'XXXX'}},/not valid\. Try GENIE10/i],
+    ['POST','/api/cart/items',{token,body:{}},/dish was not found/i],
+    ['POST','/api/meal-plan',{token,body:{budgetRupees:10,people:2}},/at least ₹99/i],
+    ['POST','/api/meal-plan',{token,body:{budgetRupees:800,people:100}},/between 1 and 8/i],
+    ['POST','/api/meal-plan',{token,body:{budgetRupees:800,people:-3}},/between 1 and 8/i],
+    ['POST','/api/wish-jar',{token,body:{wish:'biryani',budgetRupees:10,people:2}},/at least ₹49/i],
+    ['PUT','/api/profile',{token,body:{budget:-100}},/Budget must be/i],
+    ['PUT','/api/profile',{token,body:{budget:1e12}},/too large/i],
+    ['POST','/api/addresses',{token,body:{}},/full address/i],
+    ['GET','/api/groups/ZZZZZZ',{token},/group code/i],
+    ['GET','/api/orders/order_9999/track',{token},/not found in your account/i],
+    ['POST','/api/payment/demo',{token,body:{method:'paytm'}},/check your bill first/i],
+    ['POST','/api/payment/demo',{token,body:{method:'bitcoin'}},/choose a payment method/i],
+    ['GET','/api/recommendations?mood=angry',{token},/choose a mood/i],
+  ];
+  for(const[method,path,opts,rx]of more){
+    const r=await call(method,path,opts);
+    assert.ok(r.status>=400,path+' should fail');
+    assert.match(r.json.error.message,rx,path+' message: '+r.json.error.message);
+    assert.doesNotMatch(r.json.error.message,/Malformed|undefined|nahi|karo/i,path);
+  }
+});
+
+test('error hunt: double-click order makes one order, closed restaurant blocked, toast in UI',async()=>{
+  const token=await evalUser({diet:'any',city:'Lucknow',budget:100000});
+  // closed restaurant dish cannot be added
+  let closed=null;
+  for(const city of ['Lucknow','Delhi','Mumbai','Bengaluru','Hyderabad','Pune']){
+    const rr=(await call('GET','/api/restaurants?limit=50&city='+city)).json.restaurants;
+    closed=closed||rr.find(r=>!r.isOpen);
+  }
+  assert.ok(closed,'a closed restaurant exists in seed');
+  const cmenu=(await call('GET',`/api/restaurants/${closed.id}/menu`)).json;
+  if(cmenu.items[0]){
+    const r=await call('POST','/api/cart/items',{token,body:{dishId:cmenu.items[0].id}});
+    assert.equal(r.status,422);assert.equal(r.json.error.code,'RESTAURANT_CLOSED');
+    assert.match(r.json.error.message,/is closed and cannot take orders/i);
+  }
+  // double-click: same confirmation twice -> exactly one order
+  const rests=(await call('GET','/api/restaurants?limit=5&city=Lucknow')).json.restaurants;
+  const open=rests.find(r=>r.isOpen);
+  const menu=(await call('GET',`/api/restaurants/${open.id}/menu`)).json.items;
+  const dish=menu.find(d=>d.available);
+  await call('POST','/api/cart/items',{token,body:{dishId:dish.id,quantity:3}});
+  const prev=await preview(token);
+  const first=await call('POST','/api/orders',{token,body:{confirmation_id:prev.confirmation_id}});
+  assert.equal(first.status,200,JSON.stringify(first.json));
+  const second=await call('POST','/api/orders',{token,body:{confirmation_id:prev.confirmation_id}});
+  assert.equal(second.status,422);
+  assert.match(second.json.error.message,/confirmation has expired/i);
+  const orders=(await call('GET','/api/orders',{token})).json.orders;
+  assert.equal(orders.length,1,'double click par ek hi order bane');
+  // UI: toast exists once, no silent catch blanks, English confirms
+  const fs=require('node:fs'),path=require('node:path');
+  const html=fs.readFileSync(path.join(__dirname,'..','..','frontend','index.html'),'utf8');
+  assert.equal((html.match(/id="toast"/g)||[]).length,1);
+  assert.match(html,/function toast\(/);
+  assert.match(html,/unhandledrejection/);
+  assert.doesNotMatch(html,/catch\(e\)\{\}/,'koi silent blank catch nahi');
+  assert.doesNotMatch(html,/Ye address delete|Ye order history|Pakka\?|Boliye|Budget sahi/);
+  assert.match(html,/Type a dish or restaurant name first/);
+  assert.match(html,/Please enter a coupon code first/);
+  assert.doesNotMatch(html,/<redacted>/,'frontend me redacted literal nahi hona chahiye');
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(script),'frontend JS syntax sahi ho');
+});

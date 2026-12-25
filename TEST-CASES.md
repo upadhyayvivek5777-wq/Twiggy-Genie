@@ -59,6 +59,8 @@ aur neeche saaf **Next: … →** button hai.
 | TC-46 | Payment / Profile | Transaction history save rahe | Profile + Tracking par har DEMO payment: order, method, amount, status, date/time; dusre user ko na dikhe | Automated + Live |
 | TC-47 | Tracking / Orders | Cancel order button, cancel ke baad CANCELLED | Placed/accepted cancel ho, transaction refunded (DEMO) dikhe, dobara cancel block, chat me "cancel my order" bhi chale | Automated + Live |
 | TC-48 | Order | Dish/order ₹3,000 (₹2,000 se upar) | Extra confirmation mange saaf English me, bina confirm order na bane, confirm par ban jaye | Automated + Live |
+| TC-49 | Error hunt | Galat input: khali field, galat email, chhota password, galat OTP, khali cart checkout, galat coupon, bada budget, band restaurant | Har error saaf English me asli wajah ke saath dikhe, technical/blank/chhupa message kabhi nahi; toast har page par dikhe | Automated + Live |
+| TC-50 | Order | Double-click Pay / same confirmation dobara | Ek hi order bane, dusri baar saaf "confirmation has expired" message | Automated + Live |
 | TC-45 | Fresh clone | GitHub se naya clone, `npm ci`, test | Backend test sab pass, frontend install ok | Live (push se pehle) |
 
 ## Kaise chalaye

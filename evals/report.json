@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T17:00:59.308Z",
+  "generatedAt": "2026-12-25T17:09:14.167Z",
   "total": 78,
   "passed": 78,
   "failed": 0,
@@ -362,7 +362,7 @@
     {
       "name": "mood: mood kharab",
       "pass": true,
-      "detail": "Mood kharab hai to comfort food chalta hai. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Veg Soup ₹149 (Royal Healthy Wala) — healthy kitchen · comfort food, mood ke liye; Paneer "
+      "detail": "Mood kharab hai to comfort food chalta hai. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Veg Soup ₹149 (Royal Healthy Wala) — healthy kitchen · comfort food for your mood; Paneer "
     },
     {
       "name": "goal: weight kam",
@@ -382,7 +382,7 @@
     {
       "name": "goal: halka khana",
       "pass": true,
-      "detail": "Halka khana, samajh gaya. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Brown Rice Bowl ₹159 (New Healthy Adda) — healthy kitchen · halka / light; Oats Bowl ₹179 (Plate Healthy Jun"
+      "detail": "Halka khana, samajh gaya. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Brown Rice Bowl ₹159 (New Healthy Adda) — healthy kitchen · light and easy; Oats Bowl ₹179 (Plate Healthy Ju"
     },
     {
       "name": "goal: explicit goal saved to profile",
