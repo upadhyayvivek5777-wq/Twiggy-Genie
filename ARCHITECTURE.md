@@ -100,6 +100,7 @@ None of those change the tool contracts or guardrail semantics.
   real SMS, hashed + 5-min expiry + single-use), register, forgot/reset
   (DEMO email preview), and Continue with Google (server-side ID-token
   verification; needs the site origin authorised in Google Cloud).
+- **Genie Mood Thali (major signature):** mood + budget + people → 4-compartment thali plate (Starter, Main, Bread/Rice, Sweet/Drink) from one open restaurant, mood-scored, spice-balanced, Thali Score, same server diet/allergy/budget guardrails as cart; dashboard card + chat (English/Hinglish), one-tap full-thali cart.
 - **Genie Wish Jar (signature):** one wish + budget + people → exactly three
   safe choices from three different open restaurants, each explaining why it
   is safe. Same feature inside AI chat ("wish jar biryani 600 budget

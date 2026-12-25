@@ -636,6 +636,44 @@ test('genie wish jar: signature, three safe choices, guardrails, one-tap cart',a
   assert.ok(sug.suggestions.every(c=>c.veg&&!c.allergens.includes('peanut')&&c.totalPaise<=60000));
   assert.ok(chat.json.events.some(e=>e.type==='text'&&/Wish Jar/.test(e.text)));
 });
+
+test('genie mood thali: major signature, 4-part plate, guardrails, chat, full cart',async()=>{
+  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
+  for(const k of ['Genie Mood Thali','Build my Mood Thali','id="thali-budget"','id="thali-people"',
+    'pickThaliMood','buildMoodThali','addThaliToCart','/api/mood-thali','Thali Score'])
+    assert.ok(html.includes(k),k);
+  const token=await evalUser({diet:'veg',allergens:['peanut'],city:'Lucknow',budget:900});
+  const r=await call('POST','/api/mood-thali',{token,body:{mood:'celebration',budgetRupees:900,people:2,city:'Lucknow'}});
+  assert.equal(r.status,200,JSON.stringify(r.json));
+  assert.equal(r.json.signature,'Genie Mood Thali');
+  assert.equal(r.json.compartments.length,4,'four thali compartments');
+  assert.deepEqual(r.json.compartments.map(c=>c.role),['Starter','Main course','Bread / Rice','Sweet / Drink']);
+  assert.equal(new Set(r.json.compartments.map(c=>c.restaurantId)).size,1,'one restaurant');
+  assert.ok(r.json.totalPaise<=90000,'inside budget');
+  assert.equal(r.json.totalPaise,r.json.compartments.reduce((sum,c)=>sum+c.lineTotalPaise,0));
+  assert.ok(r.json.thaliScore>=60&&r.json.thaliScore<=99&&r.json.spiceLabel);
+  for(const c of r.json.compartments){
+    assert.ok(c.veg&&!c.allergens.includes('peanut'),'diet+allergen guardrails');
+    assert.ok(c.why.length>20,'explains each compartment');
+  }
+  const add=await call('POST','/api/meal-plan/add',{token,body:{items:r.json.compartments.map(c=>({dishId:c.id,qty:c.qty}))}});
+  assert.equal(add.status,200,JSON.stringify(add.json));
+  assert.equal(add.json.cart.subtotalPaise,r.json.totalPaise,'full thali in cart');
+  const badMood=await call('POST','/api/mood-thali',{token,body:{mood:'angry',budgetRupees:900,people:2}});
+  assert.equal(badMood.status,400);
+  const low=await call('POST','/api/mood-thali',{token,body:{mood:'comfort',budgetRupees:50,people:2}});
+  assert.equal(low.status,400);
+  const noAuth=await call('POST','/api/mood-thali',{body:{mood:'comfort',budgetRupees:900,people:2}});
+  assert.equal(noAuth.status,401);
+  // AI-integrated: Hinglish chat builds the same thali
+  const chat=await call('POST','/api/chat',{token,body:{message:'thali banao teekha 900 budget 2 log',stream:false}});
+  assert.equal(chat.status,200,JSON.stringify(chat.json));
+  const sug=chat.json.events.find(e=>e.type==='suggestions');
+  assert.ok(sug&&sug.suggestions.length>=3,'chat thali compartments');
+  assert.ok(sug.suggestions.every(c=>c.veg&&!c.allergens.includes('peanut')));
+  assert.ok(chat.json.events.some(e=>e.type==='text'&&/Thali/.test(e.text)&&/Thali score/.test(e.text)));
+});
+
 test('AI on every page + next-step flow + Genie AI cart check',async()=>{
   const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
   // AI work is visible on all 9 pages, one strip each, no duplicate ids

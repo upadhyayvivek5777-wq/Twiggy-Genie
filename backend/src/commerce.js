@@ -514,6 +514,104 @@ function wishJar(u,{wish='',budgetRupees,budget,people=2,city=null}={}){
     note:'Every choice passed the same server diet, allergy and budget checks as your cart.'};
 }
 
+// ---------- Genie Mood Thali (major signature feature) ----------
+// A thali is built like a real thali plate: FOUR compartments — Starter,
+// Main, Bread/Rice and Sweet/Drink — from ONE open restaurant in the user's
+// city, tuned to the user's mood, inside the budget for all people, and
+// filtered by the SAME diet/allergen guardrails as add_to_cart. Genie scores
+// every compartment for the mood, balances the spice across the plate, and
+// explains each compartment in plain English before anything is added.
+const THALI_MOODS={
+  celebration:{label:'🎉 Celebration',words:/biryani|pizza|kebab|paneer|butter|cheese|cake|jamun|kulfi|shake|platter|family/i,spice:1},
+  comfort:{label:'🤗 Comfort',words:/dal|khichdi|soup|rajma|chole|paneer|biryani|dosa|idli|thali|meals/i,spice:0},
+  light:{label:'🥗 Light & fresh',words:/salad|soup|sprout|quinoa|grilled|steamed|idli|upma|poha|khichdi|millet|brown rice|tofu|fruit|oats|rasam|hummus/i,spice:0},
+  spicy:{label:'🌶️ Spicy kick',words:/chilli|schezwan|kadai|kadhai|chettinad|mirchi|peri|hot|spicy|65|dragon|hunan/i,spice:3},
+  family:{label:'👨‍👩‍👧 Family feast',words:/family|thali|meals|biryani|paneer|dal|naan|jamun|platter/i,spice:1},
+};
+function normalizeThaliMood(m){
+  const k=String(m||'comfort').toLowerCase().trim();
+  if(THALI_MOODS[k])return k;
+  if(/khush|party|celebrat|birthday/.test(k))return'celebration';
+  if(/thaka|tired|sad|mood kharab|stress|tension/.test(k))return'comfort';
+  if(/halka|light|fresh|healthy/.test(k))return'light';
+  if(/teekha|mirchi|spicy|masaledar/.test(k))return'spicy';
+  if(/parivar|family|sab ke liye/.test(k))return'family';
+  throw err(400,'VALIDATION','Please choose a thali mood: celebration, comfort, light, spicy or family.');
+}
+const THALI_STARTER=/soup|salad|momos|spring roll|dim sum|vada|kebab|crispy|nachos|fries|bruschetta|nuggets|sprout|chilli|65|manchurian|toast|raita|salan|chutney|rasam|dalcha/i;
+const THALI_BREAD_RICE=/naan|roti|paratha|rice|bhature|bread|appam|puttu|pita|chawal|dosa|idli|uttapam|noodles|chowmein|pasta|spaghetti/i;
+function moodThali(u,{mood='comfort',budgetRupees,budget,people=2,city=null}={}){
+  const moodKey=normalizeThaliMood(mood), moodDef=THALI_MOODS[moodKey];
+  const budgetPaise=Math.round(Number(budgetRupees??budget??(u.profile.budgetPaise?u.profile.budgetPaise/100:900))*100);
+  const ppl=Number(people);
+  if(!Number.isInteger(ppl)||ppl<1||ppl>8)
+    throw err(400,'VALIDATION','People must be a whole number between 1 and 8.');
+  if(!Number.isFinite(budgetPaise)||budgetPaise<14900)
+    throw err(400,'VALIDATION','Budget must be at least ₹149 for a Mood Thali. Please increase the budget.');
+  if(budgetPaise>100000000)
+    throw err(400,'VALIDATION','That budget looks too large. Please enter a budget up to ₹10,00,000.');
+  const useCity=city?String(city):u.profile.city;
+  const dishScore=d=>d.rating*4+(moodDef.words.test(d.name)?14:0)
+    -(moodKey==='light'&&/fried|cheese|butter|cream|pizza|burger|cake|shake/i.test(d.name)?12:0)
+    -(moodKey==='spicy'?Math.abs(d.spiceLevel-3)*3:Math.abs(d.spiceLevel-moodDef.spice)*2)
+    -(/maggi|hot dog/i.test(d.name)?34:0)
+    +(/biryani|paneer|curry|dal|thali|meals|khichdi|rajma|chole|kofta|manchurian|fried rice/i.test(d.name)?10:0);
+  const slots=[
+    {key:'starter',role:'Starter',icon:'🥟',qty:Math.ceil(ppl/2),test:d=>THALI_STARTER.test(d.name)&&!DRINK_DESSERT.test(d.name)&&!/raita|lassi|curd/i.test(d.name)},
+    {key:'main',role:'Main course',icon:'🍛',qty:ppl,test:d=>!THALI_STARTER.test(d.name)&&!THALI_BREAD_RICE.test(d.name)&&!DRINK_DESSERT.test(d.name)},
+    {key:'breadRice',role:'Bread / Rice',icon:'🫓',qty:Math.ceil(ppl/2),test:d=>THALI_BREAD_RICE.test(d.name)&&!DRINK_DESSERT.test(d.name)},
+    {key:'sweet',role:'Sweet / Drink',icon:'🍮',qty:Math.ceil(ppl/2),test:d=>DRINK_DESSERT.test(d.name)||/raita|lassi|curd|chaas/i.test(d.name)},
+  ];
+  let best=null;
+  for(const r of restaurants){
+    if(!r.isOpen||r.city!==useCity)continue;
+    const pool=dishes.filter(d=>d.restaurantId===r.id&&d.available&&dishAllowed(u,d));
+    const options=slots.map(slot=>{const all=pool.filter(slot.test);
+      const byScore=[...all].sort((a,b)=>dishScore(b)-dishScore(a)||a.pricePaise-b.pricePaise).slice(0,4);
+      const byPrice=[...all].sort((a,b)=>a.pricePaise-b.pricePaise).slice(0,3);
+      return[...new Map([...byScore,...byPrice].map(d=>[d.id,d])).values()]});
+    if(!options[1].length)continue; // a thali must have a main course
+    const combos=[[]];
+    options.forEach((opts,i)=>{
+      const next=[];
+      for(const combo of combos){
+        if(i!==1)next.push([...combo,null]); // optional compartment
+        for(const d of opts)next.push([...combo,d]);
+      }
+      combos.length=0;combos.push(...next.slice(0,4000));
+    });
+    for(const combo of combos){
+      const total=combo.reduce((sum,d,i)=>sum+(d?d.pricePaise*slots[i].qty:0),0);
+      if(total>budgetPaise||total===0)continue;
+      const filled=combo.filter(Boolean);
+      const avgSpice=filled.reduce((sum,d)=>sum+d.spiceLevel,0)/filled.length;
+      const score=filled.reduce((sum,d)=>sum+dishScore(d),0)
+        +filled.length*70+r.rating*2+(total/budgetPaise)*8-Math.abs(avgSpice-moodDef.spice)*4;
+      if(!best||score>best.score)best={score,r,combo,totalPaise:total,avgSpice};
+    }
+  }
+  if(!best)throw err(422,'NO_THALI',
+    `Genie could not build a Mood Thali in ${useCity} within ₹${budgetPaise/100} for ${ppl} ${ppl===1?'person':'people'} under your diet/allergy rules. Please increase the budget or change the city.`,
+    {city:useCity,budgetPaise,people:ppl,mood:moodKey});
+  const whyFor=(slot,d)=>moodDef.words.test(d.name)
+    ?`Picked for your ${moodKey} mood — ${d.name} fits it well.`
+    :`Balances your ${moodKey} thali from ${best.r.name}.`;
+  const compartments=best.combo.map((d,i)=>d?{key:slots[i].key,role:slots[i].role,icon:slots[i].icon,
+    qty:slots[i].qty,lineTotalPaise:d.pricePaise*slots[i].qty,why:whyFor(slots[i],d),...dishView(d)}:null).filter(Boolean);
+  const thaliScore=Math.max(60,Math.min(99,Math.round(62+compartments.length*6+(best.totalPaise/budgetPaise)*10)));
+  const spiceLabel=best.avgSpice<0.8?'Mild 🌿':best.avgSpice<1.8?'Medium 🌶️':'Spicy 🌶️🌶️';
+  const badges=['✅ Inside your budget','🟢 Open now',spiceLabel+' balance'];
+  if(u.profile.diet&&u.profile.diet!=='any')badges.push('🥗 Fits your '+u.profile.diet+' diet');
+  if(u.profile.allergens.length)badges.push('🛡 No '+u.profile.allergens.join(', '));
+  return{signature:'Genie Mood Thali',title:`${moodDef.label} Thali for ${ppl} ${ppl===1?'person':'people'}`,
+    mood:moodKey,moodLabel:moodDef.label,city:useCity,people:ppl,budgetPaise,
+    restaurant:restView(best.r),compartments,totalPaise:best.totalPaise,
+    perPersonPaise:Math.round(best.totalPaise/ppl),savedPaise:budgetPaise-best.totalPaise,
+    thaliScore,spiceLabel,safetyBadges:badges,
+    guardrails:{diet:u.profile.diet,allergens:u.profile.allergens},
+    note:'Every compartment passed the same server diet, allergy and budget checks as your cart.'};
+}
+
 // ---------- cart ----------
 function cartOf(u){if(!carts.has(u.id))carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});return carts.get(u.id)}
 function cartView(u){
@@ -942,6 +1040,6 @@ try{createUser({name:'Demo User',email:'demo@twiggy.in',phone:'9876543210',phone
  profile:{diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000,address:'Hazratganj, Lucknow'}})}catch(e){}
 
 module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,requestOtp,verifyOtp,normalizePhone,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
-  searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,wishJar,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
+  searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,wishJar,moodThali,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
   previewOrder,placeOrder,payDemo,adminOverview,aiCartCheck,listTransactions,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
   stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size})};

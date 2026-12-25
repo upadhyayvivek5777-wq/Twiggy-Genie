@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.21 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.22 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -70,7 +70,7 @@ Dono terminal band mat karna.
 Test / eval:
 ```bash
 cd backend
-npm test           # 28 test cases (backend/tests/)
+npm test           # 36 test cases (backend/tests/)
 npm run eval       # 78-intent eval harness -> evals/REPORT.md
 # root folder se bhi npm start / npm test / npm run eval chalega
 ```
@@ -295,6 +295,25 @@ and how much of the budget you save, and **Add full plan to cart** puts the
 whole combo in the cart in one click, ready for checkout and Paytm (DEMO)
 payment. APIs: `POST /api/meal-plan`, `POST /api/meal-plan/add` (login required).
 
+## Genie Mood Thali 🍽️ (major signature feature)
+
+Twiggy Genie's major feature — a thali built like a real thali plate. On the
+Welcome Dashboard, pick your **mood** (🎉 Celebration, 🤗 Comfort,
+🥗 Light & fresh, 🌶️ Spicy kick or 👨‍👩‍👧 Family feast), set **budget** and
+**people**, and tap **Build my Mood Thali**. Genie builds a **4-part thali** —
+**Starter + Main course + Bread/Rice + Sweet/Drink** — from one open
+restaurant in your city, tuned to your mood, with spice balanced across the
+plate, inside your budget and filtered on the server by the same diet and
+allergy guardrails as the cart. You see a **Thali Score**, safety badges and
+a plain-English reason for every part before adding anything.
+**Add full thali to cart** puts the whole plate in your cart in one tap.
+API: `POST /api/mood-thali` (login required) →
+`{signature, mood, compartments[4], thaliScore, spiceLabel, totalPaise, guardrails}`.
+It is AI-integrated too: in Genie Chat say
+**"mood thali celebration 900 budget 2 people"** or Hinglish
+**"thali banao teekha 900 budget 2 log"** and the same safe thali appears
+in chat under the same server guardrails.
+
 ## Genie Wish Jar 🫙 (signature feature)
 
 Twiggy Genie's own identity — not copied from any other app. On the Welcome
@@ -319,7 +338,7 @@ Login → Welcome → Search → AI Chat → Cart → Payment → Tracking →
 Admin / Profile.
 
 - **Login:** Genie tumhari diet, allergy, budget, city aur usual order yaad rakhta hai.
-- **Welcome:** signature **Genie Wish Jar** + **Smart Meal Planner**.
+- **Welcome:** major signature **Genie Mood Thali** + **Genie Wish Jar** + **Smart Meal Planner**.
 - **Search:** AI-powered search, mood aur health goal.
 - **AI Chat:** English/Hinglish/voice — search, menu, cart, confirmation ke baad order.
 - **Cart:** **🧞 Genie AI: check my cart** — server par diet, allergy, budget,
@@ -334,7 +353,7 @@ Admin / Profile.
 
 Har page/flow ke test case **[TEST-CASES.md](TEST-CASES.md)** me hain
 (TC-01 … TC-45): login email, mobile OTP, register, forgot, Google error,
-Wish Jar, Meal Planner, search, AI chat Hinglish, cart, coupon, AI cart
+Mood Thali, Wish Jar, Meal Planner, search, AI chat Hinglish, cart, coupon, AI cart
 check, Paytm DEMO payment, order, tracking, cancel, admin, profile,
 MCP 8 tools, eval token, aur allergen/budget/prompt-injection guardrails.
 Chalao: `cd backend && npm test` aur `npm run eval`.

@@ -370,6 +370,21 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
 .auth-choice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 @media(max-width:560px){.page-guide{flex-direction:column;gap:2px}.auth-choice{grid-template-columns:1fr}}
 /* ===== Genie Wish Jar (signature, v2026-12-25.17) — Twiggy's own identity ===== */
+
+/* ===== Genie Mood Thali (major signature, v2026-12-25.22) ===== */
+.mood-thali{border:3px solid #00a98f;background:linear-gradient(150deg,#e9fff6,#eaf4ff 55%,#fff7e6);position:relative;overflow:hidden;margin:14px 0}
+.mood-thali:before{content:"🍽️";position:absolute;right:12px;top:4px;font-size:56px;opacity:.16}
+.thali-moods{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.thali-mood{border:2px solid #bcd8ff;background:#fff;color:#123;border-radius:999px;padding:9px 15px;font-weight:800;cursor:pointer}
+.thali-mood.active{background:linear-gradient(90deg,#0877e8,#00a98f);color:#fff;border-color:transparent;box-shadow:0 8px 20px rgba(0,140,160,.28)}
+.thali-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:520px}
+.thali-plate{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:14px}
+.thali-part{background:#fff;border:2px solid #cdeeda;border-radius:50% 50% 22px 22px/38% 38% 22px 22px;padding:22px 12px 14px;text-align:center;box-shadow:inset 0 0 0 6px #f2fffb,0 10px 24px rgba(0,120,110,.12)}
+.thali-part .thali-icon{font-size:34px;display:block}
+.thali-part b{display:block;font-size:16px;line-height:1.25;margin:5px 0}
+.thali-score{height:14px;background:#dceeff;border-radius:999px;overflow:hidden;margin:8px 0}
+.thali-score i{display:block;height:100%;background:linear-gradient(90deg,#0877e8,#00c896,#ffd166);border-radius:999px}
+@media(max-width:760px){.thali-plate{grid-template-columns:repeat(2,1fr)}.thali-form{grid-template-columns:1fr 1fr}}
 .wish-jar{border:2px solid #0877e8;background:linear-gradient(160deg,#eaf4ff,#e9fff6 70%,#fff);position:relative;overflow:hidden}
 .wish-jar:before{content:"✨";position:absolute;right:14px;top:8px;font-size:44px;opacity:.18}
 .wish-form{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
@@ -397,7 +412,7 @@ section[aria-labelledby="planner-title"]{border-color:#35a7ff!important;backgrou
 #toast.err{background:#7a1020;border-color:#ff7a90}
 #toast.ok{background:#065f46;border-color:#34d399}
 
-/* ===== First-impression polish (v2026-12-25.21) — visual only, flow unchanged ===== */
+/* ===== First-impression polish (v2026-12-25.22) — visual only, flow unchanged ===== */
 #splash{background:
  radial-gradient(560px 380px at 12% 8%,rgba(255,183,71,.35),transparent 62%),
  radial-gradient(640px 420px at 88% 12%,rgba(0,194,168,.28),transparent 62%),
@@ -509,14 +524,34 @@ h2{letter-spacing:-.015em}
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Loading Continue with Google…</p>
   <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview and mobile OTP shows a demo code on screen; no real email or SMS is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
-<div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Welcome Dashboard:</b> choose your city, open the signature <b>Genie Wish Jar</b> for three safe choices, tap a food category or restaurant card, or build a Smart Meal Planner combo. Next, search or ask the AI.</span></div>
-<div class="ai-strip" data-ai-page="dashboard"><b>🧞 Genie AI here</b><span>The signature <b>Genie Wish Jar</b> (one wish, three safe choices) and the <b>Smart Meal Planner</b> work on this page. Tap a category or restaurant and AI opens it in chat.</span></div>
+<div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Welcome Dashboard:</b> choose your city, build the major signature <b>Genie Mood Thali</b> for your mood, open the <b>Genie Wish Jar</b> for three safe choices, tap a food category or restaurant card, or build a Smart Meal Planner combo. Next, search or ask the AI.</span></div>
+<div class="ai-strip" data-ai-page="dashboard"><b>🧞 Genie AI here</b><span>The major signature <b>Genie Mood Thali</b> (mood → 4-part thali plate), the <b>Genie Wish Jar</b> and the <b>Smart Meal Planner</b> work on this page. Tap a category or restaurant and AI opens it in chat.</span></div>
 <div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Order with AI, pay demo, track live — diet, allergy &amp; budget safe.</span></div>
 <div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#e1efff">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
 <button type="button" class="offer-banner" onclick="showView('cart')" aria-label="Offers, go to cart">
  <b>🎉 Big food offers, demo prices!</b>
  <span>GENIE10: 10% off up to ₹150 · FIRST50: 50% off up to ₹120 · FREEDEL: free delivery — demo coupons, no real money.</span><br>
  <span class="offer-chip">Apply coupon in Cart →</span></button>
+
+<section class="card mood-thali" aria-labelledby="thali-title">
+ <div class="eyebrow">🍽️ Major signature · Only on Twiggy Genie</div>
+ <h2 id="thali-title" style="font-size:26px">Genie Mood Thali — a full thali for your mood</h2>
+ <p class="help">Pick your mood and Genie builds a real <b>4-part thali plate</b> — Starter, Main course, Bread/Rice and Sweet/Drink — from <b>one open restaurant</b>, inside your budget and your diet &amp; allergy rules. Every part shows why Genie picked it, with a Thali Score and spice balance.</p>
+ <div class="thali-moods" role="group" aria-label="Choose your thali mood">
+  <button type="button" class="thali-mood" data-mood="celebration" onclick="pickThaliMood('celebration',this)">🎉 Celebration</button>
+  <button type="button" class="thali-mood active" data-mood="comfort" onclick="pickThaliMood('comfort',this)">🤗 Comfort</button>
+  <button type="button" class="thali-mood" data-mood="light" onclick="pickThaliMood('light',this)">🥗 Light &amp; fresh</button>
+  <button type="button" class="thali-mood" data-mood="spicy" onclick="pickThaliMood('spicy',this)">🌶️ Spicy kick</button>
+  <button type="button" class="thali-mood" data-mood="family" onclick="pickThaliMood('family',this)">👨‍👩‍👧 Family feast</button>
+ </div>
+ <div class="thali-form">
+  <div><label for="thali-budget">Total budget (₹)</label><input id="thali-budget" type="number" min="149" value="900"></div>
+  <div><label for="thali-people">People</label><input id="thali-people" type="number" min="1" max="8" value="2"></div>
+ </div>
+ <div class="form-action"><button type="button" id="thaliBtn" onclick="buildMoodThali()">🍽️ Build my Mood Thali</button></div>
+ <p class="note" id="thaliNote" aria-live="polite"></p>
+ <div id="thaliBox"></div>
+</section>
 <div class="grid-head"><h2>🍽️ Popular near you in <span id="gridCity">Lucknow</span></h2>
 <span class="mut small">Tap a restaurant card — Genie AI will open it in chat</span></div>
 <div class="rest-grid" id="homeGrid" aria-label="Restaurants near you"><p class="empty">Loading restaurants…</p></div>
@@ -852,6 +887,36 @@ async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value)
   authMsg('✅ '+j.message+' Now login below.','ok');authTab('login');
  }catch(e){authMsg('❌ Could not set password: '+e.message,'err')}}
 function logout(){token=null;localStorage.removeItem('tg_token');location.reload()}
+
+let thaliMood='comfort',lastThali=null;
+function pickThaliMood(mood,btn){thaliMood=mood;
+ document.querySelectorAll('.thali-mood').forEach(b=>b.classList.toggle('active',b===btn));
+ $('thaliNote').textContent='Mood set: '+btn.textContent.trim()+'. Now tap Build my Mood Thali.'}
+async function buildMoodThali(){const tb=Number($('thali-budget').value),tp=Number($('thali-people').value);
+ if(!Number.isFinite(tb)||tb<149){$('thaliNote').textContent='❌ Budget must be at least ₹149 for a Mood Thali. Please increase the budget.';return}
+ if(!Number.isInteger(tp)||tp<1||tp>8){$('thaliNote').textContent='❌ People must be a whole number between 1 and 8.';return}
+ const btn=$('thaliBtn');btn.disabled=true;btn.textContent='🍽️ Genie is building your thali…';
+ try{await ensureToken();const thali=await api('/api/mood-thali',{method:'POST',body:JSON.stringify({mood:thaliMood,budgetRupees:tb,people:tp,city:(user&&user.city)||undefined})});
+  lastThali=thali;
+  $('thaliBox').innerHTML='<b style="font-size:19px">'+esc(thali.title)+'</b>'
+   +'<div class="mut small">'+esc(thali.restaurant.name)+' · '+esc(thali.restaurant.area)+', '+esc(thali.city)+' · ⭐ '+thali.restaurant.rating+' · 🛵 '+thali.restaurant.etaMins+' min</div>'
+   +'<div style="margin-top:8px"><b>Thali Score '+thali.thaliScore+'/100</b> · '+esc(thali.spiceLabel)+' balance</div>'
+   +'<div class="thali-score"><i style="width:'+thali.thaliScore+'%"></i></div>'
+   +'<div class="wish-badges">'+thali.safetyBadges.map(b=>'<span class="wish-badge">'+esc(b)+'</span>').join('')+'</div>'
+   +'<div class="thali-plate">'+thali.compartments.map(c=>'<article class="thali-part"><span class="thali-icon">'+c.icon+'</span>'
+     +'<span class="mut small">'+esc(c.role)+'</span><b>'+esc(c.name)+'</b>'
+     +'<span class="mut small">'+c.qty+' × '+inr(c.pricePaise)+' = <b>'+inr(c.lineTotalPaise)+'</b><br>'+(c.veg?'🟢 Veg':'🔴 Non-veg')+'</span>'
+     +'<p class="mut small">'+esc(c.why)+'</p></article>').join('')+'</div>'
+   +'<div style="display:flex;justify-content:space-between;font-size:18px;margin-top:12px"><span>Total for '+thali.people+' · '+inr(thali.perPersonPaise)+' per person</span><b>'+inr(thali.totalPaise)+'</b></div>'
+   +'<div class="mut small">You save '+inr(thali.savedPaise)+' of your '+inr(thali.budgetPaise)+' budget. ✅ '+esc(thali.note)+'</div>'
+   +'<div class="form-action"><button type="button" onclick="addThaliToCart()">🛒 Add full thali to cart →</button></div>';
+  $('thaliNote').textContent='✅ Your Mood Thali is ready — check the 4 parts below.';
+ }catch(e){$('thaliNote').textContent='❌ '+e.message;$('thaliBox').innerHTML=''}
+ finally{btn.disabled=false;btn.textContent='🍽️ Build my Mood Thali'}}
+async function addThaliToCart(){if(!lastThali)return;await ensureToken();
+ try{const r=await api('/api/meal-plan/add',{method:'POST',body:JSON.stringify({items:lastThali.compartments.map(c=>({dishId:c.id,qty:c.qty}))})});
+  renderCart(r.cart);$('thaliNote').textContent='✅ Full thali added to your cart. Review it on the Cart page.';showView('cart');
+ }catch(e){$('thaliNote').textContent='❌ '+e.message}}
 let lastWish=null;
 async function openWishJar(){const wb=Number($('wish-budget').value),wp=Number($('wish-people').value);
  if(!Number.isFinite(wb)||wb<49){$('wishNote').textContent='❌ Budget must be at least ₹49. Please increase the budget.';return}

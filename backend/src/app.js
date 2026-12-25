@@ -7,7 +7,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-25.21';
+const VERSION='2026-12-25.22';
 
 const app=express();
 app.disable('x-powered-by');
@@ -66,6 +66,7 @@ app.get('/api/recommendations',auth,wrap(req=>C.recommend(req.user,
 app.post('/api/meal-plan',auth,wrap(req=>C.mealPlan(req.user,req.body||{})));
 app.post('/api/meal-plan/add',auth,wrap(req=>C.mealPlanAdd(req.user,req.body||{})));
 app.post('/api/wish-jar',auth,wrap(req=>C.wishJar(req.user,req.body||{}))); // signature: one wish -> three safe choices
+app.post('/api/mood-thali',auth,wrap(req=>C.moodThali(req.user,req.body||{}))); // major signature: mood -> 4-compartment thali
 app.get('/api/offers',wrap(()=>({offers:C.listOffers()})));
 app.post('/api/cart/coupon',auth,wrap(req=>C.applyCoupon(req.user,(req.body||{}).code)));
 app.get('/api/addresses',auth,wrap(req=>C.listAddresses(req.user)));

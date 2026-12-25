@@ -85,6 +85,31 @@ function handleMessage(u,raw){
     say(`Swap ho gaya — ${oldDish.name} hata diya, ${newDish.name} add kar diya. Subtotal ${inr(c.subtotalPaise)}.`);
     cartEvent();return events;
   }
+
+  // --- Genie Mood Thali in AI chat (major signature feature) ---
+  // "mood thali celebration 900 budget 2 people", "thali banao teekha 800 budget 2 log"
+  if(/\bmood thali\b|\bthali banao\b|\bthali chahiye\b|\bgenie thali\b/.test(t)){
+    const budgetMatch=t.match(/(?:₹|rs\.?|budget|under|within)\s*(\d{2,5})/)||t.match(/\b(\d{3,5})\s*(?:rs|rupees|budget)\b/);
+    const peopleMatch=t.match(/\b(\d)\s*(?:people|person|log|logo|persons)\b/);
+    const moodWord=/khush|party|celebrat|birthday/.test(t)?'celebration'
+      :/teekha|mirchi|spicy|masaledar/.test(t)?'spicy'
+      :/halka|light|fresh|healthy/.test(t)?'light'
+      :/parivar|family/.test(t)?'family':'comfort';
+    try{
+      const thali=C.moodThali(u,{mood:moodWord,
+        budgetRupees:budgetMatch?Number(budgetMatch[1]):undefined,
+        people:peopleMatch?Number(peopleMatch[1]):2});
+      s.lastRestaurantId=thali.restaurant.id;
+      say('🍽️ '+thali.title+' ready! Thali score '+thali.thaliScore+'/100, '+thali.spiceLabel
+        +', from '+thali.restaurant.name+' ('+thali.restaurant.area+', '+thali.restaurant.etaMins+' min) inside '
+        +inr(thali.budgetPaise)+': '
+        +thali.compartments.map(c=>c.icon+' '+c.role+': '+c.qty+' × '+c.name+' '+inr(c.lineTotalPaise)).join('; ')
+        +'. Total '+inr(thali.totalPaise)+'. Every compartment passed your diet, allergy and budget checks. Tap a dish to add it, or build the full thali on the Welcome page.');
+      events.push({type:'suggestions',mood:'mood-thali',healthGoal:'none',
+        suggestions:thali.compartments,restaurants:[thali.restaurant]});
+    }catch(e){say(e.message)}
+    return events;
+  }
   // --- Genie Wish Jar in AI chat (signature feature, AI-integrated) ---
   // "wish jar biryani", "meri wish pizza 600 budget 2 people",
   // "three safe choices for chinese" -> one wish, three safe choices,
