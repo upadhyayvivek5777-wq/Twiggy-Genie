@@ -18,7 +18,7 @@ const TOOLS=[
   inputSchema:{type:'object',properties:{}},outputSchema:{type:'object',properties:{items:{type:'array'},subtotalPaise:{type:'integer'}}}},
  {name:'preview_order',description:'Preview the full bill (items, subtotal, delivery fee, taxes, total in paise) and budget warnings. Returns a confirmation_id. Does not place the order.',
   inputSchema:{type:'object',properties:{scheduledFor:{type:'string'},addressId:{type:'string'}}},outputSchema:{type:'object',properties:{confirmation_id:{type:'string'},bill:{type:'object'},warnings:{type:'array'}}}},
- {name:'place_order',description:'Place the order. Accepts ONLY the confirmation_id returned by preview_order, after the user explicitly confirms the preview. Over-budget orders return BUDGET_EXCEEDED once and need a second call with the same confirmation_id.',
+ {name:'place_order',description:'Place the order. Accepts ONLY the confirmation_id returned by preview_order, after the user explicitly confirms the preview. Over-budget orders return BUDGET_EXCEEDED once, and high-value orders above ₹2,000 return HIGH_VALUE_CONFIRMATION_REQUIRED once; both need a second call with the same confirmation_id after the user confirms again.',
   inputSchema:{type:'object',required:['confirmation_id'],properties:{confirmation_id:{type:'string'}}},outputSchema:{type:'object',properties:{id:{type:'string'},status:{type:'string'},totalPaise:{type:'integer'}}}},
  {name:'track_order',description:'Track an order by orderId: current status, lifecycle stages, progress and history.',
   inputSchema:{type:'object',required:['orderId'],properties:{orderId:{type:'string'}}},outputSchema:{type:'object',properties:{orderId:{type:'string'},status:{type:'string'},progressPercent:{type:'integer'}}}},

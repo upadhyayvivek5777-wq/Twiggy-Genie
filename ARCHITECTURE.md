@@ -87,3 +87,46 @@ None of those change the tool contracts or guardrail semantics.
 - Trade-off kept throughout: in-memory stores + deterministic seed for a
   zero-config, reproducible demo; the commerce core is the only file a real
   DB/payment/email integration would touch. Diagram: `docs/architecture.svg`.
+
+## App pages, signature features & money safety (v2026-12-25.17)
+
+- **9 separate pages, one flow:** Login → Welcome Dashboard → Search →
+  AI Chat → Cart → Payment → Tracking → Admin / Profile. Every page carries
+  an English **Genie Path** instruction, a **🧞 Genie AI here** strip naming
+  the AI work on that page, and a clear **Next: … →** button. Bottom nav,
+  stepper and top search + Ask AI are always visible. UI is English;
+  chat also understands Hinglish and voice (mic + voice reply).
+- **Auth, four ways:** email/password, mobile OTP (DEMO code on screen, no
+  real SMS, hashed + 5-min expiry + single-use), register, forgot/reset
+  (DEMO email preview), and Continue with Google (server-side ID-token
+  verification; needs the site origin authorised in Google Cloud).
+- **Genie Wish Jar (signature):** one wish + budget + people → exactly three
+  safe choices from three different open restaurants, each explaining why it
+  is safe. Same feature inside AI chat ("wish jar biryani 600 budget
+  2 people"). **Smart Meal Planner:** budget + people → main × people + side
+  + dessert/drink from one restaurant, one-click add to cart. Both reuse the
+  cart's diet/allergy/budget guardrails in `commerce.js`, so a suggested dish
+  can never be one the cart would block.
+- **Genie AI Cart/Bill Check** (`GET /api/cart/ai-check`): re-checks the live
+  cart against the user's current diet/allergy/budget rules, estimates the
+  final bill without creating a confirmation, suggests the best demo coupon,
+  and flags high-value orders. Profile's **Test my AI safety rules** uses
+  `GET /api/recommendations` under the same guardrails.
+- **Payments & transaction history:** Paytm/UPI/Card/COD are **DEMO only**
+  (no real money). Every demo payment is saved and listed by
+  `GET /api/transactions` (own history only) with order, restaurant, method,
+  amount, status and date/time, shown on Profile and Tracking.
+- **Cancel order:** placed/accepted orders cancel from Tracking, Order
+  history, chat ("cancel my order") or MCP `cancel_order`; status becomes
+  `CANCELLED`, the demo transaction is marked `demo_refunded`, and a second
+  cancel is blocked with a clear English error.
+- **High-value guardrail:** totals above ₹2,000 (for example a ₹3,000 order)
+  return `HIGH_VALUE_CONFIRMATION_REQUIRED` once from `placeOrder`; the order
+  is placed only after the user confirms again with the same
+  `confirmation_id`. Preview warns first (`HIGH_VALUE_CONFIRMATION`), and the
+  same two-step pattern applies to over-budget orders.
+- **Admin (DEMO):** logged-in only, masked emails, users/orders/demo
+  payments/guardrail-block metrics — proof of the whole AI system.
+- **Test cases:** [TEST-CASES.md](TEST-CASES.md) lists TC-01…TC-48 across
+  every page and flow; `cd backend && npm test` runs the automated suite and
+  `npm run eval` runs 78 eval intents.

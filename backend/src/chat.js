@@ -45,8 +45,10 @@ function handleMessage(u,raw){
     if(/^(yes|yeah|yep|confirm|place|order|ok|okay|sure|go ahead|haan|ha)\b/.test(t)){
       s.pending=null;
       let r=toolSafe(events,u,'place_order',{confirmation_id:s.confirmationId});
-      if(!r.ok&&r.error.code==='BUDGET_EXCEEDED'&&s.overBudget)
-        r=toolSafe(events,u,'place_order',{confirmation_id:s.confirmationId}); // user already said yes after the warning
+      // user already said yes after the preview warning (budget / high-value)
+      for(let i=0;i<2&&!r.ok&&((r.error.code==='BUDGET_EXCEEDED'&&s.overBudget)
+        ||(r.error.code==='HIGH_VALUE_CONFIRMATION_REQUIRED'&&s.highValue));i++)
+        r=toolSafe(events,u,'place_order',{confirmation_id:s.confirmationId});
       if(r.ok){s.lastOrderId=r.result.id;s.overBudget=false;
         say(`Order placed! ${r.result.id} from ${r.result.restaurantName}, total ${inr(r.result.totalPaise)}. ETA about ${r.result.etaMins} minutes. Live tracking shuru ho gaya hai.`);
         events.push({type:'tracking',tracking:C.trackOrder(u,r.result.id)});
@@ -159,6 +161,16 @@ function handleMessage(u,raw){
     say(`Your favourite is ${pref.favouriteRestaurant?pref.favouriteRestaurant.name:'—'}. Say "mera usual" to reorder.`);
     return events;
   }
+  // --- cancel my order (chat se bhi) ---
+  if(/\bcancel\b.*\border\b|\border\b.*\bcancel\b/.test(t)){
+    const mine=C.listOrders(u).find(o=>['placed','accepted'].includes(o.status));
+    if(!mine){say('You have no placed or accepted order to cancel. Delivered or already-cancelled orders cannot be cancelled again.');return events}
+    const r=toolSafe(events,u,'cancel_order',{orderId:mine.id});
+    if(r.ok){events.push({type:'tracking',tracking:C.trackOrder(u,mine.id)});
+      say(`Order ${mine.id} is CANCELLED.`+(mine.payment?' Your DEMO payment is marked refunded in transaction history. No real money was charged.':''));}
+    else say(r.error.message);
+    return events;
+  }
   // --- order status ---
   if(/order status|track|where.*order|status/.test(t)){
     const m=t.match(/order_\d+/);const orderId=m?m[0]:(s.lastOrderId||(C.preferences(u).usual||{}).orderId);
@@ -209,10 +221,11 @@ function handleMessage(u,raw){
   if(/checkout|preview|place order|order now|buy/.test(t)){
     const r=toolSafe(events,u,'preview_order',s.scheduledFor?{scheduledFor:s.scheduledFor}:{});
     if(!r.ok){say(r.error.message);return events}
-    const p=r.result;s.confirmationId=p.confirmation_id;s.overBudget=p.warnings.some(w=>w.code==='BUDGET_EXCEEDED');
+    const p=r.result;s.confirmationId=p.confirmation_id;s.overBudget=p.warnings.some(w=>w.code==='BUDGET_EXCEEDED');s.highValue=p.warnings.some(w=>w.code==='HIGH_VALUE_CONFIRMATION');
     say(`Preview — ${p.restaurantName}: `+p.items.map(i=>`${i.qty} × ${i.name}`).join(', ')
       +`. Subtotal ${inr(p.subtotalPaise)}, delivery ${inr(p.deliveryFeePaise)}, taxes ${inr(p.taxesPaise)}, total ${inr(p.totalPaise)}.`
       +(p.discountPaise?` Discount ${inr(p.discountPaise)} (${p.couponCode}).`:'')+(p.scheduledFor?` Scheduled for ${p.scheduledFor}.`:'')+(s.overBudget?` Warning: this is over your budget of ${inr(u.profile.budgetPaise)}.`:'')
+      +(s.highValue?` ⚠ High-value order above ₹2,000 — please confirm carefully.`:'')
       +` Reply "yes" to place this order, or "no" to keep editing.`);
     s.pending='confirm_order';cartEvent();return events;
   }

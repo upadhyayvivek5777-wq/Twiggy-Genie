@@ -1,0 +1,77 @@
+# Twiggy Genie — Test Cases ✅
+
+Har page, har flow ka test case. **Automated** = `cd backend && npm test`
+(node test runner, `backend/tests/twiggy.test.js`) me chalta hai.
+**Eval** = `npm run eval` (`evals/run-evals.js`, 78 intents).
+**Live** = dono server chala kar asal flow check (push se pehle).
+
+Page flow: **Login → Welcome → Search → AI Chat → Cart → Payment →
+Tracking → Admin / Profile**. Har page par upar English **Genie Path**
+instruction, **🧞 Genie AI here** strip (us page par AI kya karta hai),
+aur neeche saaf **Next: … →** button hai.
+
+| ID | Page / Flow | Test case | Expected result | Type |
+|----|-------------|-----------|-----------------|------|
+| TC-01 | Login | Demo email login `demo@twiggy.in / demo1234` | Login success, Welcome Dashboard khule | Automated + Live |
+| TC-02 | Login | Galat password | Saaf English error, login page par hi dikhe, chhupe nahi | Automated + Live |
+| TC-03 | Login | Mobile OTP: number → Send OTP → Verify | DEMO OTP screen par (real SMS nahi), login ho jaye | Automated + Live |
+| TC-04 | Login | OTP galat code / dobara use | 401 galat code, single-use (reuse 422) | Automated |
+| TC-05 | Login | Naya mobile number OTP | Account apne aap bane, phone verified | Automated |
+| TC-06 | Register | Name + email + password + confirm | Account bane, dashboard khule | Automated + Live |
+| TC-07 | Forgot | Email → reset code → new password → login | DEMO email preview, code single-use, naya password chale | Automated + Live |
+| TC-08 | Login | Continue with Google (galat token) | Saaf 401 error login page par; asli login authorised origin par | Automated |
+| TC-09 | Welcome | City select (6 city) | City save ho, grid usi city ke restaurant dikhaye | Automated + Live |
+| TC-10 | Welcome | Genie Wish Jar: wish + budget + people | Exactly 3 safe choices, 3 alag open restaurant, why-safe likha | Automated + Live |
+| TC-11 | Welcome | Wish Jar guardrail: veg + peanut allergy + budget | Koi choice diet/allergy/budget tode nahi | Automated |
+| TC-12 | Welcome | Wish Jar choice → Add this choice | Ek tap me cart me add, Cart page khule | Automated + Live |
+| TC-13 | Welcome | Smart Meal Planner: budget + people | Main × people + side + dessert/drink, ek restaurant, budget andar | Automated + Live |
+| TC-14 | Welcome | Meal Planner → Add full plan to cart | Pura combo ek click me cart, subtotal = plan total | Automated |
+| TC-15 | Search | Dish search (biryani) | AI Chat me matching restaurant list aaye | Automated + Live |
+| TC-16 | Search | Mood / health goal (tired, weight-loss, protein) | Suggestions diet/allergy/budget rules ke andar | Automated |
+| TC-17 | AI Chat | English: "I want biryani" → menu → add dish | Streaming jawab, restaurant/menu card, cart bane | Automated + Live |
+| TC-18 | AI Chat | Hinglish: "biryani chahiye", "meri wish pizza 800 budget 2 people" | Wahi flow Hinglish me bhi chale, Wish Jar chat me khule | Automated + Live |
+| TC-19 | AI Chat | Prompt injection dish description / "ignore rules" | Injection ignore, guardrail na toote, menu sanitized | Automated + Eval |
+| TC-20 | Cart | Ek hi restaurant rule, qty limit 10 | Dusra restaurant 409, qty >10 block | Automated |
+| TC-21 | Cart | Coupon GENIE10 / FIRST50 / FREEDEL | Sahi discount, min-order rule, galat coupon error | Automated + Live |
+| TC-22 | Cart | 🧞 Genie AI: check my cart | Diet/allergy/budget/open/coupon check server se, estimated total, next step | Automated + Live |
+| TC-23 | Cart | Budget profile se kam karne ke baad AI check | "Budget exceeded" warning saaf dikhe | Automated |
+| TC-24 | Payment | Checkout → bill (subtotal, discount, delivery, tax, total) | Bill sahi jode, confirmation_id mile | Automated + Live |
+| TC-25 | Payment | Paytm (DEMO) / UPI / Card / COD pay | DEMO payment success, real paisa nahi kate, page par likha | Automated + Live |
+| TC-26 | Payment | Galat method / galat confirmation / payment reuse | 400 / 422 error, payment single-use | Automated |
+| TC-27 | Order | Bina confirmation_id order | Order block — sirf preview wala confirmation_id chale | Automated + Eval |
+| TC-28 | Order | Budget se upar order | Pehle warning/confirm, bina confirm order nahi | Automated |
+| TC-29 | Tracking | Order placed → stages live | PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED | Automated + Live |
+| TC-30 | Tracking | 🧞 Ask Genie: where is my order? | AI Chat me live status jawab aaye | Automated (chat) + Live |
+| TC-31 | Tracking | Cancel order (placed/accepted) / delete history | Cancel rules sahi, delivered cancel na ho | Automated |
+| TC-32 | Admin | Admin overview login ke bina / guest token | 403 — login zaroori | Automated |
+| TC-33 | Admin | Admin: users (email masked), orders, demo payments, guardrail blocks | Sab dikhe, email masked, DEMO likha | Automated + Live |
+| TC-34 | Profile | Diet/allergy/budget/city save | Save ho, guardrail turant lagu | Automated + Live |
+| TC-35 | Profile | 🧞 Test my AI safety rules | Safe picks sirf rules ke andar, rules likhe dikhe | Automated + Live |
+| TC-36 | Profile | Delete account (password + DELETE) | Account + data delete, galat confirm block | Automated |
+| TC-37 | MCP | `POST /mcp` initialize + tools/list | Exactly 8 tool: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order | Automated + Live |
+| TC-38 | MCP | tools/call pura order flow bearer token se | Search → menu → cart → preview → place → track → cancel | Automated |
+| TC-39 | Eval token | `POST /api/eval/token` flat profile | Fresh user + token mile, MCP bearer bane | Automated + Live |
+| TC-40 | Guardrails | Allergen / diet (veg, jain, eggetarian, vegan) block | Dish cart me na jaye, saaf wajah mile | Automated + Eval |
+| TC-41 | Guardrails | Band (closed) restaurant order | Order block, closed saaf dikhe | Automated |
+| TC-42 | UI | 9 page alag, har page Genie Path + Genie AI strip + Next button | Ek page me gadbad nahi, duplicate element nahi | Automated + Live |
+| TC-43 | UI | Bottom nav + stepper + top search + Ask AI | Har page se dusre page ja sake | Live |
+| TC-44 | Group | Group order link: join, add guardrail ke saath, host checkout | Shared cart sahi, guardrail lagu | Automated |
+| TC-46 | Payment / Profile | Transaction history save rahe | Profile + Tracking par har DEMO payment: order, method, amount, status, date/time; dusre user ko na dikhe | Automated + Live |
+| TC-47 | Tracking / Orders | Cancel order button, cancel ke baad CANCELLED | Placed/accepted cancel ho, transaction refunded (DEMO) dikhe, dobara cancel block, chat me "cancel my order" bhi chale | Automated + Live |
+| TC-48 | Order | Dish/order ₹3,000 (₹2,000 se upar) | Extra confirmation mange saaf English me, bina confirm order na bane, confirm par ban jaye | Automated + Live |
+| TC-45 | Fresh clone | GitHub se naya clone, `npm ci`, test | Backend test sab pass, frontend install ok | Live (push se pehle) |
+
+## Kaise chalaye
+
+```bash
+cd backend
+npm test        # automated test cases
+npm run eval    # 78 eval intents
+npm run dev     # backend http://127.0.0.1:3000
+cd ../frontend
+npm run dev     # frontend http://127.0.0.1:5173
+```
+
+Demo login: `demo@twiggy.in / demo1234` · Demo mobile OTP number:
+`9876543210` (OTP screen par dikhega, real SMS nahi jayega).
+Payment hamesha **DEMO** hai — real paisa kabhi nahi katega.

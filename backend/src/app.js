@@ -7,7 +7,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-25.16';
+const VERSION='2026-12-25.17';
 
 const app=express();
 app.disable('x-powered-by');
@@ -55,6 +55,7 @@ app.get('/api/restaurants/:id/menu',wrap(req=>C.getMenu(req.params.id,
   {vegOnly:req.query.vegOnly==='true',query:req.query.query||'',includeUnavailable:req.query.includeUnavailable==='true'})));
 
 app.get('/api/cart',auth,wrap(req=>C.cartView(req.user)));
+app.get('/api/cart/ai-check',auth,wrap(req=>C.aiCartCheck(req.user))); // Genie AI check for Cart + Payment pages
 app.post('/api/cart/items',auth,wrap(req=>C.addToCart(req.user,req.body||{})));
 app.put('/api/cart/items/:dishId',auth,wrap(req=>C.setQty(req.user,
   {dishId:req.params.dishId,quantity:(req.body||{}).quantity})));
@@ -80,6 +81,7 @@ app.get('/api/metrics',auth,wrap(()=>C.metricsView()));
 app.post('/api/orders/preview',auth,wrap(req=>C.previewOrder(req.user,req.body||{})));
 app.post('/api/orders',auth,wrap(req=>C.placeOrder(req.user,req.body||{})));
 app.post('/api/payment/demo',auth,wrap(req=>C.payDemo(req.user,req.body||{}))); // DEMO only, no real money
+app.get('/api/transactions',auth,wrap(req=>C.listTransactions(req.user))); // saved DEMO transaction history
 app.get('/api/admin/overview',auth,wrap(req=>C.adminOverview(req.user)));
 app.get('/api/orders',auth,wrap(req=>({orders:C.listOrders(req.user)})));
 app.get('/api/preferences',auth,wrap(req=>C.preferences(req.user)));

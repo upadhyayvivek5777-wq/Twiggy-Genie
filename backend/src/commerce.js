@@ -512,6 +512,57 @@ function cartView(u){
   return{restaurantId:c.restaurantId,restaurantName:r?r.name:null,items,subtotalPaise:subtotal,couponCode:c.couponCode||null,
     itemCount:items.reduce((s,i)=>s+i.qty,0),currency:'INR'};
 }
+// Genie AI Cart Check: the AI visible on Cart + Payment pages. Re-checks the
+// live cart on the server against the user's CURRENT diet/allergy/budget
+// rules (profile may have changed after adding), estimates the final bill
+// without creating a confirmation, and suggests the best demo coupon.
+function aiCartCheck(u){
+  const cart=cartView(u);
+  const budgetPaise=u.profile.budgetPaise;
+  if(!cart.items.length)return{ai:'Genie AI Cart Check',empty:true,safe:true,itemCount:0,
+    subtotalPaise:0,estimatedTotalPaise:0,budgetPaise,withinBudget:true,bestCoupon:null,
+    appliedCoupon:null,checks:['Your cart is empty — nothing to check yet.'],
+    nextStep:'Next: ask Genie AI for a dish, or open the Wish Jar on the Welcome page.'};
+  const checks=[];let safe=true;
+  for(const i of cart.items){const d=dishById.get(i.dishId);const r=d?guardReason(u,d):null;
+    if(r){safe=false;checks.push('⚠ '+r.message)}}
+  if(safe)checks.push(`✅ Diet + allergy safe: every item fits your ${u.profile.diet} diet`
+    +(u.profile.allergens.length?` and avoids ${u.profile.allergens.join(', ')}`:'')+'.');
+  const rest=restById.get(cart.restaurantId);
+  if(rest&&!rest.isOpen){safe=false;checks.push(`⚠ ${rest.name} is closed now and cannot take this order.`)}
+  else if(rest)checks.push(`✅ ${rest.name} is open · ETA about ${rest.etaMins} min.`);
+  let deliveryFeePaise=cart.subtotalPaise>=49900?0:(rest?rest.deliveryFeePaise:0);
+  const coupon=cart.couponCode?COUPONS[cart.couponCode]:null;
+  let discountPaise=0;
+  if(coupon&&cart.subtotalPaise>=coupon.minSubtotalPaise){
+    if(coupon.type==='percent')discountPaise=Math.min(Math.round(cart.subtotalPaise*coupon.percent/100),coupon.capPaise);
+    if(coupon.type==='free_delivery'){discountPaise=deliveryFeePaise;deliveryFeePaise=0;}}
+  const taxesPaise=Math.round((cart.subtotalPaise-discountPaise)*0.05);
+  const estimatedTotalPaise=cart.subtotalPaise-discountPaise+deliveryFeePaise+taxesPaise;
+  const withinBudget=budgetPaise==null||estimatedTotalPaise<=budgetPaise;
+  if(budgetPaise==null)checks.push('ℹ No budget set in your profile — Genie cannot check the budget.');
+  else if(withinBudget)checks.push(`✅ Budget safe: estimated total ₹${(estimatedTotalPaise/100).toFixed(2)} is inside your ₹${budgetPaise/100} budget.`);
+  else checks.push(`⚠ Budget exceeded: estimated total ₹${(estimatedTotalPaise/100).toFixed(2)} is above your ₹${budgetPaise/100} budget. Genie will ask you to confirm before ordering.`);
+  if(estimatedTotalPaise>200000)
+    checks.push(`⚠ High-value order: estimated total ₹${(estimatedTotalPaise/100).toFixed(2)} is above ₹2,000, so Genie will ask you to confirm one extra time before placing it.`);
+  if(rest&&cart.subtotalPaise<rest.minOrderPaise)
+    checks.push(`⚠ Minimum order for ${rest.name} is ₹${rest.minOrderPaise/100} — add ₹${((rest.minOrderPaise-cart.subtotalPaise)/100).toFixed(2)} more.`);
+  let bestCoupon=null;
+  for(const cp of Object.values(COUPONS)){
+    if(cart.couponCode===cp.code||cart.subtotalPaise<cp.minSubtotalPaise)continue;
+    const savingPaise=cp.type==='percent'
+      ?Math.min(Math.round(cart.subtotalPaise*cp.percent/100),cp.capPaise):deliveryFeePaise;
+    if(savingPaise>0&&(!bestCoupon||savingPaise>bestCoupon.savingPaise))
+      bestCoupon={code:cp.code,description:cp.description,savingPaise};}
+  if(cart.couponCode)checks.push(`🎟 Coupon ${cart.couponCode} is applied.`);
+  else if(bestCoupon)checks.push(`🎟 Genie suggests coupon ${bestCoupon.code} (${bestCoupon.description}) — it can save about ₹${(bestCoupon.savingPaise/100).toFixed(2)}.`);
+  return{ai:'Genie AI Cart Check',empty:false,safe:safe&&withinBudget,itemCount:cart.itemCount,
+    restaurantName:cart.restaurantName,subtotalPaise:cart.subtotalPaise,discountPaise,
+    deliveryFeePaise,taxesPaise,estimatedTotalPaise,budgetPaise,withinBudget,
+    appliedCoupon:cart.couponCode||null,bestCoupon,checks,
+    nextStep:withinBudget?'Next: tap Checkout → Payment, check the bill, then pay (DEMO).'
+      :'Next: remove an item, raise your budget, or confirm the higher total at checkout.'};
+}
 function addToCart(u,{dishId,quantity=1,replaceCart=false}={}){
   const d=dishById.get(dishId);
   if(!d)throw err(404,'DISH_NOT_FOUND',`Dish ${dishId} not found`);
@@ -578,10 +629,14 @@ function previewOrder(u,opts={}){
   if(u.profile.budgetPaise!=null&&totalPaise>u.profile.budgetPaise)
     warnings.push({code:'BUDGET_EXCEEDED',message:`Total ₹${totalPaise/100} exceeds your budget of ₹${u.profile.budgetPaise/100}`,
       totalPaise,budgetPaise:u.profile.budgetPaise});
+  if(totalPaise>200000) // ₹2,000 se upar: extra confirmation, server-side
+    warnings.push({code:'HIGH_VALUE_CONFIRMATION',
+      message:`This is a high-value order of ₹${(totalPaise/100).toFixed(2)} (above ₹2,000). Please confirm again before the order is placed.`,
+      totalPaise,thresholdPaise:200000});
   // Confirmation id is generated and checked in code, never by the model.
   const confirmation_id='conf_'+crypto.randomBytes(12).toString('hex');
   confirmations.set(confirmation_id,{userId:u.id,cartHash:cartHash(cart),totalPaise,scheduledFor,addressId:addr?addr.id:null,couponCode:cart.couponCode,discountPaise,
-    budgetWarned:false,expiresAt:Date.now()+10*60*1000});
+    budgetWarned:false,highValueWarned:false,expiresAt:Date.now()+10*60*1000});
   const bill={items:cart.items,subtotalPaise:cart.subtotalPaise,discountPaise,couponCode:couponStale?null:cart.couponCode,deliveryFeePaise,
     taxesPaise,totalPaise,currency:'INR'};
   return{...cart,couponCode:couponStale?null:cart.couponCode,discountPaise,deliveryFeePaise,taxesPaise,totalPaise,bill,warnings,scheduledFor,
@@ -617,6 +672,12 @@ function placeOrder(u,args={}){
     throw err(422,'BUDGET_EXCEEDED',
       over.message+'. Confirm again with the same confirmation_id to proceed.',over);
   }
+  if(preview.totalPaise>200000&&!conf.highValueWarned){
+    conf.highValueWarned=true; // ₹3,000 jaisi badi rakam: ek extra saaf confirmation
+    throw err(422,'HIGH_VALUE_CONFIRMATION_REQUIRED',
+      `This is a high-value order of ₹${(preview.totalPaise/100).toFixed(2)} (above ₹2,000). The order is NOT placed yet. Please confirm again with the same confirmation_id if you really want to place it.`,
+      {totalPaise:preview.totalPaise,thresholdPaise:200000});
+  }
   // re-check guardrails at order time (profile may have changed after adding)
   for(const i of preview.items)guardDish(u,dishById.get(i.dishId));
   let payment=null;
@@ -630,7 +691,7 @@ function placeOrder(u,args={}){
   confirmations.delete(confirmation_id); // single-use
   const o={id:`order_${String(++orderSeq).padStart(4,'0')}`,userId:u.id,
     payment:payment?{id:payment.id,provider:payment.provider,method:payment.method,
-      amountPaise:payment.amountPaise,status:payment.status,demo:true}:null,
+      amountPaise:payment.amountPaise,status:payment.status,demo:true,createdAt:payment.createdAt}:null,
     restaurantId:preview.restaurantId,restaurantName:preview.restaurantName,items:preview.items,
     subtotalPaise:preview.subtotalPaise,discountPaise:preview.discountPaise||0,couponCode:preview.couponCode||null,deliveryFeePaise:preview.deliveryFeePaise,scheduledFor:preview.scheduledFor||null,
     taxesPaise:preview.taxesPaise,totalPaise:preview.totalPaise,currency:'INR',
@@ -658,10 +719,32 @@ function advanceOrder(u,orderId){ // demo/eval lifecycle driver
 }
 function cancelOrder(u,orderId){
   const o=getOrder(u,orderId);
+  if(o.status==='cancelled')
+    throw err(422,'CANNOT_CANCEL','This order is already CANCELLED. It cannot be cancelled again.');
   if(!['placed','accepted'].includes(o.status))
-    throw err(422,'CANNOT_CANCEL',`Order in status ${o.status} cannot be cancelled`);
+    throw err(422,'CANNOT_CANCEL',`This order is ${o.status} now, so it cannot be cancelled. Only placed or accepted orders can be cancelled.`);
   o.status='cancelled';o.updatedAt=istNow();o.history.push({status:'cancelled',at:o.updatedAt});
-  return getOrderStatus(u,orderId);
+  if(o.payment){ // DEMO transaction history me refund status save rahega
+    o.payment={...o.payment,status:'demo_refunded',refundedAt:o.updatedAt};
+    const p=payments.get(o.payment.id);
+    if(p){p.status='demo_refunded';p.refundedAt=o.updatedAt;}
+  }
+  return{...getOrderStatus(u,orderId),payment:o.payment||null,
+    message:'Order cancelled successfully.'+(o.payment?' Your DEMO payment is marked refunded in transaction history. No real money was charged.':'')};
+}
+// Transaction history: har demo payment save rehta hai — order, method,
+// amount, status aur date/time ke saath. Sirf apni history dikhti hai.
+function listTransactions(u){
+  const txns=[...payments.values()].filter(p=>p.userId===u.id)
+    .sort((a,b)=>b.id.localeCompare(a.id))
+    .map(p=>{const o=p.orderId?orders.get(p.orderId):null;return{
+      id:p.id,orderId:p.orderId||null,restaurantName:o?o.restaurantName:null,
+      orderStatus:o?o.status:null,provider:p.provider,method:p.method,
+      amountPaise:p.amountPaise,currency:p.currency,status:p.status,demo:true,
+      createdAt:p.createdAt,refundedAt:p.refundedAt||null,
+      note:'DEMO transaction — no real money was charged.'};});
+  return{transactions:txns,count:txns.length,
+    totalPaidPaise:txns.filter(t=>t.status!=='demo_refunded').reduce((s,t)=>s+t.amountPaise,0)};
 }
 function listOrders(u){return[...orders.values()].filter(o=>o.userId===u.id).sort((a,b)=>b.id.localeCompare(a.id)).map(orderView)}
 function getOrderDetail(u,orderId){return orderView(getOrder(u,orderId))} // full receipt data
@@ -827,5 +910,5 @@ try{createUser({name:'Demo User',email:'demo@twiggy.in',phone:'9876543210',phone
 
 module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,requestOtp,verifyOtp,normalizePhone,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
   searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,wishJar,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
-  previewOrder,placeOrder,payDemo,adminOverview,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
+  previewOrder,placeOrder,payDemo,adminOverview,aiCartCheck,listTransactions,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
   stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size})};

@@ -636,3 +636,144 @@ test('genie wish jar: signature, three safe choices, guardrails, one-tap cart',a
   assert.ok(sug.suggestions.every(c=>c.veg&&!c.allergens.includes('peanut')&&c.totalPaise<=60000));
   assert.ok(chat.json.events.some(e=>e.type==='text'&&/Wish Jar/.test(e.text)));
 });
+test('AI on every page + next-step flow + Genie AI cart check',async()=>{
+  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
+  // AI work is visible on all 9 pages, one strip each, no duplicate ids
+  for(const p of ['login','dashboard','search','chat','cart','payment','tracking','admin','profile'])
+    assert.ok(html.includes(`data-ai-page="${p}"`),'AI strip missing on '+p);
+  assert.equal((html.match(/data-ai-page=/g)||[]).length,9,'exactly one AI strip per page');
+  for(const k of ['Genie AI here','Genie AI: check my cart','Genie AI: check my bill',
+    'Ask Genie: where is my order?','Test my AI safety rules','/api/cart/ai-check',
+    'aiCartCheck','aiProfileCheck','askGenieTracking','/api/recommendations?limit=3'])
+    assert.ok(html.includes(k),k);
+  // clear English next-step button on every page of the flow
+  for(const k of ['Next: Search food','Next: AI Chat','Next: View cart',
+    'Next: Checkout → Payment','Next: Live Tracking','Next: Welcome Dashboard',
+    'Next: Profile','Order again with AI','← Back: Search','← Back: AI Chat','← Back to cart'])
+    assert.ok(html.includes(k),'next-step missing: '+k);
+  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,'duplicate ids in UI');
+  // Genie AI cart check: empty cart, safe cart, budget warning, coupon suggestion
+  const noAuth=await call('GET','/api/cart/ai-check');
+  assert.equal(noAuth.status,401);
+  const token=await evalUser({diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000});
+  let r=await call('GET','/api/cart/ai-check',{token});
+  assert.equal(r.status,200);assert.equal(r.json.ai,'Genie AI Cart Check');
+  assert.equal(r.json.empty,true);assert.match(r.json.nextStep,/Wish Jar|ask Genie/i);
+  const jar=await call('POST','/api/wish-jar',{token,body:{wish:'biryani',budgetRupees:600,people:2,city:'Lucknow'}});
+  const pick=jar.json.choices[0];
+  await call('POST','/api/cart/items',{token,body:{dishId:pick.id,quantity:pick.qty}});
+  r=await call('GET','/api/cart/ai-check',{token});
+  assert.equal(r.json.empty,false);assert.equal(r.json.safe,true,JSON.stringify(r.json.checks));
+  assert.equal(r.json.withinBudget,true);
+  assert.ok(r.json.estimatedTotalPaise>=r.json.subtotalPaise);
+  assert.ok(r.json.checks.some(c=>/Diet \+ allergy safe/.test(c)));
+  assert.ok(r.json.checks.some(c=>/Budget safe/.test(c)));
+  assert.match(r.json.nextStep,/Checkout/);
+  if(r.json.bestCoupon){ // suggested coupon really applies on the cart
+    const applied=await call('POST','/api/cart/coupon',{token,body:{code:r.json.bestCoupon.code}});
+    assert.equal(applied.status,200,JSON.stringify(applied.json));
+    const again=await call('GET','/api/cart/ai-check',{token});
+    assert.equal(again.json.appliedCoupon,r.json.bestCoupon.code);
+    assert.ok(again.json.discountPaise>0);
+  }
+  // profile safety test (Profile page button): picks obey diet/allergy/budget
+  const rec=await call('GET','/api/recommendations?limit=3',{token});
+  assert.equal(rec.status,200);
+  assert.ok(rec.json.suggestions.length>=1&&rec.json.suggestions.length<=3);
+  assert.ok(rec.json.suggestions.every(s=>s.veg&&!s.allergens.includes('peanut')));
+  assert.equal(rec.json.appliedGuardrails.diet,'veg');
+  // budget lowered after adding: AI check must warn, not stay silent
+  await call('PUT','/api/profile',{token,body:{budget:100}});
+  r=await call('GET','/api/cart/ai-check',{token});
+  assert.equal(r.json.withinBudget,false);assert.equal(r.json.safe,false);
+  assert.ok(r.json.checks.some(c=>/Budget exceeded/.test(c)));
+  assert.match(r.json.nextStep,/budget/i);
+});
+test('transaction history saved + cancel order + high-value ₹3000 extra confirmation',async()=>{
+  const fs=require('fs');const html=fs.readFileSync(__dirname+'/../../frontend/index.html','utf8');
+  for(const k of ['Transaction history','id="txnHistory"','id="txnHistoryTrack"','loadTransactions',
+    '/api/transactions','✖ Cancel order','Cancel this order?','marked refunded',
+    'DEMO transaction — no real money was charged','tap Pay again to confirm'])
+    assert.ok(html.includes(k),k);
+  // --- high-value order (dish ₹3000 wala): bina extra confirm order nahi ---
+  const token=await evalUser({diet:'any',allergens:[],city:'Lucknow',budget:10000});
+  const rests=(await call('GET','/api/restaurants?city=Lucknow&limit=50')).json.restaurants
+    .filter(r=>r.isOpen);
+  let added=false;
+  for(const rest of rests){
+    const items=(await call('GET',`/api/restaurants/${rest.id}/menu`)).json.items
+      .filter(d=>d.available!==false).sort((a,b)=>b.pricePaise-a.pricePaise);
+    if(!items.length)continue;
+    await call('DELETE','/api/cart',{token});
+    let subtotal=0;
+    for(const d of items.slice(0,3)){
+      if(subtotal>=310000)break;
+      const r=await call('POST','/api/cart/items',{token,body:{dishId:d.id,quantity:10}});
+      if(r.status===200)subtotal=r.json.subtotalPaise;
+    }
+    if(subtotal>=300000){added=true;break}
+  }
+  assert.ok(added,'could build a ₹3000+ cart');
+  const pv=await preview(token);
+  assert.ok(pv.totalPaise>200000,'total above ₹2,000: '+pv.totalPaise);
+  const warn=pv.warnings.find(w=>w.code==='HIGH_VALUE_CONFIRMATION');
+  assert.ok(warn&&/high-value order/i.test(warn.message)&&/confirm again/i.test(warn.message));
+  const pay=await call('POST','/api/payment/demo',{token,
+    body:{confirmation_id:pv.confirmation_id,method:'paytm'}});
+  assert.equal(pay.status,200);assert.equal(pay.json.demo,true);
+  // pehli baar place: extra confirmation manga, order NAHI bana
+  let r=await call('POST','/api/orders',{token,
+    body:{confirmation_id:pv.confirmation_id,paymentId:pay.json.id}});
+  assert.equal(r.status,422);assert.equal(r.json.error.code,'HIGH_VALUE_CONFIRMATION_REQUIRED');
+  assert.match(r.json.error.message,/NOT placed yet/);
+  assert.equal((await call('GET','/api/orders',{token})).json.orders.length,0);
+  // dusri baar confirm: order ban gaya
+  r=await call('POST','/api/orders',{token,
+    body:{confirmation_id:pv.confirmation_id,paymentId:pay.json.id}});
+  assert.equal(r.status,200,JSON.stringify(r.json));
+  const order=r.json;assert.ok(order.totalPaise>200000);
+  assert.equal(order.payment.method,'paytm');assert.ok(order.payment.createdAt);
+  // --- transaction history save hai: order, method, amount, status, date ---
+  let tx=await call('GET','/api/transactions',{token});
+  assert.equal(tx.status,200);assert.equal(tx.json.count,1);
+  const t0=tx.json.transactions[0];
+  assert.equal(t0.id,pay.json.id);assert.equal(t0.orderId,order.id);
+  assert.equal(t0.method,'paytm');assert.match(t0.provider,/Paytm \(DEMO\)/);
+  assert.equal(t0.amountPaise,order.totalPaise);assert.equal(t0.status,'demo_paid');
+  assert.equal(t0.demo,true);assert.ok(t0.createdAt);assert.ok(t0.restaurantName);
+  assert.equal(tx.json.totalPaidPaise,order.totalPaise);
+  const other=await evalUser({});
+  assert.equal((await call('GET','/api/transactions',{token:other})).json.count,0,
+    'dusre user ko meri transaction history nahi dikhti');
+  assert.equal((await call('GET','/api/transactions')).status,401);
+  // --- cancel order: status CANCELLED, transaction refunded, dobara block ---
+  r=await call('POST',`/api/orders/${order.id}/cancel`,{token:other,body:{}});
+  assert.equal(r.status,404,'dusra user mera order cancel nahi kar sakta');
+  r=await call('POST',`/api/orders/${order.id}/cancel`,{token,body:{}});
+  assert.equal(r.status,200,JSON.stringify(r.json));
+  assert.equal(r.json.status,'cancelled');assert.equal(r.json.statusCode,'CANCELLED');
+  assert.match(r.json.message,/cancelled successfully/i);
+  const track=await call('GET',`/api/orders/${order.id}/track`,{token});
+  assert.equal(track.json.statusCode,'CANCELLED');
+  tx=await call('GET','/api/transactions',{token});
+  assert.equal(tx.json.transactions[0].status,'demo_refunded');
+  assert.ok(tx.json.transactions[0].refundedAt);
+  assert.equal(tx.json.totalPaidPaise,0,'refunded transaction total me nahi judta');
+  r=await call('POST',`/api/orders/${order.id}/cancel`,{token,body:{}});
+  assert.equal(r.status,422);assert.equal(r.json.error.code,'CANNOT_CANCEL');
+  assert.match(r.json.error.message,/already CANCELLED/);
+  // --- chat se cancel: "cancel my order" ---
+  const token2=await evalUser({diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000});
+  const plan=await call('POST','/api/meal-plan',{token:token2,body:{budgetRupees:800,people:2,city:'Lucknow'}});
+  await call('POST','/api/meal-plan/add',{token:token2,
+    body:{items:plan.json.items.map(i=>({dishId:i.id,qty:i.qty}))}});
+  const pv2=await preview(token2);
+  const placed=await call('POST','/api/orders',{token:token2,body:{confirmation_id:pv2.confirmation_id}});
+  assert.equal(placed.status,200,JSON.stringify(placed.json));
+  const chat=await call('POST','/api/chat',{token:token2,body:{message:'cancel my order',stream:false}});
+  assert.equal(chat.status,200);
+  assert.ok(chat.json.events.some(e=>e.type==='text'&&/CANCELLED/.test(e.text)));
+  const after=await call('GET',`/api/orders/${placed.json.id}/track`,{token:token2});
+  assert.equal(after.json.statusCode,'CANCELLED');
+});

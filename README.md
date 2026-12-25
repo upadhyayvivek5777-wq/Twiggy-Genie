@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.16 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.17 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**
@@ -309,6 +309,53 @@ puts it in your cart in one tap. API: `POST /api/wish-jar` (login required)
 It is AI-integrated too: in Genie Chat (or by voice) say
 **"wish jar biryani 600 budget 2 people"** and the same three safe choices
 appear in chat, tap-to-add, under the same server guardrails.
+
+## Genie AI on every page 🧞 + Test Cases ✅
+
+AI ka kaam har page par saaf dikhta hai — sirf chat me chhupa nahi hai.
+Har page ke upar English **Genie Path** instruction aur **🧞 Genie AI here**
+strip hai, aur neeche **Next: … →** button se flow aage badhta hai:
+Login → Welcome → Search → AI Chat → Cart → Payment → Tracking →
+Admin / Profile.
+
+- **Login:** Genie tumhari diet, allergy, budget, city aur usual order yaad rakhta hai.
+- **Welcome:** signature **Genie Wish Jar** + **Smart Meal Planner**.
+- **Search:** AI-powered search, mood aur health goal.
+- **AI Chat:** English/Hinglish/voice — search, menu, cart, confirmation ke baad order.
+- **Cart:** **🧞 Genie AI: check my cart** — server par diet, allergy, budget,
+  restaurant-open aur best demo coupon check, estimated total ke saath
+  (`GET /api/cart/ai-check`, login required).
+- **Payment:** **🧞 Genie AI: check my bill** — pay karne se pehle wahi
+  safety check. Payment hamesha **DEMO** hai, real paisa nahi katega.
+- **Tracking:** **🧞 Ask Genie: where is my order?** — live status AI chat me.
+- **Admin:** MCP tools, guardrail blocks, orders aur demo payments — AI system ka proof.
+- **Profile:** **🧞 Test my AI safety rules** — tumhare rules ke andar safe
+  picks dikhata hai (`GET /api/recommendations`).
+
+Har page/flow ke test case **[TEST-CASES.md](TEST-CASES.md)** me hain
+(TC-01 … TC-45): login email, mobile OTP, register, forgot, Google error,
+Wish Jar, Meal Planner, search, AI chat Hinglish, cart, coupon, AI cart
+check, Paytm DEMO payment, order, tracking, cancel, admin, profile,
+MCP 8 tools, eval token, aur allergen/budget/prompt-injection guardrails.
+Chalao: `cd backend && npm test` aur `npm run eval`.
+
+## Transaction history, cancel order, high-value confirmation 💳
+
+- **Transaction history save rehti hai:** har DEMO payment Profile aur
+  Tracking page par dikhta hai — order id, restaurant, payment method
+  (Paytm/UPI/Card/COD), amount, status aur date/time ke saath.
+  API: `GET /api/transactions` (login required, sirf apni history).
+  Sab payment **DEMO** hai, real paisa kabhi nahi katega.
+- **Cancel order:** Tracking aur Order history me saaf **✖ Cancel order**
+  button hai (placed/accepted order par). Cancel ke baad status
+  **CANCELLED** dikhta hai, DEMO transaction **refunded** mark ho jata hai,
+  aur dobara cancel block hota hai. Chat me **"cancel my order"** bolne se
+  bhi cancel ho jata hai.
+- **High-value order (₹2,000 se upar, jaise ₹3,000 ki dish/order):**
+  Genie pehle saaf English me extra confirmation mangta hai —
+  bina confirm order **nahi** banta. Payment page par dobara Pay dabana
+  hi confirmation hai; chat/MCP me dusri baar confirm karna padta hai
+  (`HIGH_VALUE_CONFIRMATION_REQUIRED`, server-side guardrail).
 
 ## Deploy (Render)
 `render.yaml` is included: New → Blueprint → this repo. Set `TWIGGY_SECRET`
