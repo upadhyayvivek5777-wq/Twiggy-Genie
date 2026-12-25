@@ -7,7 +7,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-25.22';
+const VERSION='2026-12-25.23';
 
 const app=express();
 app.disable('x-powered-by');
@@ -95,6 +95,10 @@ app.get('/api/orders/:id',auth,wrap(req=>C.getOrderDetail(req.user,req.params.id
 app.delete('/api/orders/:id',auth,wrap(req=>C.deleteOrder(req.user,req.params.id)));
 
 // MCP Streamable HTTP endpoint (JSON responses; notifications -> 202)
+app.use('/mcp',(req,res,next)=>{res.set({'Access-Control-Allow-Origin':'*',
+  'Access-Control-Allow-Methods':'POST,OPTIONS',
+  'Access-Control-Allow-Headers':'Content-Type,Authorization,Mcp-Session-Id,MCP-Protocol-Version',
+  'Access-Control-Expose-Headers':'Mcp-Session-Id'});next()});
 app.post('/mcp',auth,(req,res)=>{
   if(Array.isArray(req.body)){const outs=req.body.map(b=>handleMcp(req.user,b)).filter(Boolean);
     if(!outs.length)return res.status(202).end();return res.json(outs);}

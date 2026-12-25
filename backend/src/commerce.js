@@ -50,6 +50,7 @@ function normalizeProfile(p={}){
   const dietMap={any:'any',veg:'veg',jain:'jain',eggetarian:'eggetarian',nonveg:'nonveg',vegan:'vegan'};
   if(p.diet!=null&&!dietMap[rawDiet])throw err(400,'VALIDATION','Please choose a diet: veg, jain, eggetarian, nonveg, vegan or any.');
   const diet=dietMap[rawDiet]||'any';
+  if(typeof p.allergens==='string')p={...p,allergens:p.allergens.split(',').map(s=>s.trim()).filter(Boolean)};
   if(p.allergens!=null&&!Array.isArray(p.allergens))throw err(400,'VALIDATION','Allergies must be a list, for example: peanut, milk.');
   const SYN={peanuts:'peanut',groundnut:'peanut',dairy:'milk',lactose:'milk',eggs:'egg',wheat:'gluten',soya:'soy',nuts:'tree_nut','tree nuts':'tree_nut',treenut:'tree_nut','shell fish':'shellfish',prawn:'shellfish',shrimp:'shellfish'};
   const allergens=Array.isArray(p.allergens)?[...new Set(p.allergens.map(a=>{const k=String(a).toLowerCase().trim().replace(/[-_]/g,' ');return SYN[k]||k.replace(/ /g,'_')}).filter(Boolean))]:[];
@@ -208,8 +209,11 @@ function resetPassword(body={}){
 // A nested {profile:{...}} body is also accepted for internal callers.
 function evalToken(body={}){
   const p=body.profile||body;
-  const u=createUser({name:p.name||'Eval User',email:p.email||null,phone:p.phone||null,profile:p});
-  return{token:issueToken(u)};
+  // Contract: ALWAYS a fresh isolated user. Any email/phone in the body is
+  // ignored (never attached), so a repeat call can never fail on a duplicate
+  // or leak into an existing account's cart/orders.
+  const u=createUser({name:p.name||'Eval User',profile:p});
+  return{token:issueToken(u)}; // exact contract shape: {token}
 }
 function updateProfile(u,patch={}){
   const src=patch.profile||patch;const merged={...u.profile,...src};
@@ -225,7 +229,7 @@ function updateProfile(u,patch={}){
 function dishView(d){return{id:d.id,restaurantId:d.restaurantId,name:d.name,description:sanitizeText(d.description),
   pricePaise:d.pricePaise,veg:d.veg,vegan:d.vegan,jainFriendly:d.jainFriendly,containsEgg:d.containsEgg,containsMeat:d.containsMeat,allergens:d.allergens,spiceLevel:d.spiceLevel,
   rating:d.rating,available:d.available,category:d.category}}
-function restView(r){return{...r}}
+function restView(r){return{...r,description:sanitizeText(r.description)}} // merchant text sanitized
 function searchRestaurants({query='',cuisine='',vegOnly=false,area='',city='',maxDeliveryMins=null,minRating=null,maxPriceForTwoPaise=null,limit=20}={}){
   const q=String(query).toLowerCase();
   let out=restaurants.filter(r=>{
@@ -701,6 +705,9 @@ function setQty(u,{dishId,quantity}={}){
   const c=cartOf(u);const qty=Number(quantity);
   if(!Number.isInteger(qty)||qty<0)throw err(400,'VALIDATION','Quantity must be a whole number between 0 and 10.');
   if(!c.items.has(dishId))throw err(404,'NOT_IN_CART','This dish is not in your cart.');
+  if(qty>(c.items.get(dishId)||0)){const d=dishById.get(dishId);const rest=d?restById.get(d.restaurantId):null;
+    if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${rest.name} is closed and cannot take orders.`,{restaurantId:rest.id});
+    if(d)guardDish(u,d);} // increasing qty re-checks current diet/allergy rules
   if(qty<=0)c.items.delete(dishId);else if(qty>10)throw err(422,'QUANTITY_LIMIT','You can order at most 10 of one dish.');
   else c.items.set(dishId,qty);
   if(c.items.size===0)c.restaurantId=null;
@@ -719,6 +726,7 @@ function previewOrder(u,opts={}){
   const r=restById.get(cart.restaurantId);
   if(!r.isOpen)throw err(422,'RESTAURANT_CLOSED',
     `${r.name} is closed and cannot take orders.`,{restaurantId:r.id});
+  for(const i of cart.items)guardDish(u,dishById.get(i.dishId)); // profile may have changed after adding
   if(cart.subtotalPaise<r.minOrderPaise)throw err(422,'MIN_ORDER_NOT_MET',
     `Minimum order for ${r.name} is ₹${r.minOrderPaise/100}; cart subtotal is ₹${cart.subtotalPaise/100}. Add a little more.`,
     {minOrderPaise:r.minOrderPaise,subtotalPaise:cart.subtotalPaise});
@@ -918,7 +926,7 @@ function trackOrder(u,orderId){
   return{orderId:o.id,status:o.status,statusCode:STATUS_CODE[o.status]||o.status.toUpperCase(),statusLabel:STATUS_LABEL[o.status]||o.status,
     restaurantName:o.restaurantName,totalPaise:o.totalPaise,etaMins:o.etaMins,address:o.address||null,
     payment:o.payment||null,progressPercent:o.status==='cancelled'?0:Math.round(idx/(LIFECYCLE.length-1)*100),
-    stages:LIFECYCLE.map(st=>({status:st,label:STATUS_LABEL[st],
+    stages:LIFECYCLE.map(st=>({status:st,statusCode:STATUS_CODE[st],label:STATUS_LABEL[st],
       done:idx>=LIFECYCLE.indexOf(st),at:(o.history.find(h=>h.status===st)||{}).at||null})),
     history:o.history,placedAt:o.placedAt,updatedAt:o.updatedAt};
 }

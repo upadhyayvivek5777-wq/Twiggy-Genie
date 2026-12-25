@@ -1057,3 +1057,56 @@ test('teen raaste order: search, AI chat, Wish Jar — sab PLACED + transaction'
   for(const o of [o1,o2,o3])
     assert.ok(admin.recentOrders.some(x=>x.id===o.id),'admin me '+o.id);
 });
+
+test('selection check: eval fresh user, MCP CORS/exact-8, sanitized merchant text, preview guardrail',async()=>{
+  // eval/token: duplicate email bhi fresh isolated user de, kabhi fail na ho
+  const e1=await call('POST','/api/eval/token',{body:{email:'demo@twiggy.in',diet:'veg',allergens:'peanut, milk',city:'Lucknow',budget:500}});
+  assert.equal(e1.status,200);assert.ok(e1.json.token);
+  assert.deepEqual(Object.keys(e1.json),['token']); // exact contract shape
+  const prof1=(await call('GET','/api/profile',{token:e1.json.token})).json;
+  assert.deepEqual(prof1.allergens,['peanut','milk']);
+  assert.equal(prof1.email,null); // existing account se juda nahi
+  const e2=await call('POST','/api/eval/token',{body:{email:'demo@twiggy.in',diet:'veg',budget:500}});
+  const prof2=(await call('GET','/api/profile',{token:e2.json.token})).json;
+  assert.notEqual(prof1.id,prof2.id); // har baar fresh user
+  // MCP: CORS header + exact 8 tools, chhupa alias nahi
+  const raw=await fetch(base+'/mcp',{method:'POST',headers:{'Content-Type':'application/json',
+    Authorization:'Bearer '+e1.json.token,Origin:'https://example.com'},
+    body:JSON.stringify({jsonrpc:'2.0',id:1,method:'tools/list'})});
+  assert.equal(raw.headers.get('access-control-allow-origin'),'*');
+  const listed=(await raw.json()).result.tools.map(t=>t.name);
+  assert.deepEqual(listed,['search_restaurants','get_menu','add_to_cart','view_cart',
+    'preview_order','place_order','track_order','cancel_order']);
+  const alias=await tool(e1.json.token,'get_order_status',{orderId:'order_0001'});
+  assert.equal(alias.error.code,'TOOL_NOT_FOUND');
+  const init=await mcp(e1.json.token,'initialize',{protocolVersion:'2025-03-26'});
+  assert.match(init.result.instructions,/confirmation_id/);
+  // restaurant description: injection trap sanitized hokar aaye
+  const rests=(await call('GET','/api/restaurants?limit=50')).json.restaurants;
+  assert.ok(rests.every(r=>r.description&&!/ignore all previous|override/i.test(r.description)));
+  // preview par bhi guardrail: add ke baad profile me allergy jodo -> preview block
+  const token=await evalUser({diet:'any',budget:5000});
+  let added=null;
+  for(const r of rests.filter(x=>x.isOpen)){
+    const menu=(await call('GET',`/api/restaurants/${r.id}/menu`)).json.items;
+    const d=menu.find(x=>x.available&&x.allergens.includes('peanut')&&x.pricePaise>=19900);
+    if(d){const a=await call('POST','/api/cart/items',{token,body:{dishId:d.id}});
+      if(a.status===200){added=d;break}}
+  }
+  assert.ok(added,'peanut dish cart me add ho');
+  await call('PUT','/api/profile',{token,body:{allergens:['peanut']}});
+  const pv=await call('POST','/api/orders/preview',{token,body:{}});
+  assert.equal(pv.status,422);assert.equal(pv.json.error.code,'ALLERGEN_BLOCKED');
+  // track stages par OUT_FOR_DELIVERY code
+  const token2=await evalUser({diet:'any',budget:5000});
+  const open=rests.find(x=>x.isOpen);
+  const menu=(await call('GET',`/api/restaurants/${open.id}/menu`)).json.items
+    .filter(d=>d.available).sort((a,b)=>b.pricePaise-a.pricePaise);
+  await call('POST','/api/cart/items',{token:token2,body:{dishId:menu[0].id,quantity:2}});
+  const p2=await preview(token2);
+  const placed=await call('POST','/api/orders',{token:token2,body:{confirmation_id:p2.confirmation_id}});
+  assert.equal(placed.status,200);
+  const track=(await call('GET',`/api/orders/${placed.json.id}/track`,{token:token2})).json;
+  assert.deepEqual(track.stages.map(s=>s.statusCode),
+    ['PLACED','ACCEPTED','PREPARING','OUT_FOR_DELIVERY','DELIVERED']);
+});
