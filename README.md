@@ -28,7 +28,7 @@ aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
 ```bash
 cd backend
 npm install        # sirf pehli baar
-npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.3 wali line dekho)
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.4 wali line dekho)
 ```
 
 **Terminal 2 — Frontend:**

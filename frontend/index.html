@@ -28,6 +28,15 @@ aside{display:grid;gap:16px;min-width:0;align-content:start}
 .card>h2{margin-bottom:6px}.card>.help{margin:0 0 10px;font-size:13px}
 .subhead{margin:20px 0 4px;padding-top:16px;border-top:1px solid rgba(255,255,255,.09);font-size:15px}
 .order-note{margin-top:10px}
+.hero{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.hero-tile{border-radius:16px;padding:16px 10px;text-align:center;font-weight:800;font-size:14px;border:1px solid rgba(255,255,255,.12)}
+.hero-tile .big{display:block;font-size:38px;margin-bottom:6px}
+.h1t{background:linear-gradient(145deg,#5b2a00,#2a1600)}.h2t{background:linear-gradient(145deg,#123d24,#0a2114)}
+.h3t{background:linear-gradient(145deg,#3d1230,#210a1a)}.h4t{background:linear-gradient(145deg,#12303d,#0a1c24)}
+.steps{display:grid;gap:8px;margin-top:10px}.step{display:flex;gap:10px;align-items:flex-start;background:var(--surface3);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;font-size:14px}
+.step b{color:#ffd9b8}.num{flex:0 0 auto;width:26px;height:26px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:900}
+.voice-hint{margin-top:8px;color:var(--mut);font-size:13px}
+@media(max-width:640px){.hero{grid-template-columns:repeat(2,1fr)}}
 .card{background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--surface);
  border:1px solid rgba(255,255,255,.1);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
 .chat-card{position:sticky;top:92px;padding:18px}
@@ -123,6 +132,13 @@ code{color:#ffc98a;overflow-wrap:anywhere}
  <button type="button" class="ghost hidden" id="logoutBtn" onclick="logout()">Logout</button>
 </header>
 <main>
+<div>
+<div class="hero" aria-label="Khana categories">
+ <div class="hero-tile h1t"><span class="big">🍛</span>Biryani</div>
+ <div class="hero-tile h2t"><span class="big">🥗</span>Pure Veg</div>
+ <div class="hero-tile h3t"><span class="big">🍕</span>Pizza</div>
+ <div class="hero-tile h4t"><span class="big">🍜</span>Chinese</div>
+</div>
 <section class="card chat-card" aria-labelledby="chat-title">
  <div class="section-head"><div><div class="eyebrow">Genie chat</div><h2 id="chat-title">Kya khana hai?</h2></div>
  <span class="mut small">Confirmation ke bina order nahi</span></div>
@@ -134,8 +150,20 @@ code{color:#ffc98a;overflow-wrap:anywhere}
   <input id="msg" placeholder='Bolo: "biryani chahiye"' autocomplete="off">
   <button id="sendBtn">Send</button>
  </form>
+<p class="voice-hint">🎤 Mic dabao aur bolo: “biryani chahiye” — bol ke bhi order hoga. 🔊 Voice reply ON karo to Genie bol ke jawab dega.</p>
 </section>
+</div>
 <aside>
+ <section class="card" aria-labelledby="guide-title"><h2 id="guide-title">👀 Kaise kaam karega? Login se order tak</h2>
+  <div class="steps">
+   <div class="step"><span class="num">1</span><span><b>Pehla step — login karo:</b> right side neeche <b>🔐 Account</b> card me jao. <b>Continue with Google</b> dabao, ya email + password likh kar <b>Login karo</b> dabao. Demo: demo@twiggy.in / demo1234. Naya account hai to Sign up tab, password bhool gaye to Forgot password tab.</span></div>
+   <div class="step"><span class="num">2</span><span><b>Upar naam dikhega</b> — Guest ki jagah tumhara naam aur email, saath me Logout button.</span></div>
+   <div class="step"><span class="num">3</span><span><b>Chat me khana bolo</b> — “biryani chahiye” likho ya mic se bolo, restaurant ki list ayegi.</span></div>
+   <div class="step"><span class="num">4</span><span><b>Restaurant dabao</b> — menu khulega, dish dabao to cart me add hoga.</span></div>
+   <div class="step"><span class="num">5</span><span><b>Cart check karke Checkout</b> — bill dikhega, “yes” bolo tabhi order hoga.</span></div>
+   <div class="step"><span class="num">6</span><span><b>Live tracking dikhega</b> — order kahan pahuncha, step by step.</span></div>
+  </div>
+  <p class="mut small">Login bina bhi chat chalega (Guest). Login karne se profile, address, purane order aur “mera usual” yaad rahega.</p></section>
  <section class="card" aria-labelledby="cart-title"><h2 id="cart-title">🛒 Cart — tumhara khana</h2><p class="help">Items check karo, phir checkout karo.</p><div id="cart"><p class="empty">Cart empty hai. Chat me dish bolo.</p></div>
   <label for="coupon">Coupon code</label>
   <div class="inline-field"><input id="coupon" placeholder="GENIE10">
@@ -250,6 +278,12 @@ const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const chat=document.getElementById('chat'),cartEl=document.getElementById('cart');
 const inr=p=>'₹'+(p/100).toFixed(p%100?2:0);
 const $=id=>document.getElementById(id);
+const foodEmoji=t=>{t=String(t||'').toLowerCase();
+ if(/biryani|rice|pulao/.test(t))return '🍛'; if(/pizza/.test(t))return '🍕';
+ if(/burger/.test(t))return '🍔'; if(/chinese|noodle|momo|hakka/.test(t))return '🍜';
+ if(/south|dosa|idli/.test(t))return '🥞'; if(/dessert|sweet|ice/.test(t))return '🍨';
+ if(/paneer|veg|salad/.test(t))return '🥗'; if(/chicken|kebab|tandoor/.test(t))return '🍗';
+ return '🍽️'};
 function add(cls,text){const d=document.createElement('div');d.className=cls;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight;return d}
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}});
  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||'Request failed');return j}
@@ -326,13 +360,13 @@ async function send(text){if(busy)return;busy=true;$('sendBtn').disabled=true;tr
    else if(ev==='tracking')renderTrack(data.tracking);
    else if(ev==='group')renderGroup(data.group);
    else if(ev==='suggestions'){data.suggestions.forEach(dish=>{const d=document.createElement('div');d.className='rest';d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Add '+dish.name+' to cart');
-     d.textContent=`${dish.veg?'🟢':'🔴'} ${dish.name} — ${inr(dish.pricePaise)} · ${dish.restaurantName} · ${dish.why}`;
+     d.textContent=`${foodEmoji(dish.name)} ${dish.veg?'🟢':'🔴'} ${dish.name} — ${inr(dish.pricePaise)} · ${dish.restaurantName} · ${dish.why}`;
      d.onclick=()=>send('add '+dish.id);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('add '+dish.id)}};chat.insertBefore(d,bubble)})}
    else if(ev==='restaurants'){data.restaurants.forEach(r=>{const d=document.createElement('div');d.className='rest';d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Open menu for '+r.name);
-     d.textContent=`${r.name} · ${r.cuisines.join(', ')} · ${r.area} · ★${r.rating} · ${r.deliveryTimeMins} min${r.isOpen?'':' · CLOSED'}`;
+     d.textContent=`${foodEmoji(r.cuisines.join(' ')+' '+r.name)} ${r.name} · ${r.cuisines.join(', ')} · ${r.area} · ★${r.rating} · ${r.deliveryTimeMins} min${r.isOpen?'':' · CLOSED'}`;
      d.onclick=()=>send('menu '+r.id);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('menu '+r.id)}};chat.insertBefore(d,bubble)})}
    else if(ev==='menu'){data.items.slice(0,8).forEach(dish=>{const d=document.createElement('div');d.className='rest';d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Add '+dish.name+' to cart');
-     d.textContent=`${dish.veg?'🟢':'🔴'} ${dish.name} — ${inr(dish.pricePaise)}${dish.allergens.length?' · allergens: '+dish.allergens.join(','):''}`;
+     d.textContent=`${foodEmoji(dish.name)} ${dish.veg?'🟢':'🔴'} ${dish.name} — ${inr(dish.pricePaise)}${dish.allergens.length?' · allergens: '+dish.allergens.join(','):''}`;
      d.onclick=()=>send('add '+dish.name.toLowerCase());d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('add '+dish.name.toLowerCase())}};chat.insertBefore(d,bubble)})}
   }}
  if(speak&&full&&'speechSynthesis'in window){speechSynthesis.cancel();
