@@ -88,9 +88,9 @@ None of those change the tool contracts or guardrail semantics.
 - **Address book** lives on the user; preview uses the chosen/default address.
   **Metrics** are in-process counters (guardrail blocks, orders, revenue) —
   enough for a demo health view; production would export to a metrics system.
-- Trade-off kept throughout: deterministic seed + one JSON data file for a
-  zero-config, reproducible demo that survives restarts; the commerce core is
-  the only file a real DB/payment/email integration would touch.
+- Trade-off kept throughout: deterministic seed + optional MongoDB
+  (`MONGODB_URI` in `backend/.env`, one state document) with a JSON data-file
+  fallback for a zero-config demo that survives restarts either way.
   Diagram: `docs/architecture.svg`.
 
 ## App pages, signature features & money safety (v2026-12-25.17)

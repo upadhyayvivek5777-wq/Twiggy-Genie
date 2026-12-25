@@ -16,7 +16,7 @@ cd backend
 npm install
 npm run dev
 ```
-Check: `Version: 2026-12-26.3` at http://127.0.0.1:3000
+Check: `Version: 2026-12-26.4` at http://127.0.0.1:3000
 
 Terminal 2 — frontend:
 ```bash
@@ -52,6 +52,20 @@ Demo mobile OTP number: `9876543210` (demo code shows on screen, no real SMS)
 - Voice and Hinglish chat.
 - Profile with diet, allergies, budget and city.
 
+## MongoDB (optional)
+
+Bina MongoDB bhi app chalega — data file me save hoga.
+MongoDB connect karna ho to:
+
+1. MongoDB Atlas par free cluster banao, database user aur password banao.
+2. Atlas se connection link copy karo.
+3. `backend/.env.example` ko copy karke `backend/.env` banao.
+4. `.env` me apna link dalo: `MONGODB_URI=mongodb+srv://...`
+5. Backend dobara chalao. Line dikhegi: `Data: ✅ MongoDB connected`
+
+Asli link chat me ya GitHub par kabhi mat dalo. `.env` gitignore me hai.
+Link galat ho to app rukega nahi, file data mode chalega.
+
 ## Test
 
 ```bash
@@ -60,7 +74,7 @@ npm test
 npm run eval
 ```
 
-Current: **40/40 tests pass, 78/78 evals pass.**
+Current: **41/41 tests pass, 78/78 evals pass.**
 
 ## Get a test token
 
@@ -105,7 +119,7 @@ evals/      Eval report
 
 ## Honest limits
 
-- Your account, cart, orders and demo transactions are saved in `backend/data/` on this computer, so a restart does not clear them. Delete that folder to start fresh.
+- Your account, cart, orders and demo transactions are saved in MongoDB if `MONGODB_URI` is set in `backend/.env`, otherwise in `backend/data/` on this computer. A restart does not clear them.
 - Payment, OTP and forgot-password email are DEMO.
 - Google login needs the site address added in Google Cloud.
 

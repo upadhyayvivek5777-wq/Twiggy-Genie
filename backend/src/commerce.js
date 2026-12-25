@@ -4,6 +4,9 @@ const fs=require('fs');
 const path=require('path');
 const {seed}=require('./seed');
 const {err,istNow,sanitizeText}=require('./util');
+const {loadEnvFile}=require('./env');
+const {createMongoStore}=require('./mongoStore');
+loadEnvFile(); // backend/.env (ho to) — MONGODB_URI yahi se aata hai
 
 let SECRET=process.env.TWIGGY_SECRET||crypto.randomBytes(32).toString('hex'); // persisted with data file below unless env sets it
 const {restaurants,dishes}=seed();
@@ -23,10 +26,11 @@ const payments=new Map(); // id -> DEMO payment record (no real money)
 const groups=new Map(); // code -> group order
 const metrics={guardrailBlocks:0,ordersPlaced:0,chatOrders:0,couponsApplied:0,groupOrders:0};
 
-// ---------- file persistence (data restart par bhi bacha rahe) ----------
-// Users, profile, carts, orders, DEMO transactions aur groups ek JSON file
-// me save hote hain: backend/data/twiggy-data.json (git me nahi jata).
-// Har save atomic hai: pehle temp file, fir rename — aadhi file kabhi nahi.
+// ---------- data save: MongoDB (optional) + file fallback ----------
+// Users, profile, carts, orders, DEMO transactions aur groups save hote hain.
+// backend/.env me MONGODB_URI ho to MongoDB me save hota hai; na ho ya
+// connect fail ho to file me: backend/data/twiggy-data.json (git me nahi jata).
+// File save atomic hai: pehle temp file, fir rename — aadhi file kabhi nahi.
 // OTP, reset token aur bill confirmation jaan-bujh kar save NAHI hote
 // (short-lived hain, restart par dobara banna hi safe hai).
 // Test/eval apni alag temp file dete hain: TWIGGY_DATA_FILE=<path>
@@ -34,34 +38,32 @@ const metrics={guardrailBlocks:0,ordersPlaced:0,chatOrders:0,couponsApplied:0,gr
 const DATA_FILE=process.env.TWIGGY_DATA_FILE==='off'?null
   :(process.env.TWIGGY_DATA_FILE?path.resolve(process.env.TWIGGY_DATA_FILE)
     :path.join(__dirname,'..','data','twiggy-data.json'));
-let dataLoaded=false;
+let dataLoaded=false,mongoStore=null,mongoConnected=false;
+function snapshot(){
+  return{version:1,savedAt:istNow(),
+    secret:process.env.TWIGGY_SECRET?undefined:SECRET,
+    seq:{userSeq,orderSeq,addrSeq,paymentSeq},metrics:{...metrics},
+    users:[...users.values()],
+    carts:[...carts.entries()].map(([userId,c])=>({userId,restaurantId:c.restaurantId,
+      couponCode:c.couponCode||null,items:[...c.items.entries()]})),
+    orders:[...orders.values()],payments:[...payments.values()],
+    groups:[...groups.values()].map(g=>({...g,members:[...g.members.entries()],
+      items:[...g.items.entries()]}))};
+}
 function persist(){
+  const data=snapshot();
+  if(mongoStore&&mongoConnected)mongoStore.save(data); // queue me, rukta nahi
   if(!DATA_FILE)return;
   try{
-    const data={version:1,savedAt:istNow(),
-      secret:process.env.TWIGGY_SECRET?undefined:SECRET,
-      seq:{userSeq,orderSeq,addrSeq,paymentSeq},metrics,
-      users:[...users.values()],
-      carts:[...carts.entries()].map(([userId,c])=>({userId,restaurantId:c.restaurantId,
-        couponCode:c.couponCode||null,items:[...c.items.entries()]})),
-      orders:[...orders.values()],payments:[...payments.values()],
-      groups:[...groups.values()].map(g=>({...g,members:[...g.members.entries()],
-        items:[...g.items.entries()]}))};
     fs.mkdirSync(path.dirname(DATA_FILE),{recursive:true});
     const tmp=DATA_FILE+'.tmp-'+process.pid+'-'+crypto.randomBytes(4).toString('hex');
     fs.writeFileSync(tmp,JSON.stringify(data),{mode:0o600});
     fs.renameSync(tmp,DATA_FILE); // atomic: purani ya nayi file, aadhi kabhi nahi
   }catch(e){console.error('Twiggy data save failed:',e.message)}
 }
-function loadData(){
-  if(!DATA_FILE||dataLoaded)return;dataLoaded=true;
-  let raw;try{raw=fs.readFileSync(DATA_FILE,'utf8')}catch{return} // pehli baar: file nahi hai
-  let data;try{data=JSON.parse(raw)}catch(e){
-    const bad=DATA_FILE+'.corrupt-'+Date.now();
-    try{fs.renameSync(DATA_FILE,bad)}catch{}
-    console.error('Twiggy data file kharab thi, alag rakh di:',bad);
-    return;
-  }
+function applyData(data){
+  users.clear();byEmail.clear();byGoogleId.clear();byPhone.clear();
+  carts.clear();orders.clear();payments.clear();groups.clear();
   if(data.secret&&!process.env.TWIGGY_SECRET)SECRET=data.secret; // login token restart ke baad bhi chale
   for(const u of data.users||[]){users.set(u.id,u);
     if(u.email)byEmail.set(u.email,u.id);
@@ -86,7 +88,44 @@ function loadData(){
   for(const u of users.values())addrSeq=Math.max(addrSeq,
     maxSeq((u.addresses||[]).map(a=>a.id),'addr_'));
 }
+function loadData(){
+  if(!DATA_FILE||dataLoaded)return;dataLoaded=true;
+  let raw;try{raw=fs.readFileSync(DATA_FILE,'utf8')}catch{return} // pehli baar: file nahi hai
+  let data;try{data=JSON.parse(raw)}catch(e){
+    const bad=DATA_FILE+'.corrupt-'+Date.now();
+    try{fs.renameSync(DATA_FILE,bad)}catch{}
+    console.error('Twiggy data file kharab thi, alag rakh di:',bad);
+    return;
+  }
+  applyData(data);
+}
 loadData();
+// Server start par ek baar: MONGODB_URI ho to MongoDB connect + data load.
+// MongoDB me data ho to wahi chalega; khali ho to file wala data wahan save
+// ho jayega. Connect fail ho to file mode — app rukta nahi.
+async function initPersistence({uri=process.env.MONGODB_URI,clientFactory}={}){
+  if(!uri)return{mode:DATA_FILE?'file':'memory',mongoConnected:false};
+  try{
+    mongoStore=createMongoStore({uri,clientFactory});
+    await mongoStore.init();
+    mongoConnected=true;
+    const data=await mongoStore.load();
+    if(data&&Array.isArray(data.users)&&data.users.length){applyData(data);
+      if(!byEmail.has('demo@twiggy.in'))try{createUser({name:'Demo User',email:'demo@twiggy.in',phone:'9876543210',phoneVerified:true,password:'demo1234',
+        profile:{diet:'veg',allergens:['peanut'],city:'Lucknow',budget:1000,address:'Hazratganj, Lucknow'}})}catch(e){}}
+    else await mongoStore.save(snapshot());
+    return{mode:'mongodb',mongoConnected:true};
+  }catch(e){
+    mongoConnected=false;mongoStore=null;
+    console.error('Twiggy MongoDB connect nahi hua, file data mode chalega:',e.message);
+    return{mode:DATA_FILE?'file':'memory',mongoConnected:false,error:e.message};
+  }
+}
+async function flushPersistence(){if(mongoStore)await mongoStore.flush()}
+async function closePersistence(){if(mongoStore)await mongoStore.close();mongoConnected=false}
+function persistenceInfo(){
+  return{mode:mongoConnected?'mongodb':(DATA_FILE?'file':'memory'),mongoConnected};}
+
 const COUPONS={
  GENIE10:{code:'GENIE10',description:'10% off up to ₹150',type:'percent',percent:10,capPaise:15000,minSubtotalPaise:19900},
  FIRST50:{code:'FIRST50',description:'50% off up to ₹120',type:'percent',percent:50,capPaise:12000,minSubtotalPaise:14900},
@@ -1098,7 +1137,11 @@ function maskEmail(e){if(!e)return 'guest';const[a,b]=e.split('@');return (a.sli
 function adminOverview(u){
   if(!u.email&&!u.phoneVerified)throw err(403,'ADMIN_LOGIN_REQUIRED','Please log in first to open the Admin dashboard.');
   const os=[...orders.values()].sort((a,b)=>b.id.localeCompare(a.id));
+  const info=persistenceInfo();
   return{demo:true,note:'DEMO admin dashboard — demo data only, not real business data.',
+    dataMode:{mode:info.mode,mongoConnected:info.mongoConnected,
+      label:info.mongoConnected?'MongoDB connected':'File data mode',
+      users:users.size,orders:orders.size,transactions:payments.size,carts:carts.size},
     metrics:metricsView(),
     recentOrders:os.slice(0,10).map(o=>({id:o.id,restaurantName:o.restaurantName,totalPaise:o.totalPaise,
       status:o.status,placedAt:o.placedAt,payment:o.payment?o.payment.provider:'Mock (chat/MCP)'})),
@@ -1118,5 +1161,6 @@ try{createUser({name:'Demo User',email:'demo@twiggy.in',phone:'9876543210',phone
 module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,requestOtp,verifyOtp,normalizePhone,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
   searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,wishJar,moodThali,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
   previewOrder,placeOrder,payDemo,adminOverview,aiCartCheck,listTransactions,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
+  initPersistence,flushPersistence,closePersistence,persistenceInfo,
   stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size,
-    dataSaved:!!DATA_FILE,persistence:DATA_FILE?'file':'memory'})};
+    dataSaved:!!DATA_FILE||mongoConnected,persistence:persistenceInfo().mode,mongoConnected})};

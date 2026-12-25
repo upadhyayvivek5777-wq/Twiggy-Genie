@@ -1334,8 +1334,9 @@ async function payNow(){
  }finally{paying=false}}
 async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin/overview');
   $('adminNote').textContent=a.note;const m=a.metrics;
+  const dm=a.dataMode||{};
   $('adminBox').innerHTML='<div class="stat-grid">'
-  +[['👥 Users',m.users],['🧾 Orders',m.orders],['💰 Revenue (demo)',inr(m.revenuePaise)],
+  +[['💾 Data save',dm.mongoConnected?'MongoDB ✅':'File 📁'],['👥 Users',m.users],['🧾 Orders',m.orders],['💳 Transactions',dm.transactions??0],['💰 Revenue (demo)',inr(m.revenuePaise)],
     ['🍽 Restaurants',m.restaurants],['🛡 Guardrail blocks',m.guardrailBlocks],['👥 Groups',m.groups]]
     .map(([k,v])=>'<div class="stat"><b>'+v+'</b>'+k+'</div>').join('')+'</div>'
   +'<h3 class="subhead">🧾 Recent orders</h3>'

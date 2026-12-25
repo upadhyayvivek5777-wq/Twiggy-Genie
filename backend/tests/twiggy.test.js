@@ -1148,7 +1148,7 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.3');
+  assert.equal(health.json.version,'2026-12-26.4');
 });
 
 test('payment highlighted simple: pay button band nahi, selected method saaf (TC-56)',async()=>{
@@ -1161,7 +1161,7 @@ test('payment highlighted simple: pay button band nahi, selected method saaf (TC
   assert.ok(html.includes('setPayNote')&&html.includes('Processing demo payment'),'loading + note');
   assert.ok(html.includes('syncPayMethods'),'method sync');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.3');
+  assert.equal(health.json.version,'2026-12-26.4');
 });
 
 test('data save: server restart ke baad login, order, transaction, cart, profile bacha rahe (TC-57)',async()=>{
@@ -1216,7 +1216,7 @@ test('data save: server restart ke baad login, order, transaction, cart, profile
     await new Promise(res=>srv.child.on('exit',res));
     srv=await startServer();
     const health=await req(srv.base,'GET','/api/health');
-    assert.equal(health.json.version,'2026-12-26.3');
+    assert.equal(health.json.version,'2026-12-26.4');
     assert.equal(health.json.dataSaved,true);
     // purana token bhi chale (secret file me save hai)
     r=await req(srv.base,'GET','/api/profile',{token});
@@ -1236,4 +1236,47 @@ test('data save: server restart ke baad login, order, transaction, cart, profile
     srv.child.kill('SIGTERM');
     try{fs.unlinkSync(dataFile)}catch{}
   }
+});
+
+test('MongoDB optional: mock connect/save/load + .env parse + file fallback (TC-58)',async()=>{
+  const fs=require('node:fs'),path=require('node:path');
+  const {parseEnv}=require('../src/env');
+  const {createMongoStore}=require('../src/mongoStore');
+  const C=require('../src/commerce');
+  // .env parse: comment, quotes, khali line
+  assert.deepEqual(parseEnv('# comment\nMONGODB_URI="mongodb+srv://x/y"\n\nPORT=3000\n'),
+    {MONGODB_URI:'mongodb+srv://x/y',PORT:'3000'});
+  // .env.example hai, asli link nahi; .env gitignore me hai
+  const example=fs.readFileSync(path.join(__dirname,'..','.env.example'),'utf8');
+  assert.ok(example.includes('MONGODB_URI=mongodb+srv://USERNAME:PASSWORD@'));
+  const ignore=fs.readFileSync(path.join(__dirname,'..','..','.gitignore'),'utf8');
+  assert.ok(ignore.includes('backend/.env'));
+  // Mock MongoDB client — asli credential nahi
+  let doc=null;
+  const fakeClient={connect:async()=>{},close:async()=>{},
+    db:()=>({command:async()=>({ok:1}),collection:()=>({
+      findOne:async()=>doc,
+      replaceOne:async(_f,replacement)=>{doc=replacement;return{acknowledged:true}}})})};
+  const store=createMongoStore({uri:'mongodb://mock',clientFactory:()=>fakeClient});
+  await store.init();assert.equal(store.connected,true);
+  await store.save({users:[{id:'user_1'}],orders:[{id:'order_1'}]});
+  const loaded=await store.load();
+  assert.equal(loaded.users[0].id,'user_1');assert.equal(loaded.orders[0].id,'order_1');
+  await store.close();assert.equal(store.connected,false);
+  // Bina URI: file fallback, app rukta nahi
+  const info=await C.initPersistence({uri:''});
+  assert.equal(info.mongoConnected,false);assert.equal(info.mode,'file');
+  const health=await call('GET','/api/health');
+  assert.equal(health.json.version,'2026-12-26.4');
+  assert.equal(health.json.persistence,'file');
+  assert.equal(health.json.mongoConnected,false);
+  // Admin overview: data mode + users/orders count saaf dikhe
+  const login=await call('POST','/api/auth/login',{body:{email:'demo@twiggy.in',password:'demo1234'}});
+  const admin=await call('GET','/api/admin/overview',{token:login.json.token});
+  assert.equal(admin.status,200);
+  assert.equal(admin.json.dataMode.mode,'file');
+  assert.equal(admin.json.dataMode.label,'File data mode');
+  assert.ok(admin.json.dataMode.users>=1);
+  assert.ok(admin.json.dataMode.orders>=1);
+  assert.ok(admin.json.dataMode.transactions>=0);
 });
