@@ -239,63 +239,71 @@ body{padding-bottom:96px}
 .profile-row b{color:#b85c00}
 @media(max-width:760px){.stepper{display:none}header .sub{display:none}}
 @media print{.bottom-nav,#splash{display:none!important}body{padding-bottom:0}}
-/* ===== Marketplace app design: pink theme, search, circles, banner, grid ===== */
-:root{--acc:#f43397;--acc-hover:#ff5cad;--acc-ink:#ffffff;--pink:#f43397;--pink-dark:#c2187a;
- --line:#f6d7e8;--mut:#7a6472;--focus:#f43397;--shadow:0 12px 30px rgba(244,51,151,.10)}
-body{background:linear-gradient(180deg,#fff0f7,#ffffff 340px);color:#2b1a24}
-h1{background:linear-gradient(90deg,#c2187a,#f43397 60%,#7b2ff7);-webkit-background-clip:text;background-clip:text}
-header{background:rgba(255,255,255,.96);border-bottom:1px solid #f6d7e8;padding-bottom:10px}
-.logo{background:linear-gradient(145deg,#ff5cad,#f43397);box-shadow:0 10px 26px rgba(244,51,151,.30)}
-button{background:linear-gradient(145deg,#ff5cad,#f43397);color:#fff;box-shadow:0 8px 20px rgba(244,51,151,.22)}
-button.ghost{background:#fff;color:#c2187a;border:1px solid #f6c3dd}
-button.ghost:hover:not(:disabled){border-color:#f43397;color:#c2187a}
-.card{border:1px solid #f6d7e8;border-radius:16px}
-input,select{border-color:#efc4da}input:focus,select:focus{border-color:#f43397;box-shadow:0 0 0 3px rgba(244,51,151,.15)}
-.chip{border-color:#f6c3dd;color:#8a2a5e}.chip:hover{border-color:#f43397;color:#c2187a}
-.stepper button{border-color:#f6d7e8}.stepper button.active{background:linear-gradient(145deg,#ff5cad,#f43397);color:#fff}
-.bottom-nav{border-color:#f6d7e8;box-shadow:0 18px 44px rgba(194,24,122,.20)}
-.bottom-nav button.active{background:#ffe3f1;color:#c2187a}
-.nav-badge{background:#f43397}.bottom-nav button.active .nav-badge{background:#f43397;color:#fff}
-#splash{background:radial-gradient(700px 460px at 50% -10%,rgba(244,51,151,.30),transparent 65%),linear-gradient(165deg,#ffe3f1,#ffffff 60%)}
-#splash .splash-logo{background:linear-gradient(145deg,#ff5cad,#f43397);box-shadow:0 22px 48px rgba(244,51,151,.35)}
-#splash h2{background:linear-gradient(90deg,#c2187a,#f43397 60%,#7b2ff7);-webkit-background-clip:text;background-clip:text}
-.splash-bar{background:#ffd7ea}.splash-bar i{background:linear-gradient(90deg,#f43397,#7b2ff7)}
-.me{background:linear-gradient(145deg,#ff5cad,#f43397);color:#fff}
-.eyebrow{color:#c2187a}.note{color:#c2187a}code{color:#c2187a}
+/* ===== Quick-delivery app design: unique blue theme, search, circles, banner, grid ===== */
+:root{--acc:#0b6bff;--acc-hover:#35a7ff;--acc-ink:#ffffff;--blue:#0b6bff;--blue-dark:#0848b8;
+ --line:#d3e6ff;--mut:#5b6b82;--focus:#0b6bff;--shadow:0 12px 30px rgba(11,107,255,.10)}
+body{background:linear-gradient(180deg,#eaf4ff,#ffffff 340px);color:#10233f}
+h1{background:linear-gradient(90deg,#0848b8,#0b6bff 60%,#00c2a8);-webkit-background-clip:text;background-clip:text}
+header{background:rgba(255,255,255,.96);border-bottom:1px solid #d3e6ff;padding-bottom:10px}
+.logo{background:linear-gradient(145deg,#35a7ff,#0b6bff);box-shadow:0 10px 26px rgba(11,107,255,.30)}
+button{background:linear-gradient(145deg,#35a7ff,#0b6bff);color:#fff;box-shadow:0 8px 20px rgba(11,107,255,.22)}
+button.ghost{background:#fff;color:#0848b8;border:1px solid #bcd8ff}
+button.ghost:hover:not(:disabled){border-color:#0b6bff;color:#0848b8}
+.card{border:1px solid #d3e6ff;border-radius:16px}
+input,select{border-color:#a9ccff}input:focus,select:focus{border-color:#0b6bff;box-shadow:0 0 0 3px rgba(11,107,255,.15)}
+.chip{border-color:#bcd8ff;color:#24508f}.chip:hover{border-color:#0b6bff;color:#0848b8}
+.stepper button{border-color:#d3e6ff}.stepper button.active{background:linear-gradient(145deg,#35a7ff,#0b6bff);color:#fff}
+.bottom-nav{border-color:#d3e6ff;box-shadow:0 18px 44px rgba(8,72,184,.20)}
+.bottom-nav button.active{background:#e1efff;color:#0848b8}
+.nav-badge{background:#0b6bff}.bottom-nav button.active .nav-badge{background:#0b6bff;color:#fff}
+#splash{background:radial-gradient(700px 460px at 50% -10%,rgba(11,107,255,.30),transparent 65%),linear-gradient(165deg,#e1efff,#ffffff 60%)}
+#splash .splash-logo{background:linear-gradient(145deg,#35a7ff,#0b6bff);box-shadow:0 22px 48px rgba(11,107,255,.35)}
+#splash h2{background:linear-gradient(90deg,#0848b8,#0b6bff 60%,#00c2a8);-webkit-background-clip:text;background-clip:text}
+.splash-bar{background:#d9ecff}.splash-bar i{background:linear-gradient(90deg,#0b6bff,#00c2a8)}
+.me{background:linear-gradient(145deg,#35a7ff,#0b6bff);color:#fff}
+.eyebrow{color:#0848b8}.note{color:#0848b8}code{color:#0848b8}
 .top-search{flex:1 1 100%;display:flex;gap:8px;align-items:center}
-.top-search .search-box{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #efc4da;border-radius:999px;padding:0 6px 0 16px;min-height:48px}
-.top-search .search-box:focus-within{border-color:#f43397;box-shadow:0 0 0 3px rgba(244,51,151,.15)}
+.top-search .search-box{flex:1;display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #a9ccff;border-radius:999px;padding:0 6px 0 16px;min-height:48px}
+.top-search .search-box:focus-within{border-color:#0b6bff;box-shadow:0 0 0 3px rgba(11,107,255,.15)}
 .top-search input{border:0;box-shadow:none!important;min-height:44px;padding:8px 2px;background:transparent}
 .top-search .search-go{border-radius:999px;padding:10px 20px}
 .top-search .ai-go{border-radius:999px;white-space:nowrap}
 .cat-row{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scrollbar-width:none}
 .cat-row::-webkit-scrollbar{display:none}
-.cat{flex:0 0 auto;width:82px;background:none;border:0;box-shadow:none;color:#2b1a24;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:700}
-.cat .circle{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:34px;border:2px solid #ffd7ea;transition:transform .15s,box-shadow .15s}
-.cat:hover .circle{transform:translateY(-3px) scale(1.04);box-shadow:0 12px 24px rgba(244,51,151,.20)}
+.cat{flex:0 0 auto;width:82px;background:none;border:0;box-shadow:none;color:#10233f;padding:0;display:flex;flex-direction:column;align-items:center;gap:7px;font-size:13px;font-weight:700}
+.cat .circle{width:68px;height:68px;border-radius:20px;display:grid;place-items:center;font-size:34px;border:2px solid #cfe6ff;background:linear-gradient(160deg,#ffffff,#eaf4ff);transition:transform .15s,box-shadow .15s}
+.cat:hover .circle{transform:translateY(-3px) scale(1.04);box-shadow:0 12px 24px rgba(11,107,255,.20)}
 .offer-banner{width:100%;text-align:left;border-radius:18px;padding:20px 22px;color:#fff;border:0;
- background:linear-gradient(100deg,#c2187a,#f43397 55%,#7b2ff7);box-shadow:0 16px 36px rgba(194,24,122,.28);margin:2px 0 16px}
+ background:linear-gradient(100deg,#0848b8,#0b6bff 55%,#00c2a8);box-shadow:0 16px 36px rgba(8,72,184,.28);margin:2px 0 16px}
 .offer-banner b{font-size:clamp(19px,3vw,26px);display:block;letter-spacing:-.01em}
 .offer-banner span{font-size:14px;opacity:.95}
-.offer-banner .offer-chip{display:inline-block;margin-top:10px;background:#fff;color:#c2187a;font-weight:900;border-radius:999px;padding:5px 14px;font-size:13px}
+.offer-banner .offer-chip{display:inline-block;margin-top:10px;background:#fff;color:#0848b8;font-weight:900;border-radius:999px;padding:5px 14px;font-size:13px}
 .grid-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:4px 0 12px;flex-wrap:wrap}
 .grid-head h2{font-size:21px}
 .rest-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-bottom:18px}
-.rest-card{background:#fff;border:1px solid #f6d7e8;border-radius:16px;overflow:hidden;text-align:left;padding:0;color:#2b1a24;
- box-shadow:0 8px 22px rgba(194,24,122,.07);display:flex;flex-direction:column}
-.rest-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(194,24,122,.16)}
+.rest-card{background:#fff;border:1px solid #d3e6ff;border-radius:16px;overflow:hidden;text-align:left;padding:0;color:#10233f;
+ box-shadow:0 8px 22px rgba(8,72,184,.07);display:flex;flex-direction:column}
+.rest-card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(8,72,184,.16)}
 .rest-thumb{height:118px;display:grid;place-items:center;font-size:56px;position:relative}
 .rest-thumb .veg-badge{position:absolute;top:10px;left:10px;background:#1a9e4b;color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px}
-.rest-thumb .open-badge{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.94);color:#c2187a;font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px}
+.rest-thumb .open-badge{position:absolute;top:10px;right:10px;background:rgba(255,255,255,.94);color:#0848b8;font-size:11px;font-weight:900;border-radius:999px;padding:3px 10px}
 .rest-body{padding:13px 15px 15px;display:grid;gap:5px}
 .rest-name{font-weight:850;font-size:16px;line-height:1.25}
-.rest-meta{color:#7a6472;font-size:13px}
+.rest-meta{color:#5b6b82;font-size:13px}
 .rest-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;font-weight:700}
 .rating{background:#1a9e4b;color:#fff;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:900}
-.price-pink{color:#c2187a;font-weight:900}
+.price-blue{color:#0848b8;font-weight:900}
 @media(max-width:640px){.rest-grid{grid-template-columns:repeat(2,1fr);gap:10px}.rest-thumb{height:92px;font-size:44px}
  .top-search .ai-go{display:none}.cat{width:72px}.cat .circle{width:60px;height:60px;font-size:30px}}
 
+
+/* ===== Unique blue quick-delivery identity (own design, no copied brand) ===== */
+.fast-strip{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border-radius:16px;padding:13px 16px;margin:0 0 14px;color:#fff;
+ background:linear-gradient(100deg,#063a8f,#0b6bff 55%,#00c2a8);box-shadow:0 14px 32px rgba(11,107,255,.28)}
+.fast-strip b{font-size:17px}.fast-strip .eta-chip{background:#fff;color:#0848b8;font-weight:900;border-radius:999px;padding:4px 13px;font-size:13px}
+.fast-strip span{font-size:13.5px;opacity:.96}
+.eta-badge{background:#e1efff;color:#0848b8;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:900}
+.rest-card{border-radius:18px}.offer-banner{background:linear-gradient(100deg,#063a8f,#0b6bff 55%,#00c2a8)}
 </style></head><body>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
  <div class="splash-logo" aria-hidden="true">🧞</div>
@@ -369,7 +377,8 @@ input,select{border-color:#efc4da}input:focus,select:focus{border-color:#f43397;
   <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Loading Continue with Google…</p>
   <p class="mut small">Passwords are stored hashed. Forgot password shows a demo email preview; no real email is sent.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
 <div class="view" id="view-dashboard">
-<div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#ffe3f1">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
+<div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Order with AI, pay demo, track live — diet, allergy &amp; budget safe.</span></div>
+<div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#e1efff">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
 <button type="button" class="offer-banner" onclick="showView('cart')" aria-label="Offers, go to cart">
  <b>🎉 Big food offers, demo prices!</b>
  <span>GENIE10: 10% off up to ₹150 · FIRST50: 50% off up to ₹120 · FREEDEL: free delivery — demo coupons, no real money.</span><br>
@@ -645,7 +654,7 @@ let lastPlan=null;
 async function buildMealPlan(){await ensureToken();const btn=$('planBtn');btn.disabled=true;btn.textContent='⏳ Planning your meal…';
  try{const plan=await api('/api/meal-plan',{method:'POST',body:JSON.stringify({budgetRupees:Number($('plan-budget').value)||800,people:Number($('plan-people').value)||2,city:(user&&user.city)||undefined})});
   lastPlan=plan;
-  $('planBox').innerHTML='<div style="background:#fff;border:1px solid #ffd9b8;border-radius:14px;padding:14px;margin-top:10px">'
+  $('planBox').innerHTML='<div style="background:#fff;border:1px solid #bcd8ff;border-radius:14px;padding:14px;margin-top:10px">'
    +'<b style="font-size:17px">🍱 '+esc(plan.title)+'</b><br><span class="mut small">'+esc(plan.restaurant.name)+' · '+esc(plan.restaurant.area)+', '+esc(plan.city)+' · ⭐ '+plan.restaurant.rating+' · 🛵 '+plan.restaurant.etaMins+' min</span>'
    +plan.items.map(i=>'<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px dashed #eee"><span>'+foodEmoji(i.name)+' <b>'+esc(i.name)+'</b> × '+i.qty+'<br><span class="mut small">'+esc(i.role)+(i.veg?' · 🟢 Veg':' · 🔴 Non-veg')+'</span></span><b>'+inr(i.lineTotalPaise)+'</b></div>').join('')
    +'<div style="display:flex;justify-content:space-between;padding-top:10px;font-size:17px"><b>Total</b><b>'+inr(plan.totalPaise)+'</b></div>'
@@ -852,8 +861,8 @@ async function loadHomeGrid(){const grid=$('homeGrid');if(!grid)return;
    +'<span class="open-badge">'+(r.isOpen?'🟢 Open':'🔴 Closed')+'</span></span>'
    +'<span class="rest-body"><span class="rest-name">'+esc(r.name)+'</span>'
    +'<span class="rest-meta">'+esc(r.cuisines.join(', '))+' · '+esc(r.area)+', '+esc(r.city)+'</span>'
-   +'<span class="rest-row"><span class="rating">★ '+r.rating+'</span><span>🕐 '+r.etaMins+' min</span>'
-   +'<span class="price-pink">'+inr(r.priceForTwoPaise)+' for two</span></span></span></button>').join('');
+   +'<span class="rest-row"><span class="rating">★ '+r.rating+'</span><span class="eta-badge">⚡ '+r.etaMins+' min</span>'
+   +'<span class="price-blue">'+inr(r.priceForTwoPaise)+' for two</span></span></span></button>').join('');
   grid.querySelectorAll('.rest-card').forEach(c=>c.onclick=()=>quickSearch(c.dataset.rest+' restaurants'));
  }catch(e){grid.innerHTML='<p class="empty">Restaurants could not load. Check the backend is running, then refresh.</p>'}}
 $('topSearchForm').onsubmit=e=>{e.preventDefault();const v=$('topSearchInput').value.trim();
