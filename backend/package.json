@@ -1,10 +1,11 @@
 {
   "name": "twiggy-genie-backend",
   "version": "1.0.0",
-  "description": "Twiggy Genie backend: commerce API, Genie chat and MCP server (serves ../frontend)",
+  "description": "Twiggy Genie backend: commerce API, Genie chat and MCP server (frontend alag Vite se chalta hai, production me ../frontend serve karta hai)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
     "test": "node --test tests/*.test.js",
     "eval": "node ../evals/run-evals.js"
   },

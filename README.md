@@ -12,44 +12,64 @@ timestamps are **IST (+05:30)**, errors are structured `{error:{code,message,det
 
 | Folder | Kya hai | Andar kya hai |
 |---|---|---|
-| **`frontend/`** | **Frontend** — jo screen par dikhta hai | `index.html` — Genie chat, restaurant/menu, cart, login/register/forgot/Google, order tracking wali poori website (single file, install nahi chahiye) |
+| **`frontend/`** | **Frontend** — jo screen par dikhta hai | `index.html` — Genie chat, restaurant/menu, cart, login/register/forgot/Google, order tracking wali poori website; `package.json` + `vite.config.js` — AgroSetu jaise `npm run dev` se Vite par alag chalta hai (5173) |
 | **`backend/`** | **Backend** — peeche ka kaam, jo screen par nahi dikhta | `package.json` + `src/` ke andar `server.js` start, `app.js` API routes, `commerce.js` cart/order/guardrails, `chat.js` Genie jawab, `mcp.js` 8 MCP tools, `seed.js` 120 restaurant / 3,000 dish data, Google login check; `tests/` me test cases |
 
-Dono alag-alag folder me hain, AgroSetu jaise. Chalana ek hi hai:
-`START-Twiggy.bat` double-click karo, ya backend folder se `npm start` —
-backend chalta hai aur wahi `frontend/index.html` ko browser me dikhata hai.
+Dono alag-alag folder me hain, AgroSetu jaise, aur **dono alag-alag
+terminal me `npm run dev` se chalte hain** — backend 3000 par, frontend
+(Vite) 5173 par. Frontend ke `/api` aur `/mcp` call Vite proxy se backend
+par jate hain. `START-Twiggy.bat` double-click karne par dono window apne
+aap khul jati hain. (Live/Render par ek hi server chalta hai, waha backend
+`frontend/index.html` serve karta hai.)
 
-## Run
+## Run — dono terminal, AgroSetu jaise
 
+**Terminal 1 — Backend:**
 ```bash
 cd backend
-npm install
-npm start          # http://localhost:3000  (PORT env to change)
+npm install        # sirf pehli baar
+npm run dev        # http://127.0.0.1:3000  (Version: 2026-12-25.3 wali line dekho)
+```
+
+**Terminal 2 — Frontend:**
+```bash
+cd frontend
+npm install        # sirf pehli baar
+npm run dev        # http://127.0.0.1:5173
+```
+
+Browser me **http://127.0.0.1:5173** kholo aur chat karo:
+`biryani restaurants` → `menu` → `add veg biryani` → `checkout` → `yes` →
+`order status`. Dono terminal band mat karna.
+
+Test / eval:
+```bash
+cd backend
 npm test           # 25 test cases (backend/tests/)
 npm run eval       # 78-intent eval harness -> evals/REPORT.md
 # root folder se bhi npm start / npm test / npm run eval chalega
 ```
 
-Open http://localhost:3000 and chat: `biryani restaurants` → `menu` →
-`add veg biryani` → `checkout` → `yes` → `order status`.
-
 **Windows par sabse aasan:** folder me `START-Twiggy.bat` par double-click karo —
-backend chalega aur browser apne aap khulega. Backend wali kaali window band
-mat karna. Demo login: `demo@twiggy.in` / `demo1234`.
+backend aur frontend dono ki kaali window khulengi aur browser apne aap
+5173 par khulega. Dono window band mat karna.
+Demo login: `demo@twiggy.in` / `demo1234`.
 
 ## Repo structure
 
 ```
 Twiggy-Genie/
-├── START-Twiggy.bat      Windows: double-click se backend + browser
+├── START-Twiggy.bat      Windows: double-click se backend + frontend + browser
 ├── README.md             ye file — run, API, MCP, guardrails, test login
 ├── ARCHITECTURE.md       design decisions + diagram ki vyakhya
 ├── render.yaml           Render deploy blueprint (live link ke liye)
 ├── package.json          root se bhi start / test / eval (backend ko chalata hai)
-├── frontend/             FRONTEND — jo screen par dikhta hai
+├── frontend/             FRONTEND — jo screen par dikhta hai (npm run dev, 5173)
+│   ├── package.json      frontend ke scripts: dev / build / preview (Vite)
+│   ├── vite.config.js    Vite 5173, /api + /mcp proxy -> backend 3000
 │   └── index.html        Genie web app — chat, cart, account, tracking UI
 ├── backend/              BACKEND — peeche ka kaam (API, order, MCP)
-│   ├── package.json      backend ke scripts: start / test / eval
+│   ├── package.json      backend ke scripts: dev / start / test / eval
 │   ├── .env.example      local env template (asli secret kabhi commit nahi)
 │   ├── src/
 │   │   ├── server.js     entry point, version log ke saath start
@@ -155,7 +175,7 @@ See [ARCHITECTURE.md](ARCHITECTURE.md) for design decisions.
   issuer, expiry, verified email), then creates the account, links it to an
   existing email account with the same verified email, or logs the returning
   user in. Public client ID has a code default (`GOOGLE_CLIENT_ID` env
-  overrides); the site origin (`http://localhost:3000` locally and the deployed
+  overrides); the site origin (`http://127.0.0.1:5173` locally (frontend dev) ya `http://127.0.0.1:3000` and the deployed
   live URL) must be an Authorised JavaScript origin in Google Cloud.
 - **Email + password** signup/login: `POST /api/auth/register`, `POST /api/auth/login`.
   Passwords are hashed with **scrypt + random salt** (never stored or returned in plain text).
