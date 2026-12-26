@@ -667,6 +667,8 @@ header{background:rgba(255,255,255,.88);backdrop-filter:blur(16px) saturate(1.35
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 @media print{body::after{display:none!important}}
 
+/* ===== Continue with Google proper (v2026-12-26.20): ek hi Google button, saaf note ===== */
+#googleBtn{min-height:44px}#googleBtn.hidden{display:none!important}.google-fallback.hidden{display:none!important}.google-fallback:disabled{opacity:.65}
 /* ===== Concise saaf UI (v2026-12-26.19) — kam box, zyada saans, ek main action ===== */
 body::before{background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,250,243,.72)),var(--page-bg);animation:none}
 body::after{background:radial-gradient(560px 340px at 6% 2%,rgba(255,138,42,.14),transparent 62%),radial-gradient(620px 380px at 96% 6%,rgba(0,194,168,.12),transparent 62%)}
@@ -801,9 +803,9 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
    <div class="auth-links"><button type="button" onclick="authTab('login')">Back to email login</button></div>
   </form>
   <div class="auth-divider">or continue with</div>
-  <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
+  <div id="googleBtn" class="hidden" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <button type="button" class="google-fallback" id="googleFallbackBtn" onclick="googleFallbackClick()"><span class="gmark">G</span> Continue with Google</button>
-  <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Google na khule to Demo login dabao.</p>
+  <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Google se login karo, ya Demo login dabao.</p>
   <div class="google-help" id="googleHelp" aria-live="polite"></div>
   <p class="mut small" style="text-align:center;margin:10px 0 0">Demo only — no real email/SMS.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
 <div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Home:</b> pick city, food, or a Genie card below.</span></div>
@@ -1089,7 +1091,7 @@ function setBackendOnline(online,version){
   el.innerHTML=online?('✅ Backend is running'+(version?' · Version '+esc(version):'')+' — you can login now.')
    :'❌ Backend band hai (Backend is not running) — isliye login, payment aur AI chat nahi chalega.<br>1) Twiggy-Genie folder me <b>START-Twiggy.bat</b> double-click karo<br>2) Dono kaali window khuli rakho<br>App har 5 second me khud check karega.<button type="button" class="retry-btn" onclick="checkBackend(true)">🔄 Retry</button>'}
  if(online){clearInterval(reconnectTimer);reconnectTimer=null;
-  if(was===false){toast('✅ Backend jud gaya! App phir chal raha hai.','ok');loadHomeGrid();loadOffers()}}
+  if(was===false){toast('✅ Backend jud gaya! App phir chal raha hai.','ok');loadHomeGrid();loadOffers();if(!googleReady)initGoogle()}}
  else if(!reconnectTimer){reconnectTimer=setInterval(()=>checkBackend(),5000)}}
 async function fetchWithTimeout(path,opts={},ms=8000){
  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),ms);
@@ -1147,34 +1149,49 @@ async function loadProfile(fill=true){await ensureToken();try{user=await api('/a
  }catch(e){token=null;localStorage.removeItem('tg_token');await ensureToken();}}
 function authTab(t){hideLoginHelp();['login','signup','forgot','otp'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password',otp:'📱 Mobile OTP Login'};const helps={login:'Enter email and password.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.',otp:'No email or password needed. Enter your mobile number and verify the OTP.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
 async function onGoogleCredential(response){try{
- const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential})});
+ if(!response||!response.credential)throw new Error('Google ne login jaankari nahi bheji.');
+ authMsg('⏳ Google account check ho raha hai…','info');
+ const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential}),timeoutMs:15000});
  token=j.token;localStorage.setItem('tg_token',token);
- authMsg('✅ Logged in with Google: '+(j.user.name||j.user.email),'ok');await loadProfile();showView('dashboard');
-}catch(e){authMsg('❌ Google login failed: '+e.message+' — Demo login dabao, turant chalega.','err');showGoogleHelp('Google account verify nahi hua.')}}
-let googleReady=false,googleClientId='';
+ hideGoogleHelp();authMsg('✅ Logged in with Google: '+(j.user.name||j.user.email),'ok');await loadProfile();checkBackend();showView('dashboard');
+}catch(e){authMsg('❌ Google login nahi hua: '+e.message+' Demo login dabao, turant chalega.','err');showGoogleHelp('Google account verify nahi hua.')}}
+let googleReady=false,googleClientId='',googleLoading=false;
+function hideGoogleHelp(){const el=$('googleHelp');if(el){el.className='google-help';el.innerHTML=''}}
 function showGoogleHelp(reason){const el=$('googleHelp');if(!el)return;const origin=location.origin;
  el.innerHTML='⚠️ <b>Google login abhi nahi khula.</b> '+(reason?esc(reason)+'<br>':'')
- +'Sach wajah aksar ye hoti hai: Google Cloud me is website ka address allowed nahi hai.<br>'
+ +'Google Cloud me is website ka address allowed hona chahiye:<br>'
  +'1) Google Cloud → APIs &amp; Services → Credentials → OAuth client kholo<br>'
  +'2) <b>Authorised JavaScript origins</b> me ye exact address jodo: <code>'+esc(origin)+'</code><br>'
  +'3) Save karke 2 minute baad page refresh karo.<br>'
- +'Abhi turant chalna hai to <b>⚡ Demo login — one click</b> dabao, wo hamesha chalega.';
+ +'Abhi turant chalna hai to <b>⚡ Demo login — one click</b> dabao.';
  el.className='google-help show';const n=$('googleNote');if(n)n.textContent='Google na khule to Demo login dabao — login turant ho jayega.'}
-function googleFallbackClick(){authMsg('⏳ Google login khul raha hai…','info');
- if(googleReady&&window.google&&google.accounts&&google.accounts.id){try{google.accounts.id.prompt(n=>{if(n&&(n.isNotDisplayed()||n.isSkippedMoment()))showGoogleHelp('Google ne login window nahi dikhayi.')});return}catch(e){showGoogleHelp('Google window nahi khuli.')}}
- showGoogleHelp('Google ka button load nahi hua — internet ya allowed-address ki wajah ho sakti hai.');initGoogle()}
-async function initGoogle(){try{
+function setGoogleNote(t){const n=$('googleNote');if(n)n.textContent=t}
+async function googleFallbackClick(){hideGoogleHelp();authMsg('⏳ Google login khul raha hai…','info');
+ if(!googleReady)await initGoogle();
+ if(googleReady&&window.google&&google.accounts&&google.accounts.id){
+  try{google.accounts.id.prompt(n=>{if(n&&(n.isNotDisplayed()||n.isSkippedMoment()||n.isDismissedMoment())){setGoogleNote('Upar wale Google button ko dabao.');showGoogleHelp('Google ne login window nahi dikhayi.')}});return}catch(e){showGoogleHelp('Google window nahi khuli.')}}
+ showGoogleHelp('Google ka button load nahi hua — internet ya allowed-address ki wajah ho sakti hai.')}
+async function initGoogle(){if(googleReady||googleLoading)return;googleLoading=true;
+ const fallback=$('googleFallbackBtn');if(fallback){fallback.disabled=true;fallback.innerHTML='<span class="gmark">G</span> Google load ho raha hai…'}
+ try{
  const cfg=await api('/api/config');googleClientId=cfg.googleClientId||'';
- if(!googleClientId){showGoogleHelp('Google login configured nahi hai.');return}
+ if(!googleClientId)throw new Error('Google login configured nahi hai.');
  if(!(window.google&&google.accounts&&google.accounts.id)){
   await Promise.race([new Promise((resolve,reject)=>{const sc=document.createElement('script');
    sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;
-   sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)}),
+   sc.onload=resolve;sc.onerror=()=>reject(new Error('Google script load nahi hui'));document.head.appendChild(sc)}),
    new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google load timeout')),7000))]);}
- google.accounts.id.initialize({client_id:googleClientId,callback:onGoogleCredential});
- google.accounts.id.renderButton($('googleBtn'),{theme:'outline',size:'large',text:'continue_with',shape:'pill',width:320});
- googleReady=true;$('googleNote').textContent='Google button ready hai. Upar wala bada button bhi chalega.';
-}catch(e){googleReady=false;showGoogleHelp(e&&e.code==='BACKEND_OFFLINE'?'Backend band hai, pehle START-Twiggy.bat chalao.':'Google script load nahi hui.')}}
+ google.accounts.id.initialize({client_id:googleClientId,callback:onGoogleCredential,ux_mode:'popup',auto_select:false,cancel_on_tap_outside:true,itp_support:true,
+  error_callback:()=>showGoogleHelp('Google login window nahi khuli.')});
+ const box=$('googleBtn');box.innerHTML='';box.classList.remove('hidden');
+ google.accounts.id.renderButton(box,{theme:'outline',size:'large',text:'continue_with',shape:'pill',width:Math.min(340,Math.max(240,box.clientWidth||320)),logo_alignment:'center'});
+ googleReady=true;hideGoogleHelp();
+ if(fallback)fallback.classList.add('hidden'); /* ek hi Google button dikhe */
+ setGoogleNote('Google ready hai — upar wala button dabao.');
+}catch(e){googleReady=false;const box=$('googleBtn');if(box)box.classList.add('hidden');
+ if(fallback){fallback.classList.remove('hidden');fallback.disabled=false;fallback.innerHTML='<span class="gmark">G</span> Continue with Google'}
+ setGoogleNote(e&&e.code==='BACKEND_OFFLINE'?'Backend band hai — START-Twiggy.bat chalao, Google khud ready ho jayega.':'Google abhi load nahi hua — button dabao, wajah dikhegi. Demo login bhi chalega.')}
+ finally{googleLoading=false}}
 initGoogle();
 authTab('login');
 
