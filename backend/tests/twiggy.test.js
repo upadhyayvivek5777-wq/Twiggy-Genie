@@ -1148,7 +1148,7 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });
 
 test('payment highlighted simple: pay button band nahi, selected method saaf (TC-56)',async()=>{
@@ -1161,7 +1161,7 @@ test('payment highlighted simple: pay button band nahi, selected method saaf (TC
   assert.ok(html.includes('setPayNote')&&html.includes('Processing demo payment'),'loading + note');
   assert.ok(html.includes('syncPayMethods'),'method sync');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });
 
 test('data save: server restart ke baad login, order, transaction, cart, profile bacha rahe (TC-57)',async()=>{
@@ -1216,7 +1216,7 @@ test('data save: server restart ke baad login, order, transaction, cart, profile
     await new Promise(res=>srv.child.on('exit',res));
     srv=await startServer();
     const health=await req(srv.base,'GET','/api/health');
-    assert.equal(health.json.version,'2026-12-26.11');
+    assert.equal(health.json.version,'2026-12-26.12');
     assert.equal(health.json.dataSaved,true);
     // purana token bhi chale (secret file me save hai)
     r=await req(srv.base,'GET','/api/profile',{token});
@@ -1267,7 +1267,7 @@ test('MongoDB optional: mock connect/save/load + .env parse + file fallback (TC-
   const info=await C.initPersistence({uri:''});
   assert.equal(info.mongoConnected,false);assert.equal(info.mode,'file');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
   assert.equal(health.json.persistence,'file');
   assert.equal(health.json.mongoConnected,false);
   // Admin overview: data mode + users/orders count saaf dikhe
@@ -1305,7 +1305,7 @@ test('AI chat turant jawab: help/budget/allergy/payment/delivery/unknown (TC-59)
   const ev=await call('POST','/api/chat',{token,body:{message:'biryani chahiye',stream:false}});
   assert.ok(ev.json.events.some(e=>e.type==='restaurants'));
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });
 
 test('dikhne wala change: dish strip, saaf card, highlighted tracking, chat chips (TC-60)',async()=>{
@@ -1334,7 +1334,7 @@ test('dikhne wala change: dish strip, saaf card, highlighted tracking, chat chip
   assert.equal(track.json.stages[0].current,true);
   assert.ok(track.json.stages[0].at);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });
 
 test('sharp app: skeleton, instant search, button feedback, auto reconnect, retry (TC-61)',async()=>{
@@ -1357,7 +1357,7 @@ test('sharp app: skeleton, instant search, button feedback, auto reconnect, retr
   assert.ok(r.json.restaurants.length>=1,'instant search result');
   assert.ok(ms<2000,'instant search fast: '+ms+'ms');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });
 
 test('selection polish: trust strip, demo flow, proof numbers (TC-62)',async()=>{
@@ -1371,13 +1371,13 @@ test('selection polish: trust strip, demo flow, proof numbers (TC-62)',async()=>
   const js=html.match(/<script>([\s\S]*)<\/script>/)[1];
   assert.doesNotThrow(()=>new Function(js),'frontend JS syntax');
   const readme=fs.readFileSync(path.join(root,'README.md'),'utf8');
-  for(const m of ['2-minute demo flow','Proof numbers','48/48 tests pass','78/78 evals pass','exactly 8','2026-12-26.11'])
+  for(const m of ['2-minute demo flow','Proof numbers','48/48 tests pass','78/78 evals pass','exactly 8','2026-12-26.12'])
     assert.ok(readme.includes(m),m);
   const band=['india'+' ai','round'+' 2','accio'+'job','walk'+'through'];for(const w of band)assert.ok(!(readme+html).toLowerCase().includes(w),'band naam nahi');
   const example=fs.readFileSync(path.join(root,'backend/.env.example'),'utf8');
   assert.ok(example.includes('cluster0.example.mongodb.net'),'placeholder hi hai');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });
 
 test('login error help + payment auto-bill, chaaro method order (TC-63)',async()=>{
@@ -1424,7 +1424,7 @@ test('login error help + payment auto-bill, chaaro method order (TC-63)',async()
     assert.ok(order.json.payment&&order.json.payment.method===method,method+' payment method save');
   }
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });
 
 test('delete account proper manage: profile card, transactions delete, demo block (TC-64)',async()=>{
@@ -1470,7 +1470,7 @@ test('delete account proper manage: profile card, transactions delete, demo bloc
   r=await call('DELETE','/api/account',{token:demo.json.token,body:{confirmation:'DELETE',password:'demo1234'}});
   assert.equal(r.status,403);assert.match(r.json.error.message,/demo account cannot be deleted/i);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });
 
 test('3D frontend UI UX: tilt depth plate press reduced motion (TC-65)',async()=>{
@@ -1478,7 +1478,7 @@ test('3D frontend UI UX: tilt depth plate press reduced motion (TC-65)',async()=
   const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
   for(const m of ['3D frontend UI/UX','perspective:900px','transform-style:preserve-3d','rotateX(7deg) rotateY(-7deg)',
     'translateZ(30px)','genie3dFloat','@media(hover:hover) and (pointer:fine)','@media(hover:none)',
-    '@media(prefers-reduced-motion:reduce)','.thali-part:hover','button:not(.ghost)'])
+    '@media(prefers-reduced-motion:reduce)','.thali-part:hover','button:not(.ghost)','First-screen polish','overflow-x:clip','#splash{overflow:hidden}'])
     assert.ok(html.includes(m),m);
   const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,'duplicate id');
@@ -1488,5 +1488,5 @@ test('3D frontend UI UX: tilt depth plate press reduced motion (TC-65)',async()=
   const rests=await call('GET','/api/restaurants?city=Lucknow&limit=12');
   assert.equal(rests.status,200);assert.equal(rests.json.restaurants.length,12);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.11');
+  assert.equal(health.json.version,'2026-12-26.12');
 });

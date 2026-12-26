@@ -549,7 +549,7 @@ button:active:not(:disabled){transform:scale(.975)}
 .trust-item small{display:block;color:#4c6b62;font-weight:700}
 @media(max-width:760px){.trust-strip{grid-template-columns:1fr 1fr}}
 
-/* ===== 3D frontend UI/UX (v2026-12-26.11): depth, tilt, plate, press ===== */
+/* ===== 3D frontend UI/UX (v2026-12-26.12): depth, tilt, plate, press ===== */
 .dish-strip,.rest-grid,.thali-plate{perspective:900px}
 .dish-card,.rest-card,.thali-part,.cat .circle{transform-style:preserve-3d;will-change:transform}
 .dish-card{position:relative;box-shadow:0 6px 0 rgba(8,72,184,.14),0 18px 32px rgba(8,72,184,.16),inset 0 1px 0 rgba(255,255,255,.9)}
@@ -593,6 +593,17 @@ button:not(.ghost):not(.cat):not(.rest-card):not(.dish-card):not(.offer-banner):
  #splash .splash-logo,.welcome-hero .big-emoji{animation:none}
  .dish-card,.rest-card,.thali-part,.cat .circle,.dish-card:hover,.rest-card:hover,.thali-part:hover,.cat:hover .circle{transform:none!important;transition:none!important}
 }
+
+/* First-screen polish (v2026-12-26.12): splash/login/home, koi tuta hissa nahi */
+html,body{overflow-x:clip}
+#splash{overflow:hidden}
+#splash:before{max-width:100vw;overflow:hidden;white-space:nowrap}
+.welcome-hero{box-shadow:0 9px 0 rgba(8,72,184,.10),0 28px 54px rgba(8,72,184,.16),inset 0 2px 0 #fff}
+.fast-strip{box-shadow:0 8px 0 rgba(4,48,120,.20),0 24px 44px rgba(11,107,255,.26)}
+.trust-item{box-shadow:0 5px 0 rgba(0,120,110,.12),0 16px 30px rgba(0,169,143,.13),inset 0 1px 0 #fff}
+.dish-card>span:last-child{display:block}
+.offer-banner{box-shadow:0 8px 0 rgba(4,48,120,.18),0 24px 44px rgba(11,107,255,.24)}
+@media(max-width:640px){#splash:before{letter-spacing:7px;font-size:21px}.welcome-hero{padding:22px 14px}}
 </style></head><body>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
