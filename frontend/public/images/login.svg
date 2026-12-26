@@ -1,15 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="login food background">
-<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#dc2626"/></linearGradient>
-<radialGradient id="plate" cx="50%" cy="45%" r="55%"><stop offset="0" stop-color="#ffffff"/><stop offset=".72" stop-color="#fff7ed"/><stop offset="1" stop-color="#fed7aa"/></radialGradient></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="login attractive food background">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f97316"/><stop offset=".55" stop-color="#dc2626"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>
+<radialGradient id="plate" cx="50%" cy="42%" r="58%"><stop offset="0" stop-color="#ffffff"/><stop offset=".68" stop-color="#fff7ed"/><stop offset="1" stop-color="#fed7aa"/></radialGradient></defs>
 <rect width="1600" height="1000" fill="url(#g)"/>
-<circle cx="180" cy="120" r="260" fill="#ffffff" opacity=".16"/><circle cx="1450" cy="850" r="360" fill="#ffffff" opacity=".14"/>
-<circle cx="1320" cy="150" r="150" fill="#000000" opacity=".10"/><circle cx="260" cy="880" r="190" fill="#000000" opacity=".10"/>
-<g opacity=".22" font-size="72"><text x="90" y="300">🌶️</text><text x="330" y="150">🥗</text><text x="1180" y="300">🍋</text><text x="1400" y="560">🌶️</text><text x="120" y="720">🍋</text><text x="520" y="900">🥗</text></g>
-<ellipse cx="800" cy="760" rx="430" ry="95" fill="#000000" opacity=".18"/>
-<circle cx="800" cy="500" r="330" fill="url(#plate)"/><circle cx="800" cy="500" r="255" fill="none" stroke="#f59e0b" stroke-width="18" opacity=".45"/>
-<circle cx="800" cy="500" r="205" fill="#ffffff" opacity=".72"/>
-<text x="800" y="610" text-anchor="middle" font-size="300">🍛</text>
-<text x="455" y="330" text-anchor="middle" font-size="110">🌶️</text><text x="1145" y="330" text-anchor="middle" font-size="110">🥗</text>
-<text x="455" y="720" text-anchor="middle" font-size="100">🍋</text><text x="1145" y="720" text-anchor="middle" font-size="100">🌶️</text>
-<g fill="#ffffff" opacity=".5"><circle cx="610" cy="180" r="12"/><circle cx="990" cy="160" r="16"/><circle cx="1240" cy="760" r="12"/><circle cx="360" cy="540" r="10"/></g>
+<circle cx="130" cy="80" r="330" fill="#ffffff" opacity=".24"/><circle cx="1500" cy="900" r="430" fill="#ffffff" opacity=".20"/>
+<circle cx="1380" cy="110" r="220" fill="#000000" opacity=".14"/><circle cx="180" cy="930" r="260" fill="#000000" opacity=".14"/>
+<g opacity=".34" font-size="92"><text x="60" y="330">🍛</text><text x="330" y="150">🍕</text><text x="1160" y="300">🍜</text><text x="1390" y="600">🥗</text><text x="90" y="760">🍔</text><text x="520" y="930">🍰</text><text x="1080" y="900">🌶️</text></g>
+<ellipse cx="800" cy="800" rx="500" ry="105" fill="#000000" opacity=".24"/>
+<circle cx="800" cy="500" r="385" fill="url(#plate)"/><circle cx="800" cy="500" r="302" fill="none" stroke="#f97316" stroke-width="24" opacity=".55"/>
+<circle cx="800" cy="500" r="242" fill="#ffffff" opacity=".82"/>
+<text x="800" y="635" text-anchor="middle" font-size="360">🍛</text>
+<text x="405" y="315" text-anchor="middle" font-size="145">🌶️</text><text x="1195" y="315" text-anchor="middle" font-size="145">🥗</text>
+<text x="405" y="760" text-anchor="middle" font-size="125">🍋</text><text x="1195" y="760" text-anchor="middle" font-size="125">🌿</text>
+<g fill="#ffffff" opacity=".72"><circle cx="590" cy="155" r="15"/><circle cx="1010" cy="135" r="20"/><circle cx="1290" cy="790" r="15"/><circle cx="310" cy="545" r="13"/></g>
 </svg>

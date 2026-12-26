@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.16` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.17` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -109,7 +109,7 @@ Ye ek-ek karke check karta hai aur saaf PASS/FAIL report deta hai:
 Sab pass ho to `✅ SAB PASS — GitHub push kar sakte ho` ayega.
 Kuch fail ho to `❌` ke saath naam ayega — pehle theek karo, push mat karo.
 
-Current: **52/52 tests pass, 78/78 evals pass.**
+Current: **53/53 tests pass, 78/78 evals pass.**
 Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-69).
 
 ## 2-minute demo flow
@@ -129,7 +129,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-69).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 52/52 pass |
+| Automated tests | 53/53 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 
@@ -180,6 +180,6 @@ evals/      Eval report
   `MONGODB_URI` is set in `backend/.env`, otherwise in `backend/data/`
   on this computer. A restart does not clear them.
 - Payment, OTP and forgot-password email are DEMO — no real money, no real SMS.
-- Google login needs the site address added in Google Cloud.
+- Google login needs the exact site address added in Google Cloud → Credentials → OAuth client → Authorised JavaScript origins (for local Vite: `http://127.0.0.1:5173`; if you open `http://localhost:5173`, add that exact address too). If Google does not open, the login page shows this step and Demo login still works.
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) and [TEST-CASES.md](TEST-CASES.md).

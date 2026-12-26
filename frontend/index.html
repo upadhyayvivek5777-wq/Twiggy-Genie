@@ -606,12 +606,12 @@ html,body{overflow-x:clip}
 .dish-card>span:last-child{display:block}
 .offer-banner{box-shadow:0 8px 0 rgba(4,48,120,.18),0 24px 44px rgba(11,107,255,.24)}
 @media(max-width:640px){#splash:before{letter-spacing:7px;font-size:21px}.welcome-hero{padding:22px 14px}}
-/* ===== Login payment AI sahi (v2026-12-26.16) ===== */
+/* ===== Login payment AI sahi (v2026-12-26.17) ===== */
 .backend-status{font-size:17px;font-weight:800;padding:14px;border-radius:14px;line-height:1.45}
 .backend-status.err{background:#fff1f2;border:2px solid #f43f5e;color:#881337}
 .backend-status.ok{background:#ecfdf5;border:2px solid #10b981;color:#064e3b}
 .chat-retry{margin-top:8px;background:#2563eb;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
-/* ===== Registration count stats (v2026-12-26.16) ===== */
+/* ===== Registration count stats (v2026-12-26.17) ===== */
 .live-stats{margin:0 0 14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#073b8f,#0b6bff 55%,#00a98f);color:#fff;box-shadow:0 8px 0 rgba(4,48,120,.18),0 24px 44px rgba(11,107,255,.25)}
 .live-stats h2{margin:0 0 4px;font-size:22px;color:#fff}.live-stats p{margin:0 0 12px;color:#e0f2fe}
 .live-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -620,7 +620,7 @@ html,body{overflow-x:clip}
 .live-stat small{display:block;margin-top:4px;color:#bae6fd}
 @media(max-width:760px){.live-stat-grid{grid-template-columns:1fr 1fr}.live-stat b{font-size:30px}}
 
-/* ===== Har page background image (v2026-12-26.16) ===== */
+/* ===== Har page background image (v2026-12-26.17) ===== */
 body{--page-bg:url('/images/login.svg');isolation:isolate}
 body[data-view="login"]{--page-bg:url('/images/login.svg')}
 body[data-view="dashboard"]{--page-bg:url('/images/dashboard.svg')}
@@ -632,13 +632,21 @@ body[data-view="tracking"]{--page-bg:url('/images/tracking.svg')}
 body[data-view="admin"]{--page-bg:url('/images/admin.svg')}
 body[data-view="profile"]{--page-bg:url('/images/profile.svg')}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
- background-image:linear-gradient(rgba(255,255,255,.80),rgba(255,247,237,.88)),var(--page-bg);
+ background-image:linear-gradient(rgba(255,255,255,.34),rgba(255,247,237,.52)),var(--page-bg);
  background-size:cover;background-position:center;background-repeat:no-repeat}
-#splash{background-image:linear-gradient(rgba(255,255,255,.72),rgba(255,247,237,.84)),url('/images/splash.svg');
+#splash{background-image:linear-gradient(rgba(255,255,255,.28),rgba(255,247,237,.46)),url('/images/splash.svg');
  background-size:cover;background-position:center}
 .card,.page-guide,.ai-strip{backdrop-filter:blur(3px)}
-@media(max-width:640px){body::before{background-image:linear-gradient(rgba(255,255,255,.90),rgba(255,247,237,.94)),var(--page-bg);background-position:center top}}
+@media(max-width:640px){body::before{background-image:linear-gradient(rgba(255,255,255,.58),rgba(255,247,237,.72)),var(--page-bg);background-position:center top}}
 @media print{body::before{display:none!important}}
+/* ===== Background attractive + Google fallback (v2026-12-26.17) ===== */
+body::before{filter:saturate(1.25) contrast(1.05)}
+.card,.page-guide,.ai-strip{background:rgba(255,255,255,.94)!important;box-shadow:0 18px 44px rgba(15,45,90,.18)}
+.google-fallback{width:min(340px,100%);min-height:58px;margin:8px auto 4px;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff!important;color:#10233f!important;border:2px solid #cbd5e1!important;border-radius:999px;font-size:17px;font-weight:900;box-shadow:0 12px 28px rgba(15,45,90,.18)!important}
+.google-fallback .gmark{font-size:24px;font-weight:950;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent}
+.google-help{display:none;margin:10px auto 0;max-width:560px;padding:14px;border-radius:14px;background:#fff7ed;border:2px solid #f59e0b;color:#7c2d12;font-weight:700;line-height:1.5;text-align:left}
+.google-help.show{display:block}.google-help code{background:#fff;padding:2px 6px;border-radius:6px}
+.demo-login-big{width:100%;min-height:64px}
 </style></head><body data-view="login">
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
@@ -724,7 +732,9 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   </form>
   <div class="auth-divider">or continue with</div>
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
-  <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Loading Continue with Google…</p>
+  <button type="button" class="google-fallback" id="googleFallbackBtn" onclick="googleFallbackClick()"><span class="gmark">G</span> Continue with Google</button>
+  <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Google button load ho raha hai… na khule to upar wala bada button dabao.</p>
+  <div class="google-help" id="googleHelp" aria-live="polite"></div>
   <p class="mut small">Demo only. No real email or SMS.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
 <div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Home:</b> pick city, food, or a Genie card below.</span></div>
 <div class="ai-strip" data-ai-page="dashboard"><b>🧞 Genie AI here</b><span>Mood Thali, Wish Jar and Meal Planner are here.</span></div>
@@ -1070,17 +1080,31 @@ async function onGoogleCredential(response){try{
  const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential})});
  token=j.token;localStorage.setItem('tg_token',token);
  authMsg('✅ Logged in with Google: '+(j.user.name||j.user.email),'ok');await loadProfile();showView('dashboard');
-}catch(e){authMsg('❌ Google login failed. Try email login. ('+e.message+')','err')}}
+}catch(e){authMsg('❌ Google login failed: '+e.message+' — Demo login dabao, turant chalega.','err');showGoogleHelp('Google account verify nahi hua.')}}
+let googleReady=false,googleClientId='';
+function showGoogleHelp(reason){const el=$('googleHelp');if(!el)return;const origin=location.origin;
+ el.innerHTML='⚠️ <b>Google login abhi nahi khula.</b> '+(reason?esc(reason)+'<br>':'')
+ +'Sach wajah aksar ye hoti hai: Google Cloud me is website ka address allowed nahi hai.<br>'
+ +'1) Google Cloud → APIs &amp; Services → Credentials → OAuth client kholo<br>'
+ +'2) <b>Authorised JavaScript origins</b> me ye exact address jodo: <code>'+esc(origin)+'</code><br>'
+ +'3) Save karke 2 minute baad page refresh karo.<br>'
+ +'Abhi turant chalna hai to <b>⚡ Demo login — one click</b> dabao, wo hamesha chalega.';
+ el.className='google-help show';const n=$('googleNote');if(n)n.textContent='Google na khule to Demo login dabao — login turant ho jayega.'}
+function googleFallbackClick(){authMsg('⏳ Google login khul raha hai…','info');
+ if(googleReady&&window.google&&google.accounts&&google.accounts.id){try{google.accounts.id.prompt(n=>{if(n&&(n.isNotDisplayed()||n.isSkippedMoment()))showGoogleHelp('Google ne login window nahi dikhayi.')});return}catch(e){showGoogleHelp('Google window nahi khuli.')}}
+ showGoogleHelp('Google ka button load nahi hua — internet ya allowed-address ki wajah ho sakti hai.');initGoogle()}
 async function initGoogle(){try{
- const cfg=await api('/api/config');
- if(!cfg.googleClientId){$('googleNote').textContent='Google login is not configured yet. Please login with email.';return}
- await new Promise((resolve,reject)=>{const sc=document.createElement('script');
-  sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;
-  sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)});
- google.accounts.id.initialize({client_id:cfg.googleClientId,callback:onGoogleCredential});
- google.accounts.id.renderButton($('googleBtn'),{theme:'outline',size:'large',text:'continue_with',shape:'pill',width:280});
- $('googleNote').textContent='';
-}catch(e){$('googleNote').textContent='Google login could not load. Please login with email.'}}
+ const cfg=await api('/api/config');googleClientId=cfg.googleClientId||'';
+ if(!googleClientId){showGoogleHelp('Google login configured nahi hai.');return}
+ if(!(window.google&&google.accounts&&google.accounts.id)){
+  await Promise.race([new Promise((resolve,reject)=>{const sc=document.createElement('script');
+   sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.defer=true;
+   sc.onload=resolve;sc.onerror=reject;document.head.appendChild(sc)}),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error('Google load timeout')),7000))]);}
+ google.accounts.id.initialize({client_id:googleClientId,callback:onGoogleCredential});
+ google.accounts.id.renderButton($('googleBtn'),{theme:'outline',size:'large',text:'continue_with',shape:'pill',width:320});
+ googleReady=true;$('googleNote').textContent='Google button ready hai. Upar wala bada button bhi chalega.';
+}catch(e){googleReady=false;showGoogleHelp(e&&e.code==='BACKEND_OFFLINE'?'Backend band hai, pehle START-Twiggy.bat chalao.':'Google script load nahi hui.')}}
 initGoogle();
 authTab('login');
 
