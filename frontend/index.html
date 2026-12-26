@@ -647,6 +647,25 @@ body::before{filter:saturate(1.25) contrast(1.05)}
 .google-help{display:none;margin:10px auto 0;max-width:560px;padding:14px;border-radius:14px;background:#fff7ed;border:2px solid #f59e0b;color:#7c2d12;font-weight:700;line-height:1.5;text-align:left}
 .google-help.show{display:block}.google-help code{background:#fff;padding:2px 6px;border-radius:6px}
 .demo-login-big{width:100%;min-height:64px}
+/* ===== Attractive background har page (v2026-12-26.18) — bada khana background, rang-birange gole, halki harkat, text saaf ===== */
+body::before{animation:bgDrift 26s ease-in-out infinite alternate;will-change:transform;
+ background-image:linear-gradient(rgba(255,255,255,.22),rgba(255,247,237,.42)),var(--page-bg)}
+@keyframes bgDrift{from{transform:scale(1.03) translateY(0)}to{transform:scale(1.11) translateY(-16px)}}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(560px 360px at 6% 4%,rgba(255,138,42,.30),transparent 62%),
+ radial-gradient(620px 400px at 96% 8%,rgba(0,194,168,.26),transparent 62%),
+ radial-gradient(760px 480px at 50% 110%,rgba(11,107,255,.22),transparent 64%),
+ radial-gradient(rgba(8,72,184,.10) 1.2px,transparent 1.3px);
+ background-size:auto,auto,auto,26px 26px}
+header{background:rgba(255,255,255,.88);backdrop-filter:blur(16px) saturate(1.35)}
+.card,.page-guide,.ai-strip{background:rgba(255,255,255,.96)!important;
+ border:1px solid rgba(255,255,255,.85);box-shadow:0 20px 48px rgba(15,45,90,.20)}
+#splash{background-image:linear-gradient(rgba(255,255,255,.20),rgba(255,247,237,.40)),url('/images/splash.svg');
+ background-size:cover;background-position:center}
+.welcome-hero{background:linear-gradient(160deg,rgba(225,239,255,.94),rgba(255,255,255,.96) 58%,rgba(230,251,246,.94))!important}
+@media(max-width:640px){body::before{background-image:linear-gradient(rgba(255,255,255,.46),rgba(255,247,237,.62)),var(--page-bg)}}
+@media(prefers-reduced-motion:reduce){body::before{animation:none}}
+@media print{body::after{display:none!important}}
 </style></head><body data-view="login">
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
