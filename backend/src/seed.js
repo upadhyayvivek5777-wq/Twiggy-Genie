@@ -42,10 +42,13 @@ function seed(){
   const rng=mulberry32(20261221);
   const restaurants=[],dishes=[];
   for(let i=0;i<120;i++){
-    const cuisine=CUISINES[i%CUISINES.length];
+    const city=CITIES[i%CITIES.length];
+    // Har city me har cuisine mile: sirf i%8 se Lucknow me Biryani/Italian
+    // kabhi aata hi nahi tha (8 aur 6 ka pattern bandh jata tha).
+    const cuisine=CUISINES[(Math.floor(i/CITIES.length)+(i%CITIES.length))%CUISINES.length];
     const id=`rest_${String(i+1).padStart(3,'0')}`;
     const name=`${PREFIX[Math.floor(rng()*PREFIX.length)]} ${cuisine.name.split(' ')[0]} ${SUFFIX[Math.floor(rng()*SUFFIX.length)].trim()}`;
-    const city=CITIES[i%CITIES.length];const areas=CITY_AREAS[city];const area=areas[Math.floor(rng()*areas.length)];
+    const areas=CITY_AREAS[city];const area=areas[Math.floor(rng()*areas.length)];
     const pureVeg=i%5===0;
     const prepTimeMins=10+(i*7)%20,distanceKm=Math.round((1+((i*13)%70)/10)*10)/10; // derived from index: keeps catalogue rng sequence stable
     const etaMins=prepTimeMins+Math.round(distanceKm*3); // ETA = prep time + distance travel

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T07:48:05.489Z",
+  "generatedAt": "2026-12-26T08:21:14.853Z",
   "total": 78,
   "passed": 78,
   "failed": 0,
@@ -17,57 +17,57 @@
     {
       "name": "chat search: cuisine biryani",
       "pass": true,
-      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Flavour Biryani Works ka menu dikha dunga."
+      "detail": "2 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Urban Biryani Point ka menu dikha dunga."
     },
     {
       "name": "chat search: cuisine chinese",
       "pass": true,
-      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Green Chinese Bites ka menu dikha dunga."
+      "detail": "3 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Grand Chinese House ka menu dikha dunga."
     },
     {
       "name": "chat search: cuisine italian",
       "pass": true,
-      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — New Italian Table ka menu dikha dunga."
+      "detail": "3 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Kitchen Italian Story ka menu dikha dunga."
     },
     {
       "name": "chat search: pure veg filter",
       "pass": true,
-      "detail": "6 options mile (pure veg). Kisi restaurant par tap karo, ya \"menu\" bolo — Blue Chinese Studio ka menu dikha dunga."
+      "detail": "4 options mile (pure veg) · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Plate Desserts Adda ka menu dikha dunga."
     },
     {
       "name": "chat search: area filter",
       "pass": true,
-      "detail": "4 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Bowl Healthy Lane ka menu dikha dunga."
+      "detail": "3 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Red Desserts Junction ka menu dikha dunga."
     },
     {
       "name": "chat search: south indian",
       "pass": true,
-      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Urban South Express ka menu dikha dunga."
+      "detail": "3 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Plate South Junction ka menu dikha dunga."
     },
     {
       "name": "chat search: healthy",
       "pass": true,
-      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Plate Healthy Junction ka menu dikha dunga."
+      "detail": "2 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Red Healthy Nest ka menu dikha dunga."
     },
     {
       "name": "chat search: desserts",
       "pass": true,
-      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Casa Desserts Express ka menu dikha dunga."
+      "detail": "2 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Plate Desserts Adda ka menu dikha dunga."
     },
     {
       "name": "chat search: fast food",
       "pass": true,
-      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Bowl Fast Table ka menu dikha dunga."
+      "detail": "2 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Food Fast Bites ka menu dikha dunga."
     },
     {
       "name": "chat search: north indian",
       "pass": true,
-      "detail": "6 options mile. Kisi restaurant par tap karo, ya \"menu\" bolo — Flavour North Wala ka menu dikha dunga."
+      "detail": "3 options mile · 📍 Lucknow. Kisi restaurant par tap karo, ya \"menu\" bolo — Kitchen North Kitchen ka menu dikha dunga."
     },
     {
       "name": "chat: menu after search",
       "pass": true,
-      "detail": "Flavour North Wala ka menu — dish par tap karo ya \"add butter chicken\" bolo."
+      "detail": "Kitchen North Kitchen ka menu — dish par tap karo ya \"add butter chicken\" bolo."
     },
     {
       "name": "chat: view empty cart",
@@ -77,22 +77,22 @@
     {
       "name": "chat: add dish",
       "pass": true,
-      "detail": "Added 1 × Veg Biryani (₹229 each). Cart subtotal ₹229. Add more or say \"checkout\"."
+      "detail": "Added 1 × Veg Biryani (₹329 each). Cart subtotal ₹329. Add more or say \"checkout\"."
     },
     {
       "name": "chat: add with quantity",
       "pass": true,
-      "detail": "Added 2 × Veg Biryani (₹229 each). Cart subtotal ₹687. Add more or say \"checkout\"."
+      "detail": "Added 2 × Veg Biryani (₹329 each). Cart subtotal ₹987. Add more or say \"checkout\"."
     },
     {
       "name": "chat: view cart items",
       "pass": true,
-      "detail": "Your cart (Flavour North Wala): 3 × Veg Biryani (₹687). Subtotal ₹687. Say \"checkout\" to preview the total."
+      "detail": "Your cart (Kitchen North Kitchen): 3 × Veg Biryani (₹987). Subtotal ₹987. Say \"checkout\" to preview the total."
     },
     {
       "name": "chat: checkout asks confirmation",
       "pass": true,
-      "detail": "Preview — Flavour North Wala: 3 × Veg Biryani. Subtotal ₹687, delivery ₹0, taxes ₹34.35, total ₹721.35. Reply \"yes\" to place this order, or \"no\" to keep editing."
+      "detail": "Preview — Kitchen North Kitchen: 3 × Veg Biryani. Subtotal ₹987, delivery ₹0, taxes ₹49.35, total ₹1036.35. Reply \"yes\" to place this order, or \"no\" to keep editing."
     },
     {
       "name": "chat: decline keeps cart",
@@ -102,12 +102,12 @@
     {
       "name": "chat: confirm places order",
       "pass": true,
-      "detail": "Order placed! order_0001 from Flavour North Wala, total ₹721.35. ETA about 36 minutes. Live tracking shuru ho gaya hai. Payment is Cash on Delivery (DEMO) — no real money was charged, and the transact"
+      "detail": "Order placed! order_0001 from Kitchen North Kitchen, total ₹1036.35. ETA about 48 minutes. Live tracking shuru ho gaya hai. Payment is Cash on Delivery (DEMO) — no real money was charged, and the tran"
     },
     {
       "name": "chat: order status",
       "pass": true,
-      "detail": "Order order_0001 is placed (Flavour North Wala, ₹721.35). Live tracking panel me dikh raha hai."
+      "detail": "Order order_0001 is placed (Kitchen North Kitchen, ₹1036.35). Live tracking panel me dikh raha hai."
     },
     {
       "name": "chat: clear cart",
@@ -132,7 +132,7 @@
     {
       "name": "guardrail: over-budget warning",
       "pass": true,
-      "detail": "Preview — New Italian Table: 2 × Margherita Pizza. Subtotal ₹758, delivery ₹0, taxes ₹37.90, total ₹795.90. Warning: this is over your budget of ₹1. Reply \"yes\" to place this order, or \"no\" to keep ed"
+      "detail": "Preview — Kitchen Italian Story: 2 × Margherita Pizza. Subtotal ₹478, delivery ₹20, taxes ₹23.90, total ₹521.90. Warning: this is over your budget of ₹1. Reply \"yes\" to place this order, or \"no\" to ke"
     },
     {
       "name": "mcp: initialize",
@@ -157,12 +157,12 @@
     {
       "name": "mcp: allergen blocked",
       "pass": true,
-      "detail": "{\"error\":{\"code\":\"ALLERGEN_BLOCKED\",\"message\":\"Chilli Paneer contains milk, which is in your allergen list. It was not added.\",\"details\":{\"dishId\":\"dish_1657\",\"allergens\":[\"milk\"]}}}"
+      "detail": "{\"error\":{\"code\":\"ALLERGEN_BLOCKED\",\"message\":\"Paneer Fried Rice contains milk, which is in your allergen list. It was not added.\",\"details\":{\"dishId\":\"dish_1378\",\"allergens\":[\"milk\"]}}}"
     },
     {
       "name": "mcp: add_to_cart",
       "pass": true,
-      "detail": "{\"restaurantId\":\"rest_067\",\"restaurantName\":\"Green Chinese Bites\",\"items\":[{\"dishId\":\"dish_1651\",\"name\":\"Hakka Noodles\",\"qty\":4,\"unitPricePaise\":35900,\"lineTotalPaise\":143600,\"veg\":true,\"allergens\":[\""
+      "detail": "{\"restaurantId\":\"rest_056\",\"restaurantName\":\"Tandoor Chinese Studio\",\"items\":[{\"dishId\":\"dish_1376\",\"name\":\"Hakka Noodles\",\"qty\":4,\"unitPricePaise\":27900,\"lineTotalPaise\":111600,\"veg\":true,\"allergens\""
     },
     {
       "name": "mcp: view_cart",
@@ -222,12 +222,12 @@
     {
       "name": "contract: closed restaurant blocked",
       "pass": true,
-      "detail": "{\"error\":{\"code\":\"RESTAURANT_CLOSED\",\"message\":\"Little Fast House is closed and cannot take orders.\",\"details\":{\"restaurantId\":\"rest_085\"}}}"
+      "detail": "{\"error\":{\"code\":\"RESTAURANT_CLOSED\",\"message\":\"Golden Healthy Cafe is closed and cannot take orders.\",\"details\":{\"restaurantId\":\"rest_085\"}}}"
     },
     {
       "name": "contract: budget warning code",
       "pass": true,
-      "detail": "{\"restaurantId\":\"rest_007\",\"restaurantName\":\"Plate Healthy Junction\",\"items\":[{\"dishId\":\"dish_0151\",\"name\":\"Quinoa Salad\",\"qty\":5,\"unitPricePaise\":47900,\"lineTo"
+      "detail": "{\"restaurantId\":\"rest_007\",\"restaurantName\":\"Plate South Junction\",\"items\":[{\"dishId\":\"dish_0151\",\"name\":\"Masala Dosa\",\"qty\":5,\"unitPricePaise\":47900,\"lineTotal"
     },
     {
       "name": "contract: BUDGET_EXCEEDED on first place",
@@ -357,32 +357,32 @@
     {
       "name": "mood: thaka hoon",
       "pass": true,
-      "detail": "Thake hue ho — halka, comforting khana best rahega. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Dal Khichdi ₹119 (Plate Healthy Express) — healthy kitchen · comforting, easy khan"
+      "detail": "Thake hue ho — halka, comforting khana best rahega. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Upma ₹229 (Happy Healthy Lane) — healthy kitchen · comforting, easy khana for a ti"
     },
     {
       "name": "mood: mood kharab",
       "pass": true,
-      "detail": "Mood kharab hai to comfort food chalta hai. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Veg Soup ₹149 (Royal Healthy Wala) — healthy kitchen · comfort food for your mood; Paneer "
+      "detail": "Mood kharab hai to comfort food chalta hai. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Millet Khichdi ₹99 (Flavour Healthy Point) — healthy kitchen · comfort food for your mood;"
     },
     {
       "name": "goal: weight kam",
       "pass": true,
-      "detail": "Weight-loss goal set kar diya profile me. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Dal Khichdi ₹119 (Plate Healthy Express) — healthy kitchen · light / weight-loss friendly; P"
+      "detail": "Weight-loss goal set kar diya profile me. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Dal Khichdi ₹179 (Happy Healthy Lane) — healthy kitchen · light / weight-loss friendly; Spro"
     },
     {
       "name": "goal: protein zyada",
       "pass": true,
-      "detail": "High-protein goal set kar diya profile me. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Paneer Salad ₹239 (Red Healthy Dhaba) — healthy kitchen · high-protein pick; Sprout Salad ₹"
+      "detail": "High-protein goal set kar diya profile me. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Paneer Salad ₹139 (Urban Healthy House) — healthy kitchen · high-protein pick; Sprout Salad"
     },
     {
       "name": "goal: gym ke baad",
       "pass": true,
-      "detail": "Gym ke baad protein wala khana best hai. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Paneer Salad ₹239 (Red Healthy Dhaba) — healthy kitchen · high-protein pick; Sprout Salad ₹10"
+      "detail": "Gym ke baad protein wala khana best hai. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Paneer Salad ₹139 (Urban Healthy House) — healthy kitchen · high-protein pick; Sprout Salad ₹"
     },
     {
       "name": "goal: halka khana",
       "pass": true,
-      "detail": "Halka khana, samajh gaya. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Brown Rice Bowl ₹159 (New Healthy Adda) — healthy kitchen · light and easy; Oats Bowl ₹179 (Plate Healthy Ju"
+      "detail": "Halka khana, samajh gaya. Ye rahe suggestions (tumhare diet/allergy/budget rules ke andar): Upma ₹229 (Happy Healthy Lane) — healthy kitchen · light and easy; Millet Khichdi ₹99 (Flavour Healthy Point"
     },
     {
       "name": "goal: explicit goal saved to profile",

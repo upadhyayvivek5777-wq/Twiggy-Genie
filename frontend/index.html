@@ -1082,7 +1082,7 @@ window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.mes
 /* Sharp feedback: har button dabte hi turant pressed dikhe */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('pressed')},true);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.remove('pressed')},true));
-let backendOnline=null,reconnectTimer=null;
+let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.21): backend band par request loop nahi */
 function setBackendOnline(online,version){
  const was=backendOnline;backendOnline=online;
  const banner=$('connectionBanner');if(banner)banner.classList.toggle('show',!online);
@@ -1101,10 +1101,16 @@ function skeletonCards(n=6){return '<div class="skeleton-grid" aria-label="Loadi
 async function api(path,opts={}){let r;
  try{r=await fetchWithTimeout(path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}},opts.timeoutMs||8000)}
  catch(e){setBackendOnline(false);const err=new Error('Backend band hai. Pehle START-Twiggy.bat double-click karo, ya backend folder me npm run dev chalao. App har 5 second me khud check karega.');err.code='BACKEND_OFFLINE';throw err}
- if(backendOnline===false&&path!=='/api/health')setBackendOnline(true);
  const j=await r.json().catch(()=>({}));
  if(!r.ok){const e=new Error((j.error&&j.error.message)||'Something went wrong. Please try again.');
-  e.code=(j.error&&j.error.code)||'';if(e.code==='BACKEND_OFFLINE')setBackendOnline(false);throw e}return j}
+  e.code=(j.error&&j.error.code)||'';
+  /* Proxy ka 502 bhi response hai — use backend online mat samjho,
+     warna loadHomeGrid/loadOffers ka tez request loop ban jata hai. */
+  if(e.code==='BACKEND_OFFLINE'||(r.status>=502&&!e.code)){setBackendOnline(false);
+   if(!e.code){e.code='BACKEND_OFFLINE';e.message='Backend band hai. Pehle START-Twiggy.bat double-click karo, dono kaali window khuli rakho.'}}
+  throw e}
+ if(backendOnline===false&&path!=='/api/health')setBackendOnline(true);
+ return j}
 function authMsg(text,kind='info'){const el=$('authMsg');if(!el)return;el.textContent=text;el.className='auth-msg show '+kind}
 function hideLoginHelp(){const el=$('loginHelpActions');if(el){el.className='login-help';el.innerHTML=''}}
 function showLoginHelp(email){const el=$('loginHelpActions');if(!el)return;
@@ -1118,9 +1124,12 @@ function createAccountFromLogin(){const email=$('li-email').value.trim().toLower
  authMsg('✅ Email bhar diya hai: '+email+'. Sirf apna naam likho, fir Create account dabao — account bante hi seedha login ho jaoge.','ok');
  const n=$('su-name');if(n)n.focus()}
 async function checkBackend(manual=false){
+ if(backendCheckBusy)return backendOnline===true;
+ backendCheckBusy=true;
  try{const r=await fetchWithTimeout('/api/health',{},4000);if(!r.ok)throw new Error('health');
   const h=await r.json();setBackendOnline(true,h.version);return true;
- }catch(e){setBackendOnline(false);if(manual)toast('❌ Backend abhi bhi band hai. npm run dev chalao.','err');return false}}
+ }catch(e){setBackendOnline(false);if(manual)toast('❌ Backend abhi bhi band hai. npm run dev chalao.','err');return false}
+ finally{backendCheckBusy=false}}
 checkBackend();
 async function ensureToken(){if(token)return;
  const j=await api('/api/eval/token',{method:'POST',body:JSON.stringify({diet:'nonveg',allergens:[],city:'Lucknow',budget:500})});
@@ -1240,8 +1249,9 @@ async function doForgot(){const email=$('fp-email').value.trim().toLowerCase();
  const btn=$('forgotBtn');btn.disabled=true;btn.textContent='⏳ Sending the code…';
  try{const j=await api('/api/auth/forgot-password',{method:'POST',body:JSON.stringify({email})});
   $('fp-note').textContent=j.message+(j.demoEmail?('\n\n📧 DEMO EMAIL (no real email was sent)\nTo: '+j.demoEmail.to+'\nThe reset code is filled in below.'+'\nThe code is valid for '+j.demoEmail.expiresInMins+' minutes'):'');
-  if(j.demoEmail)$('fp-token').value=j.demoEmail.resetToken;
-  authMsg('✅ Reset code received and filled in below. Type a new password and set it.','ok');
+  if(j.demoEmail){$('fp-token').value=j.demoEmail.resetToken;
+   authMsg('✅ Reset code received and filled in below. Type a new password and set it.','ok')}
+  else authMsg('✅ If this email is registered, a reset link has been sent. Open that link to set a new password.','ok');
  }catch(e){authMsg('❌ '+e.message,'err')}
  finally{btn.disabled=false;btn.textContent='Send reset code →'}}
 async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value){authMsg('❌ Enter the reset code and a new password.','err');return}
@@ -1329,7 +1339,7 @@ function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c
  cartEl.innerHTML='<div class="cart-restaurant">'+esc(c.restaurantName)+'</div>'+c.items.map(i=>
   `<div class="row"><span>${i.qty} × ${esc(i.name)}</span><span>${inr(i.lineTotalPaise)}</span></div>`).join('')
   +`<div class="row total"><span>Subtotal</span><span>${inr(c.subtotalPaise)}</span></div>`;}
-const STAGE_ICON={placed:'🧾',accepted:'✅',preparing:'👨‍🍳',out_for_delivery:'🛵',delivered:'🎉',cancelled:'✖'};
+const STAGE_ICON={placed:'🧾',accepted:'✅',preparing:'👨‍🍳',on_the_way:'🛵',out_for_delivery:'🛵',delivered:'🎉',cancelled:'✖'};
 function renderTrack(t){if(!t)return;lastOrderId=t.orderId;localStorage.setItem('tg_order',t.orderId);
  const live=!['delivered','cancelled'].includes(t.status);
  $('track').innerHTML=`<div class="track-head"><span><b>${STAGE_ICON[t.status]||'📍'} ${esc(t.statusLabel)}</b><br><span class="small">${esc(t.orderId)} · ${esc(t.restaurantName)} · ${inr(t.totalPaise)}</span></span><span class="eta-big">🛵 ~${t.etaMins} min</span></div>
@@ -1349,8 +1359,12 @@ async function send(text){if(busy)return;busy=true;$('sendBtn').disabled=true;la
   body:JSON.stringify({message:text})})}
  catch(e){setBackendOnline(false);const err=new Error('Backend band hai. START-Twiggy.bat double-click karo, dono kaali window khuli rakho, fir Retry dabao.');err.code='BACKEND_OFFLINE';throw err}
  if(!res.ok){const j=await res.json().catch(()=>({}));const err=new Error((j.error&&j.error.message)||'Something went wrong. Please try again.');err.code=(j.error&&j.error.code)||'';if(err.code==='BACKEND_OFFLINE')setBackendOnline(false);throw err}
+ if(!res.body)throw new Error('AI jawab nahi aaya. Retry dabao.');
  const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
- while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});
+ while(true){let part;try{part=await reader.read()}catch(e){setBackendOnline(false);
+   const err=new Error('Backend beech me band ho gaya. START-Twiggy.bat chalao, dono kaali window khuli rakho, fir Retry dabao.');
+   err.code='BACKEND_OFFLINE';throw err}
+  const{done,value}=part;if(done)break;buf+=dec.decode(value,{stream:true});
   let idx;while((idx=buf.indexOf('\n\n'))>=0){const chunk=buf.slice(0,idx);buf=buf.slice(idx+2);
    const ev=(chunk.match(/event: (.+)/)||[])[1];const data=JSON.parse((chunk.match(/data: (.+)/)||[])[1]||'{}');
    if(ev==='token'){if(first){bubble.textContent='';first=false}bubble.textContent+=data.text;full+=data.text;chat.scrollTop=chat.scrollHeight}
@@ -1370,7 +1384,7 @@ async function send(text){if(busy)return;busy=true;$('sendBtn').disabled=true;la
   }}
  if(speak&&full&&'speechSynthesis'in window){speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(full);u.lang='en-IN';speechSynthesis.speak(u)}
- loadProfile(false);loadHistory();}catch(e){bubble.innerHTML='❌ '+esc(e.message)+'<br><button type="button" class="chat-retry" onclick="retryChat()">🔄 Retry — phir bhejo</button>';chat.scrollTop=chat.scrollHeight}finally{busy=false;$('sendBtn').disabled=false}}
+ loadProfile(false);loadHistory();}catch(e){bubble.innerHTML=(full?esc(full)+'<br>':'')+'❌ '+esc(e.message)+'<br><button type="button" class="chat-retry" onclick="retryChat()">🔄 Retry — phir bhejo</button>';chat.scrollTop=chat.scrollHeight}finally{busy=false;$('sendBtn').disabled=false}}
 
 async function aiCartCheck(where){const box=$(where==='payment'?'aiBillBox':'aiCartBox');
  try{await ensureToken();box.innerHTML='<div class="ai-result">🧞 Genie is checking…</div>';

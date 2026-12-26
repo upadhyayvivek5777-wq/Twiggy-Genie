@@ -337,12 +337,24 @@ function handleMessage(u,raw){
   if(areaMatch)query=query.replace(areaMatch,'').trim();
   if(vegOnly&&!cuisine)query='';
   const cityMatch=['lucknow','delhi','mumbai','bengaluru','hyderabad','pune'].find(c=>t.includes(c));
-  const cityName=cityMatch?cityMatch.replace(/\b\w/g,c=>c.toUpperCase()):'';
+  // City na bolo to profile wali city — dusri city ke restaurant pehle nahi.
+  const cityName=cityMatch?cityMatch.replace(/\b\w/g,c=>c.toUpperCase())
+    :(areaMatch?'Lucknow':(u.profile.city||''));
   if(cityMatch)query=query.replace(cityMatch,'').trim();
   const searchArgs={query:cuisine?'':query,cuisine:cuisine?cuisine.replace(/\b\w/g,c=>c.toUpperCase()):'',vegOnly,
      area:areaMatch?areaMatch.replace(/\b\w/g,c=>c.toUpperCase()):'',limit:6};
   let r=toolSafe(events,u,'search_restaurants',{...searchArgs,city:cityName});
   let list=r.ok?r.result.restaurants:[];let cityNote='';
+  if(cityName&&!list.length&&searchArgs.vegOnly){
+    // Veg user ke liye pure-veg restaurant hi zaroori nahi: usi city ke
+    // restaurant dikhao, menu me veg dish hi aayegi (diet guardrail server par hai).
+    r=toolSafe(events,u,'search_restaurants',{...searchArgs,vegOnly:false,city:cityName});
+    list=r.ok?r.result.restaurants:[];}
+  if(cityName&&!list.length&&cuisine){
+    // Cuisine naam se na mile to dish naam se usi city me dhundho.
+    r=toolSafe(events,u,'search_restaurants',{query:cuisine,cuisine:'',vegOnly:false,
+      area:searchArgs.area,limit:6,city:cityName});
+    list=r.ok?r.result.restaurants:[];}
   if(cityName&&!list.length){ // location me nahi mila to khali mat dikhao, dusri city ke options do
     r=toolSafe(events,u,'search_restaurants',searchArgs);
     list=r.ok?r.result.restaurants:[];

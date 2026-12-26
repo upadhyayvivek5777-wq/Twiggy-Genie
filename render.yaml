@@ -11,3 +11,7 @@ services:
         value: production
       - key: TWIGGY_SECRET
         generateValue: true
+      - key: MONGODB_URI
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false

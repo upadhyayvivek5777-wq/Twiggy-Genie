@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.20` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.21` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -109,8 +109,8 @@ Ye ek-ek karke check karta hai aur saaf PASS/FAIL report deta hai:
 Sab pass ho to `✅ SAB PASS — GitHub push kar sakte ho` ayega.
 Kuch fail ho to `❌` ke saath naam ayega — pehle theek karo, push mat karo.
 
-Current: **56/56 tests pass, 78/78 evals pass.**
-Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-69).
+Current: **57/57 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-74).
 
 ## 2-minute demo flow
 
@@ -129,7 +129,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-69).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 56/56 pass |
+| Automated tests | 57/57 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 
