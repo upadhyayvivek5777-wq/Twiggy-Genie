@@ -7,7 +7,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-26.28';
+const VERSION='2026-12-26.29';
 
 const app=express();
 app.disable('x-powered-by');

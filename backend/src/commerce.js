@@ -1057,9 +1057,14 @@ function trackOrder(u,orderId){
       o.updatedAt=istNow();o.history.push({status:o.status,at:o.updatedAt});}persist();
   }
   const idx=o.status==='cancelled'?-1:LIFECYCLE.indexOf(o.status);
+  const progressPercent=o.status==='cancelled'?0:Math.round(idx/(LIFECYCLE.length-1)*100);
   return{orderId:o.id,status:o.status,statusCode:STATUS_CODE[o.status]||o.status.toUpperCase(),statusLabel:STATUS_LABEL[o.status]||o.status,
-    restaurantName:o.restaurantName,totalPaise:o.totalPaise,etaMins:o.etaMins,address:o.address||null,
-    payment:o.payment||null,progressPercent:o.status==='cancelled'?0:Math.round(idx/(LIFECYCLE.length-1)*100),
+    restaurantName:o.restaurantName,totalPaise:o.totalPaise,etaMins:o.etaMins,etaIsEstimate:true,address:o.address||null,
+    // Sach label: ye lifecycle simulator hai, asli kitchen/rider GPS nahi.
+    trackingMode:'simulated_demo',isRealGps:false,riderLocation:null,
+    locationNote:'DEMO simulated tracking — asli rider GPS ya location permission nahi hai. ETA sirf andaza hai.',
+    route:{from:o.restaurantName,to:o.address||u.profile.city||'Home',progressPercent,simulated:true},
+    payment:o.payment||null,progressPercent,
     currentStage:o.status,
     nextStageInSecs:['delivered','cancelled'].includes(o.status)?null:
       Math.max(0,45-Math.floor(((Date.now()-new Date(o.placedAt).getTime())%45000)/1000)),

@@ -11,7 +11,7 @@ with **exactly 8 tools**.
 Diet, allergy, budget and confirmation checks run on the server, so an unsafe
 or unconfirmed order is blocked even when the request comes from an AI agent.
 
-> **Current version:** `2026-12-26.28`
+> **Current version:** `2026-12-26.29`
 > **Status:** ready for deployment; no public live URL is claimed yet.
 > **Payments, OTP and forgot-password email are DEMO only** — no real money,
 > SMS or email is sent.
@@ -127,7 +127,7 @@ isolated user with its own cart and orders. Supported diets are `veg`,
 2. Double-click **`START-Twiggy.bat`** in the project root.
 3. Keep both black windows open.
 4. Wait for **`SAB READY HAI`**. The browser opens automatically.
-5. Confirm the backend window shows **`Version: 2026-12-26.28`**.
+5. Confirm the backend window shows **`Version: 2026-12-26.29`**.
 
 The starter checks the folder, Node, npm and packages; starts the backend
 first; verifies its exact version; then starts the frontend and opens
@@ -239,12 +239,12 @@ It verifies, in order:
 7. Live flow: health, demo login, eval token, exactly 8 MCP tools, AI chat,
    cart, bill preview, Paytm DEMO payment, order placement and tracking
 
-Current verified results for version `2026-12-26.28` are recorded after the
+Current verified results for version `2026-12-26.29` are recorded after the
 final check run in this release:
 
 | Check | Result |
 |---|---:|
-| Backend tests | 63/63 pass |
+| Backend tests | 64/64 pass |
 | Eval intents | 78/78 pass |
 | `check-all` | 7/7 pass |
 | MCP tools | exactly 8 |
@@ -280,7 +280,7 @@ step. Before calling the app live:
    `GOOGLE_CLIENT_ID` only in the hosting dashboard.
 3. Allow the hosted server in MongoDB Atlas Network Access.
 4. Add the exact HTTPS live origin to Google Authorised JavaScript origins.
-5. Verify `/api/health` reports version `2026-12-26.28`.
+5. Verify `/api/health` reports version `2026-12-26.29`.
 6. Test demo login, Google login, AI chat, cart, DEMO payment, order,
    tracking, order history and transaction history on the live URL.
 7. Only then publish the live URL.
@@ -313,6 +313,8 @@ Twiggy-Genie/
   data.
 - Paytm/UPI/Card/COD checkout is simulated; no real money moves.
 - Mobile OTP and forgot-password email are simulated; no real SMS/email.
-- Order tracking is a lifecycle simulator, not a kitchen/rider GPS system.
+- Order tracking is a clearly labelled DEMO lifecycle simulator with a
+  restaurant-to-home route placeholder and estimated ETA; it is not a
+  kitchen/rider GPS system and asks for no location permission.
 - Google login depends on the exact authorised origin described above.
 - Without MongoDB on a hosted server, file data may not survive restarts.

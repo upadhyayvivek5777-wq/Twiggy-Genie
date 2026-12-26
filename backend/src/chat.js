@@ -50,7 +50,7 @@ function handleMessage(u,raw){
         ||(r.error.code==='HIGH_VALUE_CONFIRMATION_REQUIRED'&&s.highValue));i++)
         r=toolSafe(events,u,'place_order',{confirmation_id:s.confirmationId});
       if(r.ok){s.lastOrderId=r.result.id;s.overBudget=false;
-        say(`Order placed! ${r.result.id} from ${r.result.restaurantName}, total ${inr(r.result.totalPaise)}. ETA about ${r.result.etaMins} minutes. Live tracking shuru ho gaya hai. Payment is Cash on Delivery (DEMO) — no real money was charged, and the transaction is saved in Profile → Transaction history.`);
+        say(`Order placed! ${r.result.id} from ${r.result.restaurantName}, total ${inr(r.result.totalPaise)}. ETA andaza about ${r.result.etaMins} minutes. DEMO simulated tracking shuru ho gaya hai — asli rider GPS nahi hai. Payment is Cash on Delivery (DEMO) — no real money was charged, and the transaction is saved in Profile → Transaction history.`);
         events.push({type:'tracking',tracking:C.trackOrder(u,r.result.id)});
         cartEvent();
       }else say(r.error.message);
@@ -202,7 +202,7 @@ function handleMessage(u,raw){
     if(!orderId){say('You have no orders yet in this session. Add something tasty first!');return events}
     const r=toolSafe(events,u,'track_order',{orderId});
     if(r.ok)events.push({type:'tracking',tracking:C.trackOrder(u,orderId)});
-    say(r.ok?`Order ${r.result.orderId} is ${r.result.status.replace(/_/g,' ')} (${r.result.restaurantName}, ${inr(r.result.totalPaise)}). Live tracking panel me dikh raha hai.`:r.error.message);
+    say(r.ok?`Order ${r.result.orderId} is ${r.result.status.replace(/_/g,' ')} (${r.result.restaurantName}, ${inr(r.result.totalPaise)}). DEMO simulated tracking panel me dikh raha hai — asli rider GPS nahi hai.`:r.error.message);
     return events;
   }
   // --- view cart ---
@@ -318,7 +318,7 @@ function handleMessage(u,raw){
   if(/\b(delivery time|kitni der|kab ayega|kab aayega|kitne minute|eta)\b/.test(t)){
     const last=C.listOrders(u)[0];
     say(last?`Tumhara last order ${last.id} ${last.statusLabel||last.status} hai, ETA lagbhag ${last.etaMins||30} minute. "Mera order kahan hai" bolo to live status dunga.`
-      :'Har restaurant par ETA minute me likha dikhta hai, aam taur par 20-40 minute. Order ke baad Tracking page par live status dikhega.');return events}
+      :'Har restaurant par ETA minute me likha dikhta hai, aam taur par 20-40 minute. Order ke baad Tracking page par DEMO simulated status dikhega, asli rider GPS nahi.');return events}
   if(/\b(veg hai|pure veg milega|shakahari milega|jain milega)\b/.test(t)){
     say(`Ha, pure veg options milenge. Tumhari diet profile me "${u.profile.diet}" hai, server usi hisab se dish rokta hai. "Pure veg restaurants dikhao" bolo to list dunga.`);return events}
   if(/\b(coupon|offer)\b.*\b(kaise|kahan|kaha)\b/.test(t)){

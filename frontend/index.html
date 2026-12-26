@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Twiggy Genie — safe food ordering with AI chat and MCP. Diet, allergy and budget checked on the server. Demo payment only.">
 <meta name="theme-color" content="#ff8a2a">
-<meta name="twiggy-version" content="2026-12-26.28">
+<meta name="twiggy-version" content="2026-12-26.29">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Twiggy Genie — order food safely with AI">
 <meta property="og:description" content="AI chat se khana order karo. Diet, allergy aur budget server par check hota hai. Payment DEMO hai.">
@@ -104,6 +104,7 @@ label:first-of-type{margin-top:4px}
 .rest{align-self:stretch;padding:13px 15px;border:1px solid var(--line);border-radius:14px;background:rgba(32,39,53,.72);
  font-size:14px;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
 .rest:hover{border-color:var(--acc);background:#252e3f;transform:translateY(-1px)}
+.route-demo{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:.86rem}.route-demo>span:first-child,.route-demo>span:last-child{max-width:38%;overflow-wrap:anywhere}.route-line{flex:1;height:6px;border-radius:99px;background:#e5e7eb;overflow:hidden}.route-line i{display:block;height:100%;background:#f97316;border-radius:99px}
 .bar{height:11px;margin:10px 0 12px;overflow:hidden;border-radius:999px;background:var(--surface3)}
 .bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--acc),var(--ok));transition:width .6s ease}
 .stage{display:flex;align-items:center;gap:10px;padding:5px 0;color:var(--mut);font-size:14px}
@@ -730,7 +731,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 @media(max-width:640px){main{padding:16px 12px 24px}.card{padding:16px}
  body::before{background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,250,243,.80)),var(--page-bg)}}
 
-/* ===== Order + transaction history saaf UI (v2026-12-26.28) ===== */
+/* ===== Order + transaction history saaf UI (v2026-12-26.29) ===== */
 .hist-tools{display:grid;gap:10px;margin:12px 0}
 .hist-search{min-height:46px}
 .hist-filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -774,7 +775,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
  <button type="button" onclick="hideSplash()">Get started →</button>
  <span class="mut small">Login, search, order, track.</span>
 </div>
-<script>/* Splash safety (v2026-12-26.28): main script me error ho tab bhi website atki na rahe */
+<script>/* Splash safety (v2026-12-26.29): main script me error ho tab bhi website atki na rahe */
 function hideSplash(){var sp=document.getElementById('splash');if(sp)sp.classList.add('hide')}
 setTimeout(hideSplash,2200);</script>
 <header>
@@ -1035,9 +1036,9 @@ setTimeout(hideSplash,2200);</script>
   <div id="aiBillBox" aria-live="polite"></div>
   <p class="note" id="payNote" aria-live="polite"></p>
   <div id="paySuccess"></div>
-  <div class="next-row"><button type="button" class="ghost" onclick="showView('cart')">← Back to cart</button><button type="button" class="ghost" onclick="showView('tracking')">Next: Live Tracking →</button></div>
+  <div class="next-row"><button type="button" class="ghost" onclick="showView('cart')">← Back to cart</button><button type="button" class="ghost" onclick="showView('tracking')">Next: Tracking (DEMO) →</button></div>
  </div></div></div></div>
-<div class="view" id="view-tracking"><div class="page-guide"><b>✨ Genie Path · Step 7</b><span><b>Track your order:</b> see live status here.</span></div><div class="grid2"><div><section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Live Tracking — where is my order?</h2>
+<div class="view" id="view-tracking"><div class="page-guide"><b>✨ Genie Path · Step 7</b><span><b>Track your order:</b> DEMO simulated status yahan dikhega, asli rider GPS nahi.</span></div><div class="grid2"><div><section class="card" aria-labelledby="track-title"><h2 id="track-title">📍 Order Tracking <span class="demo-badge">DEMO</span> — where is my order?</h2><p class="help">Ye simulated tracking hai. Asli rider GPS ya tumhari location permission nahi li jati; ETA sirf andaza hai.</p>
   <div id="track"><p class="empty">No active order yet.</p></div>
   <div class="ai-strip" data-ai-page="tracking"><b>🧞 Genie AI here</b><span>Ask Genie where your order is.</span></div>
   <div class="actions"><button type="button" id="aiTrackBtn" onclick="askGenieTracking()">🧞 Ask Genie: where is my order?</button></div></section><section class="card" aria-labelledby="history-title"><h2 id="history-title">🧾 Order history</h2>
@@ -1069,7 +1070,7 @@ setTimeout(hideSplash,2200);</script>
  <div class="actions"><button type="button" onclick="loadAdmin()">🔄 Refresh</button></div>
  <p class="note" id="adminNote" aria-live="polite"></p>
  <div id="adminBox"><p class="empty">Tap Refresh to load stats.</p></div></section><section class="card" aria-labelledby="mcp-title"><h2 id="mcp-title">🔌 MCP</h2>
-  <p class="mut small">POST <code>/mcp</code> · tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order</p></section><div class="next-row"><button type="button" onclick="showView('dashboard')">Next: Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('profile')">👤 Next: Profile</button><button type="button" class="ghost" onclick="showView('tracking')">📍 Live Tracking</button></div></div>
+  <p class="mut small">POST <code>/mcp</code> · tools: search_restaurants, get_menu, add_to_cart, view_cart, preview_order, place_order, track_order, cancel_order</p></section><div class="next-row"><button type="button" onclick="showView('dashboard')">Next: Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('profile')">👤 Next: Profile</button><button type="button" class="ghost" onclick="showView('tracking')">📍 Tracking (DEMO)</button></div></div>
 
 <div class="view" id="view-profile"><div class="page-guide"><b>✨ Genie Path · Profile</b><span><b>Profile:</b> city, diet, allergy and budget.</span></div><div class="ai-strip" data-ai-page="profile"><b>🧞 Genie AI here</b><span>These are your safety rules.</span></div><div class="view-narrow">
 <section class="card profile-hero"><div class="profile-avatar" aria-hidden="true">👤</div>
@@ -1158,7 +1159,7 @@ window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.mes
 /* Sharp feedback: har button dabte hi turant pressed dikhe */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('pressed')},true);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.remove('pressed')},true));
-let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.28): backend band par request loop nahi */
+let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.29): backend band par request loop nahi */
 function setBackendOnline(online,version){
  const was=backendOnline;backendOnline=online;
  const banner=$('connectionBanner');if(banner)banner.classList.toggle('show',!online);
@@ -1418,8 +1419,10 @@ function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c
 const STAGE_ICON={placed:'🧾',accepted:'✅',preparing:'👨‍🍳',on_the_way:'🛵',out_for_delivery:'🛵',delivered:'🎉',cancelled:'✖'};
 function renderTrack(t){if(!t)return;lastOrderId=t.orderId;storeSet('tg_order',t.orderId);
  const live=!['delivered','cancelled'].includes(t.status);
- $('track').innerHTML=`<div class="track-head"><span><b>${STAGE_ICON[t.status]||'📍'} ${esc(t.statusLabel)}</b><br><span class="small">${esc(t.orderId)} · ${esc(t.restaurantName)} · ${inr(t.totalPaise)}</span></span><span class="eta-big">🛵 ~${t.etaMins} min</span></div>
- <div class="mut small">${live?'🔄 Live tracking — har 5 second me auto update hota hai.':'Order pura ho gaya.'}${t.nextStageInSecs!=null&&live?' Agla stage lagbhag '+t.nextStageInSecs+' second me.':''}</div>
+ $('track').innerHTML=`<div class="track-head"><span><b>${STAGE_ICON[t.status]||'📍'} ${esc(t.statusLabel)}</b><br><span class="small">${esc(t.orderId)} · ${esc(t.restaurantName)} · ${inr(t.totalPaise)}</span></span><span class="eta-big">🛵 ETA andaza ~${t.etaMins} min</span></div>
+ <div class="mut small">${live?'🔄 DEMO simulated tracking — status har 5 second me auto update hota hai.':'Order pura ho gaya.'}${t.nextStageInSecs!=null&&live?' Agla demo stage lagbhag '+t.nextStageInSecs+' second me.':''}</div>
+ <div class="route-demo" aria-label="Simulated delivery route"><span>🍽 ${esc((t.route&&t.route.from)||t.restaurantName)}</span><span class="route-line" aria-hidden="true"><i style="width:${t.progressPercent}%"></i></span><span>🏠 ${esc((t.route&&t.route.to)||t.address||'Home')}</span></div>
+ <p class="note">📍 ${esc(t.locationNote||'DEMO simulated tracking — asli rider GPS ya location permission nahi hai. ETA sirf andaza hai.')}</p>
  <div class="bar" role="progressbar" aria-label="Order progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${t.progressPercent}"><i style="width:${t.progressPercent}%"></i></div>`
  +t.stages.map(s=>`<div class="stage ${s.done?'done':''} ${s.current?'current':''}"><span class="dot"></span><span>${STAGE_ICON[s.status]||'•'} ${s.label}${s.current&&live?' ← abhi yahan hai':''}</span><span class="stage-time">${s.at?s.at.slice(11,16)+' IST':''}</span></div>`).join('')
  +`<div class="actions"><button type="button" class="ghost" onclick="printReceipt('${t.orderId}')">🖨 Print receipt</button>`
@@ -1541,7 +1544,7 @@ async function addAddress(){if(!$('addr-line').value.trim()){toast('❌ Please e
 async function defaultAddress(id){try{await api('/api/addresses/'+id+'/default',{method:'POST',body:'{}'});loadAddresses();loadProfile();toast('✅ Delivery address updated.','ok')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function delAddress(id){if(!confirm('Delete this address?'))return;
  try{await api('/api/addresses/'+id,{method:'DELETE'});loadAddresses();toast('✅ Address deleted.','ok');add('msg bot','Address deleted.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
-/* ===== Order + transaction history (v2026-12-26.28): saaf card, filter, search ===== */
+/* ===== Order + transaction history (v2026-12-26.29): saaf card, filter, search ===== */
 let historyOrders=[],historyTxns=[],txnMeta=null,orderFilter='all',txnFilter='all',historyQuery='',txnQuery='',historyShowAll=false,txnShowAll=false;
 function fmtIST(s){if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(!m)return esc(String(s).slice(0,16));
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1875,13 +1878,13 @@ async function payNow(){
    +'<b>Demo payment successful!</b> '+esc(order.payment?order.payment.provider:pendingPayment.provider)+' · '+inr(order.totalPaise)
    +'<br>Order <b>'+esc(order.id)+'</b> placed successfully. No real money was charged (DEMO).'
    +'<br>Your transaction is saved in Profile → Transaction history.'
-   +'<div class="next-row"><button type="button" onclick="showView(\'tracking\')">📍 View live tracking →</button></div></span></div>';
+   +'<div class="next-row"><button type="button" onclick="showView(\'tracking\')">📍 View tracking (DEMO) →</button></div></span></div>';
   toast('✅ Payment successful (DEMO). Order placed!','ok');
   previewData=null;pendingPayment=null;payConfirmStep=false;renderCart(null);
   $('payBtn').disabled=false;$('payBtn').classList.remove('loading');
   $('payBtn').textContent='✅ Paid (DEMO) — order placed · Tap for tracking';
   $('payBtn').onclick=()=>showView('tracking');
-  try{renderTrack(await api('/api/orders/'+order.id+'/track'))}catch(e){toast('⚠ Order placed, but live tracking could not load. Tap View live tracking to try again.','err')}
+  try{renderTrack(await api('/api/orders/'+order.id+'/track'))}catch(e){toast('⚠ Order placed, but DEMO tracking could not load. Tap View tracking to try again.','err')}
   loadHistory();loadTransactions();loadProfile(false);
  }catch(e){
   if(e.code==='BUDGET_EXCEEDED'||e.code==='HIGH_VALUE_CONFIRMATION_REQUIRED'){
