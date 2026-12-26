@@ -6,7 +6,7 @@ const PORT=process.env.PORT||3000;
   const info=await C.initPersistence(); // MONGODB_URI ho to MongoDB, warna file mode
   const server=app.listen(PORT,()=>{
     console.log(`✅ Twiggy Genie NEW backend is running`);
-    console.log(`   Version: 2026-12-26.9 | http://127.0.0.1:${PORT} | IST ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}`);
+    console.log(`   Version: 2026-12-26.10 | http://127.0.0.1:${PORT} | IST ${new Date().toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})}`);
     if(info.mongoConnected)console.log(`   Data: ✅ MongoDB connected — data MongoDB me save hoga`);
     else console.log(`   Data: 📁 File data mode (backend/data) — MongoDB ke liye backend/.env me MONGODB_URI dalo`);
   });

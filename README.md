@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.9` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.10` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -46,7 +46,7 @@ Demo mobile OTP number: `9876543210` (demo code shows on screen, no real SMS)
 6. **Payment** — Paytm / UPI / Card / COD, all DEMO.
 7. **Tracking** — live order status, cancel order.
 8. **Admin** — users, orders, demo payments and data-save status.
-9. **Profile** — diet, allergies, budget, city, order and transaction history.
+9. **Profile** — diet, allergies, budget, city, order and transaction history, and Delete account (password + type DELETE; demo account is protected).
 
 ## Ask the AI anything
 
@@ -91,8 +91,8 @@ npm test
 npm run eval
 ```
 
-Current: **46/46 tests pass, 78/78 evals pass.**
-Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-63).
+Current: **47/47 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-64).
 
 ## 2-minute demo flow
 
@@ -111,7 +111,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-63).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 46/46 pass |
+| Automated tests | 47/47 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 

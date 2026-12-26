@@ -146,6 +146,7 @@ function verify(token){
   return u;
 }
 function publicProfile(u){return{id:u.id,name:u.name,email:u.email,phone:u.phone||null,
+  hasPassword:!!u.passwordHash,isDemo:u.email==='demo@twiggy.in',
   authProvider:u.googleId?(u.passwordHash?'google+email':'google'):(u.phoneVerified&&!u.passwordHash?'phone-otp':'email'),emailVerified:!!u.emailVerified,phoneVerified:!!u.phoneVerified,
   diet:u.profile.diet,allergens:u.profile.allergens,healthGoal:u.profile.healthGoal||'none',city:u.profile.city,
   budget:u.profile.budgetPaise==null?null:u.profile.budgetPaise/100,
@@ -998,11 +999,15 @@ function deleteOrder(u,orderId){
 function deleteAccount(u,body={}){
   if(u.email==='demo@twiggy.in')
     throw err(403,'DEMO_ACCOUNT_PROTECTED','The demo account cannot be deleted. Please create your own account to try this.');
-  if(body.confirmation!=='DELETE')
-    throw err(400,'CONFIRMATION_REQUIRED','Type DELETE to delete your account.');
+  if(String(body.confirmation||'').trim()!=='DELETE')
+    throw err(400,'CONFIRMATION_REQUIRED','Type DELETE in capital letters to delete your account.');
+  if(u.passwordHash&&!body.password)
+    throw err(400,'PASSWORD_REQUIRED','Enter your password to delete your account.');
   if(u.passwordHash&&!verifyPassword(body.password,u.passwordHash))
     throw err(401,'INVALID_CREDENTIALS','That password is incorrect. Your account was not deleted.');
-  for(const[oid,o]of orders)if(o.userId===u.id)orders.delete(oid);
+  let deletedOrders=0,deletedTransactions=0;
+  for(const[oid,o]of orders)if(o.userId===u.id){orders.delete(oid);deletedOrders++}
+  for(const[pid,pay]of payments)if(pay.userId===u.id){payments.delete(pid);deletedTransactions++}
   for(const[cid,c]of confirmations)if(c.userId===u.id)confirmations.delete(cid);
   for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k);
   if(u.phone)otpChallenges.delete(u.phone);
@@ -1015,7 +1020,7 @@ function deleteAccount(u,body={}){
   if(u.googleId)byGoogleId.delete(u.googleId);
   if(u.phone)byPhone.delete(u.phone);
   users.delete(u.id);persist();
-  return{ok:true,message:'Your account and its data have been deleted.'};
+  return{ok:true,deletedOrders,deletedTransactions,message:'Your account, cart, orders and transactions have been deleted.'};
 }
 
 // ---------- live tracking + preference memory ----------

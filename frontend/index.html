@@ -69,7 +69,7 @@ button.ghost{background:var(--surface2);color:var(--txt);border:1px solid var(--
 button.ghost:hover:not(:disabled){border-color:var(--acc);color:#ffd9b8}
 button.danger{background:transparent;color:#ff9b9b;border:1px solid #8a3a3a;box-shadow:none}
 button.danger:hover:not(:disabled){border-color:#ff6b6b;color:#ffc1c1}
-.danger-zone{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,107,107,.35)}
+.danger-zone{margin-top:18px;padding:18px;border:2px solid #fecaca;border-radius:18px;background:linear-gradient(160deg,#fff7f7,#fff);box-shadow:0 10px 28px rgba(220,38,38,.10)}.danger-zone .delete-steps{display:grid;gap:8px;margin:12px 0}.danger-zone .delete-step{background:#fff;border:1px solid #fee2e2;border-radius:12px;padding:10px 12px}.delete-status{display:none;margin-top:12px;padding:12px;border-radius:12px;font-weight:700}.delete-status.show{display:block}.delete-status.err{background:#fef2f2;color:#b91c1c;border:1px solid #fecaca}.delete-status.ok{background:#ecfdf5;color:#047857;border:1px solid #a7f3d0}.delete-status.info{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe}#deleteAccountBtn{width:100%;font-size:17px;padding:14px}#deleteAccountBtn:disabled{opacity:.45;cursor:not-allowed}
 .danger-zone h3{color:#ff9b9b}
 .row-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px;margin-top:7px}
 #receipt{display:none}
@@ -729,15 +729,6 @@ button:active:not(:disabled){transform:scale(.975)}
   <label for="budget">Budget (₹)</label><input id="budget" type="number" min="0" placeholder="500">
   <div class="form-action"><button type="button" onclick="saveProfile()">Save profile</button></div>
   <p class="mut small">Allergy, diet and budget rules are enforced on the server — in chat and MCP.</p>
-  <div class="danger-zone">
-   <h3>⚠ Delete account</h3>
-   <p class="help">Your account, cart, addresses and order history will be deleted. This cannot be undone.</p>
-   <label for="delete-account-password">Password (for your login account)</label>
-   <input id="delete-account-password" type="password" autocomplete="current-password">
-   <label for="delete-account-confirm">Type DELETE to confirm</label>
-   <input id="delete-account-confirm" autocomplete="off" placeholder="DELETE">
-   <div class="form-action"><button type="button" class="danger" onclick="deleteAccount()">Delete my account</button></div>
-  </div>
  </section></aside></div>
 <div class="next-row"><button type="button" onclick="showView('search')">Next: Search food →</button><button type="button" class="ghost" onclick="showView('chat')">🧞 Next: AI Chat →</button><button type="button" class="ghost" onclick="showView('cart')">🛒 View cart</button></div></div>
 <div class="view" id="view-search"><div class="page-guide"><b>✨ Genie Path · Step 3</b><span><b>How to search:</b> type food, tap Search.</span></div><div class="ai-strip" data-ai-page="search"><b>🧞 Genie AI here</b><span>Genie finds safe restaurants for you.</span></div><div class="grid2"><div><section class="card" aria-labelledby="search-title"><div class="eyebrow">Step 3 · Search</div>
@@ -869,6 +860,21 @@ button:active:not(:disabled){transform:scale(.975)}
  <div id="txnHistory"><p class="empty">No transactions yet. Place an order and pay (DEMO) to see it here.</p></div>
  <div class="next-row"><button type="button" class="ghost" onclick="loadTransactions()">🔄 Refresh transactions</button>
  <button type="button" class="ghost" onclick="showView('tracking')">🧾 My orders &amp; tracking</button></div>
+</section><section class="card danger-zone" aria-labelledby="delete-title">
+ <div class="eyebrow">Account settings</div>
+ <h2 id="delete-title" style="font-size:23px">🗑️ Delete account</h2>
+ <p class="help" id="deleteAccountNote">Delete your account, profile, cart, addresses, orders and transactions. This cannot be undone.</p>
+ <div class="delete-steps">
+  <div class="delete-step"><b>Step 1:</b> Enter your password.</div>
+  <div class="delete-step"><b>Step 2:</b> Type <b>DELETE</b> in capital letters.</div>
+  <div class="delete-step"><b>Step 3:</b> Tap the red button. You will go back to Login.</div>
+ </div>
+ <label for="delete-account-password">Your password</label>
+ <input id="delete-account-password" type="password" autocomplete="current-password" placeholder="Enter password" oninput="validateDeleteAccount()">
+ <label for="delete-account-confirm">Type DELETE to confirm</label>
+ <input id="delete-account-confirm" autocomplete="off" placeholder="DELETE" oninput="validateDeleteAccount()">
+ <div class="form-action"><button type="button" class="danger" id="deleteAccountBtn" onclick="deleteAccount()" disabled>🗑️ Delete my account</button></div>
+ <div class="delete-status info show" id="deleteAccountStatus" aria-live="polite">Password aur DELETE likho, fir red button chalega.</div>
 </section></div></div>
 </main>
 <nav class="bottom-nav" aria-label="App navigation">
@@ -956,7 +962,7 @@ async function loadProfile(fill=true){await ensureToken();try{user=await api('/a
  $('profDiet').textContent=user.diet||'Any';
  $('profAllergens').textContent=(user.allergens&&user.allergens.length)?user.allergens.join(', '):'None set';
  $('profBudget').textContent=user.budget?('₹'+user.budget):'Not set';
- $('profLoginBtn').classList.toggle('hidden',!!identity);
+ $('profLoginBtn').classList.toggle('hidden',!!identity);updateDeleteAccountUI(identity);
  $('profLogoutBtn').classList.toggle('hidden',!identity);
  const ab=$('alreadyBtn');if(ab)ab.style.display=identity?'':'none';
  if(identity){const g=$('dashGreeting');if(g)g.textContent='Welcome, '+user.name+'! 🎉';const lg=$('loginGreeting');if(lg)lg.textContent='Welcome back, '+user.name+'!'}
@@ -1295,14 +1301,44 @@ async function deleteOrder(orderId){if(!confirm('Delete this order from your his
  if(lastOrderId===orderId){clearInterval(trackTimer);lastOrderId=null;localStorage.removeItem('tg_order');
   $('track').innerHTML='<p class="empty">No active order yet.</p>'}
  }catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
+function deleteStatus(text,kind='info'){const el=$('deleteAccountStatus');if(!el)return;el.textContent=text;el.className='delete-status show '+kind}
+function updateDeleteAccountUI(identity){
+ const note=$('deleteAccountNote'),pass=$('delete-account-password');
+ if(!note||!pass)return;
+ if(!identity){note.textContent='Pehle apne account se login karo. Guest account delete nahi hota.';pass.disabled=true;deleteStatus('Login karo, fir yahan se apna account delete kar sakte ho.','info')}
+ else if(user&&user.isDemo){note.textContent='Ye demo account hai, isliye delete nahi hoga. Apna account banao, use delete kar sakte ho.';pass.disabled=true;deleteStatus('Demo account protected hai — delete nahi hoga.','err')}
+ else{note.textContent='Account delete karne par profile, cart, address, orders aur transactions sab delete ho jayenge. Ye wapas nahi aayega.';
+  pass.disabled=!(user&&user.hasPassword);
+  pass.placeholder=user&&user.hasPassword?'Enter password':'Google / OTP account — password nahi chahiye';
+  deleteStatus(user&&user.hasPassword?'Password aur DELETE likho, fir red button chalega.':'Sirf DELETE likho, fir red button chalega.','info')}
+ validateDeleteAccount();}
+function validateDeleteAccount(){
+ const btn=$('deleteAccountBtn');if(!btn)return;
+ const identity=user&&(user.email||user.phoneVerified);
+ const ok=!!identity&&!user.isDemo&&$('delete-account-confirm').value.trim()==='DELETE'&&(!user.hasPassword||$('delete-account-password').value.length>0);
+ btn.disabled=!ok;}
 async function deleteAccount(){
- if($('delete-account-confirm').value.trim()!=='DELETE'){toast('❌ Type DELETE to delete your account.','err');add('msg bot','Type DELETE to delete your account.');return}
- if(!confirm('Are you sure? Your account and all its data will be deleted.'))return;
- try{await ensureToken();await api('/api/account',{method:'DELETE',body:JSON.stringify({
-  confirmation:'DELETE',password:$('delete-account-password').value})});
- token=null;lastOrderId=null;localStorage.removeItem('tg_token');localStorage.removeItem('tg_order');
- alert('Account deleted.');location.reload();
- }catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
+ const identity=user&&(user.email||user.phoneVerified);
+ if(!identity){deleteStatus('❌ Pehle apne account se login karo.','err');showView('login');return}
+ if(user.isDemo){deleteStatus('❌ Demo account protected hai — delete nahi hoga. Apna account banao.','err');return}
+ if($('delete-account-confirm').value.trim()!=='DELETE'){deleteStatus('❌ DELETE capital letters me likho.','err');$('delete-account-confirm').focus();return}
+ if(user.hasPassword&&!$('delete-account-password').value){deleteStatus('❌ Apna password likho.','err');$('delete-account-password').focus();return}
+ if(!confirm('Pakka delete karein? Account, orders aur transactions sab delete ho jayenge.'))return;
+ const btn=$('deleteAccountBtn');btn.disabled=true;btn.textContent='⏳ Account delete ho raha hai…';
+ deleteStatus('Account delete ho raha hai, ruko…','info');
+ try{
+  const r=await api('/api/account',{method:'DELETE',body:JSON.stringify({
+   confirmation:'DELETE',password:$('delete-account-password').value})});
+  token=null;user=null;lastOrderId=null;lastCart=null;
+  localStorage.removeItem('tg_token');localStorage.removeItem('tg_order');
+  $('delete-account-password').value='';$('delete-account-confirm').value='';
+  deleteStatus('✅ '+(r.message||'Account deleted.'),'ok');
+  toast('✅ Account deleted. Login page khul gaya hai.','ok');
+  authTab('login');showView('login');
+  authMsg('✅ Your account has been deleted. Create a new account or use Demo login.','ok');
+ }catch(e){
+  deleteStatus('❌ '+e.message,'err');toast('❌ '+e.message,'err');
+ }finally{btn.textContent='🗑️ Delete my account';validateDeleteAccount()}}
 async function loadOffers(){try{const j=await api('/api/offers');
  $('offers').innerHTML=j.offers.map(o=>'<div class="row"><span><b>'+o.code+'</b> '+esc(o.description)+'</span><span>min ₹'+(o.minSubtotalPaise/100)+'</span></div>').join('')}catch(e){$('offers').innerHTML=retryBox('Offers load nahi hue. '+e.message,'loadOffers')}}
 async function saveProfile(){try{await ensureToken();
