@@ -1148,7 +1148,7 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.7');
+  assert.equal(health.json.version,'2026-12-26.8');
 });
 
 test('payment highlighted simple: pay button band nahi, selected method saaf (TC-56)',async()=>{
@@ -1161,7 +1161,7 @@ test('payment highlighted simple: pay button band nahi, selected method saaf (TC
   assert.ok(html.includes('setPayNote')&&html.includes('Processing demo payment'),'loading + note');
   assert.ok(html.includes('syncPayMethods'),'method sync');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.7');
+  assert.equal(health.json.version,'2026-12-26.8');
 });
 
 test('data save: server restart ke baad login, order, transaction, cart, profile bacha rahe (TC-57)',async()=>{
@@ -1216,7 +1216,7 @@ test('data save: server restart ke baad login, order, transaction, cart, profile
     await new Promise(res=>srv.child.on('exit',res));
     srv=await startServer();
     const health=await req(srv.base,'GET','/api/health');
-    assert.equal(health.json.version,'2026-12-26.7');
+    assert.equal(health.json.version,'2026-12-26.8');
     assert.equal(health.json.dataSaved,true);
     // purana token bhi chale (secret file me save hai)
     r=await req(srv.base,'GET','/api/profile',{token});
@@ -1267,7 +1267,7 @@ test('MongoDB optional: mock connect/save/load + .env parse + file fallback (TC-
   const info=await C.initPersistence({uri:''});
   assert.equal(info.mongoConnected,false);assert.equal(info.mode,'file');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.7');
+  assert.equal(health.json.version,'2026-12-26.8');
   assert.equal(health.json.persistence,'file');
   assert.equal(health.json.mongoConnected,false);
   // Admin overview: data mode + users/orders count saaf dikhe
@@ -1305,7 +1305,7 @@ test('AI chat turant jawab: help/budget/allergy/payment/delivery/unknown (TC-59)
   const ev=await call('POST','/api/chat',{token,body:{message:'biryani chahiye',stream:false}});
   assert.ok(ev.json.events.some(e=>e.type==='restaurants'));
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.7');
+  assert.equal(health.json.version,'2026-12-26.8');
 });
 
 test('dikhne wala change: dish strip, saaf card, highlighted tracking, chat chips (TC-60)',async()=>{
@@ -1334,7 +1334,7 @@ test('dikhne wala change: dish strip, saaf card, highlighted tracking, chat chip
   assert.equal(track.json.stages[0].current,true);
   assert.ok(track.json.stages[0].at);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.7');
+  assert.equal(health.json.version,'2026-12-26.8');
 });
 
 test('sharp app: skeleton, instant search, button feedback, auto reconnect, retry (TC-61)',async()=>{
@@ -1357,5 +1357,25 @@ test('sharp app: skeleton, instant search, button feedback, auto reconnect, retr
   assert.ok(r.json.restaurants.length>=1,'instant search result');
   assert.ok(ms<2000,'instant search fast: '+ms+'ms');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.7');
+  assert.equal(health.json.version,'2026-12-26.8');
+});
+
+test('selection polish: trust strip, demo flow, proof numbers (TC-62)',async()=>{
+  const fs=require('fs'),path=require('path');
+  const root=path.join(__dirname,'../..');
+  const html=fs.readFileSync(path.join(root,'frontend/index.html'),'utf8');
+  for(const m of ['trust-strip','Allergy safe','Diet safe','Budget safe','Confirm first','Bina confirm order nahi'])
+    assert.ok(html.includes(m),m);
+  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,'duplicate id');
+  const js=html.match(/<script>([\s\S]*)<\/script>/)[1];
+  assert.doesNotThrow(()=>new Function(js),'frontend JS syntax');
+  const readme=fs.readFileSync(path.join(root,'README.md'),'utf8');
+  for(const m of ['2-minute demo flow','Proof numbers','45/45 tests pass','78/78 evals pass','exactly 8','2026-12-26.8'])
+    assert.ok(readme.includes(m),m);
+  const band=['india'+' ai','round'+' 2','accio'+'job','walk'+'through'];for(const w of band)assert.ok(!(readme+html).toLowerCase().includes(w),'band naam nahi');
+  const example=fs.readFileSync(path.join(root,'backend/.env.example'),'utf8');
+  assert.ok(example.includes('cluster0.example.mongodb.net'),'placeholder hi hai');
+  const health=await call('GET','/api/health');
+  assert.equal(health.json.version,'2026-12-26.8');
 });

@@ -533,6 +533,12 @@ button:active:not(:disabled){transform:scale(.975)}
 .top-search{position:relative}.top-instant{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:80;margin-top:0}
 @media(max-width:640px){.skeleton-grid{grid-template-columns:1fr 1fr;gap:10px}.skeleton-thumb{height:96px}.instant-item{min-height:58px;padding:9px 11px}.instant-item .instant-emoji{font-size:30px}.connection-banner{font-size:14px;padding:10px}.top-instant{max-height:62dvh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.skeleton{animation:none}button{transition:none}}
+/* ===== Selection polish (v2026-12-26.8): safe-order trust strip ===== */
+.trust-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.trust-item{display:flex;gap:10px;align-items:center;padding:13px 14px;border-radius:16px;border:2px solid #b9ecd9;background:linear-gradient(160deg,#eafff6,#ffffff 65%,#eef6ff);box-shadow:0 8px 20px rgba(0,169,143,.10);font-weight:850;font-size:14px;color:#0b4f43}
+.trust-item .trust-ico{font-size:26px;line-height:1}
+.trust-item small{display:block;color:#4c6b62;font-weight:700}
+@media(max-width:760px){.trust-strip{grid-template-columns:1fr 1fr}}
 </style></head><body>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
@@ -623,6 +629,7 @@ button:active:not(:disabled){transform:scale(.975)}
 <div class="ai-strip" data-ai-page="dashboard"><b>🧞 Genie AI here</b><span>Mood Thali, Wish Jar and Meal Planner are here.</span></div>
 <div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Safe order. Demo pay. Live track.</span></div>
 <div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#e1efff">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
+<div class="trust-strip" aria-label="Safe order checks"><div class="trust-item"><span class="trust-ico">🛡️</span><span>Allergy safe<small>Server par check</small></span></div><div class="trust-item"><span class="trust-ico">🥗</span><span>Diet safe<small>Veg / Jain / Non-veg</small></span></div><div class="trust-item"><span class="trust-ico">💰</span><span>Budget safe<small>Zyada ho to phir confirm</small></span></div><div class="trust-item"><span class="trust-ico">✅</span><span>Confirm first<small>Bina confirm order nahi</small></span></div></div>
 <div class="dish-head"><h2>🍽️ Aaj kya khayein?</h2><span class="mut small">Tap karo, AI dhundhega</span></div>
 <div class="dish-strip" aria-label="Popular dishes">
 <button type="button" class="dish-card" style="background:linear-gradient(160deg,#ffe3c2,#fff7e6)" onclick="quickSearch('biryani restaurants')"><span class="dish-emoji">🍛</span><b>Biryani</b><span>Most loved</span></button>

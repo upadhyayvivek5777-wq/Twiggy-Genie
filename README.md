@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.7` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.8` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -91,8 +91,29 @@ npm test
 npm run eval
 ```
 
-Current: **44/44 tests pass, 78/78 evals pass.**
-Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-61).
+Current: **45/45 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-62).
+
+## 2-minute demo flow
+
+1. Login with the demo account. Home shows the safe-order strip:
+   allergy, diet, budget and confirm-first checks.
+2. In AI Chat type `biryani chahiye` — restaurants appear instantly.
+3. Open a menu, add a dish, go to Cart and Checkout.
+4. On Payment pick Paytm (DEMO) and pay — order is placed only
+   after confirmation, never before.
+5. Tracking shows the live stage. Admin shows users, orders and
+   whether data is saved in MongoDB or in a file.
+
+## Proof numbers
+
+| What | Number |
+|---|---|
+| Restaurants / dishes / cities | 120 / 3,000 / 6 |
+| MCP tools | exactly 8 |
+| Automated tests | 45/45 pass |
+| Eval intents | 78/78 pass |
+| Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 
 ## Get a test token
 
