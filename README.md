@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.13` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.14` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -84,16 +84,32 @@ To connect MongoDB so every user's data is saved and checkable in Admin:
 Never put the real link in chat or on GitHub. `.env` is gitignored.
 If the link is wrong, the app does not stop — file data mode runs instead.
 
-## Test
+## Test — har baar check wala process
+
+Ek command, sab check. **Har GitHub push se pehle yahi chalana hai:**
 
 ```bash
 cd backend
-npm test
-npm run eval
+npm run check-all
 ```
 
-Current: **49/49 tests pass, 78/78 evals pass.**
-Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-66).
+Ye ek-ek karke check karta hai aur saaf PASS/FAIL report deta hai:
+
+1. Version har jagah ek jaisa hai
+2. Secret scan — asli MongoDB link ya band naam kahin nahi
+3. Frontend duplicate id nahi, JS syntax sahi
+4. Backend test (`npm test`)
+5. Evals (`npm run eval`)
+6. Frontend build (`npm run build`)
+7. Live flow — asli server chala ke demo login, eval token, MCP
+   exactly 8 tools, AI chat, cart, bill, Paytm DEMO payment,
+   order PLACED aur tracking
+
+Sab pass ho to `✅ SAB PASS — GitHub push kar sakte ho` ayega.
+Kuch fail ho to `❌` ke saath naam ayega — pehle theek karo, push mat karo.
+
+Current: **50/50 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-67).
 
 ## 2-minute demo flow
 
@@ -112,7 +128,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-66).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 49/49 pass |
+| Automated tests | 50/50 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 
