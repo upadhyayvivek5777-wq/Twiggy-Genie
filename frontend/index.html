@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Twiggy Genie — safe food ordering from an AI assistant over MCP">
 <title>Twiggy Genie — order food from any AI assistant</title>
+<link rel="preload" as="image" href="/images/splash.svg">
+<link rel="preload" as="image" href="/images/login.svg">
 <style>
 :root{
  --bg:#0b0e13;--bg2:#17110c;--surface:#171c25;--surface2:#202735;--surface3:#111722;
@@ -604,12 +606,12 @@ html,body{overflow-x:clip}
 .dish-card>span:last-child{display:block}
 .offer-banner{box-shadow:0 8px 0 rgba(4,48,120,.18),0 24px 44px rgba(11,107,255,.24)}
 @media(max-width:640px){#splash:before{letter-spacing:7px;font-size:21px}.welcome-hero{padding:22px 14px}}
-/* ===== Login payment AI sahi (v2026-12-26.15) ===== */
+/* ===== Login payment AI sahi (v2026-12-26.16) ===== */
 .backend-status{font-size:17px;font-weight:800;padding:14px;border-radius:14px;line-height:1.45}
 .backend-status.err{background:#fff1f2;border:2px solid #f43f5e;color:#881337}
 .backend-status.ok{background:#ecfdf5;border:2px solid #10b981;color:#064e3b}
 .chat-retry{margin-top:8px;background:#2563eb;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
-/* ===== Registration count stats (v2026-12-26.15) ===== */
+/* ===== Registration count stats (v2026-12-26.16) ===== */
 .live-stats{margin:0 0 14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#073b8f,#0b6bff 55%,#00a98f);color:#fff;box-shadow:0 8px 0 rgba(4,48,120,.18),0 24px 44px rgba(11,107,255,.25)}
 .live-stats h2{margin:0 0 4px;font-size:22px;color:#fff}.live-stats p{margin:0 0 12px;color:#e0f2fe}
 .live-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
@@ -617,7 +619,27 @@ html,body{overflow-x:clip}
 .live-stat b{display:block;font-size:34px;line-height:1;color:#fff}.live-stat span{font-size:13px;font-weight:700;color:#e0f2fe}
 .live-stat small{display:block;margin-top:4px;color:#bae6fd}
 @media(max-width:760px){.live-stat-grid{grid-template-columns:1fr 1fr}.live-stat b{font-size:30px}}
-</style></head><body>
+
+/* ===== Har page background image (v2026-12-26.16) ===== */
+body{--page-bg:url('/images/login.svg');isolation:isolate}
+body[data-view="login"]{--page-bg:url('/images/login.svg')}
+body[data-view="dashboard"]{--page-bg:url('/images/dashboard.svg')}
+body[data-view="search"]{--page-bg:url('/images/search.svg')}
+body[data-view="chat"]{--page-bg:url('/images/chat.svg')}
+body[data-view="cart"]{--page-bg:url('/images/cart.svg')}
+body[data-view="payment"]{--page-bg:url('/images/payment.svg')}
+body[data-view="tracking"]{--page-bg:url('/images/tracking.svg')}
+body[data-view="admin"]{--page-bg:url('/images/admin.svg')}
+body[data-view="profile"]{--page-bg:url('/images/profile.svg')}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+ background-image:linear-gradient(rgba(255,255,255,.80),rgba(255,247,237,.88)),var(--page-bg);
+ background-size:cover;background-position:center;background-repeat:no-repeat}
+#splash{background-image:linear-gradient(rgba(255,255,255,.72),rgba(255,247,237,.84)),url('/images/splash.svg');
+ background-size:cover;background-position:center}
+.card,.page-guide,.ai-strip{backdrop-filter:blur(3px)}
+@media(max-width:640px){body::before{background-image:linear-gradient(rgba(255,255,255,.90),rgba(255,247,237,.94)),var(--page-bg);background-position:center top}}
+@media print{body::before{display:none!important}}
+</style></head><body data-view="login">
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
@@ -1447,7 +1469,7 @@ if(resetToken){authTab('forgot');$('fp-token').value=resetToken}
 
 let currentView='login',previewData=null,pendingPayment=null;
 const NAVMAP={dashboard:'home',search:'search',chat:'search',cart:'cart',payment:'cart',tracking:'cart',profile:'profile',login:'profile',admin:'admin'};
-function showView(name){currentView=name;
+function showView(name){currentView=name;document.body.dataset.view=name;
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id==='view-'+name));
  document.querySelectorAll('.stepper button').forEach(b=>b.classList.toggle('active',b.dataset.step===name));
  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active',b.dataset.nav===NAVMAP[name]));
