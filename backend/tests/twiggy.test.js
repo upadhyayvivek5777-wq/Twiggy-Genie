@@ -1148,7 +1148,7 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.5');
+  assert.equal(health.json.version,'2026-12-26.6');
 });
 
 test('payment highlighted simple: pay button band nahi, selected method saaf (TC-56)',async()=>{
@@ -1161,7 +1161,7 @@ test('payment highlighted simple: pay button band nahi, selected method saaf (TC
   assert.ok(html.includes('setPayNote')&&html.includes('Processing demo payment'),'loading + note');
   assert.ok(html.includes('syncPayMethods'),'method sync');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.5');
+  assert.equal(health.json.version,'2026-12-26.6');
 });
 
 test('data save: server restart ke baad login, order, transaction, cart, profile bacha rahe (TC-57)',async()=>{
@@ -1216,7 +1216,7 @@ test('data save: server restart ke baad login, order, transaction, cart, profile
     await new Promise(res=>srv.child.on('exit',res));
     srv=await startServer();
     const health=await req(srv.base,'GET','/api/health');
-    assert.equal(health.json.version,'2026-12-26.5');
+    assert.equal(health.json.version,'2026-12-26.6');
     assert.equal(health.json.dataSaved,true);
     // purana token bhi chale (secret file me save hai)
     r=await req(srv.base,'GET','/api/profile',{token});
@@ -1267,7 +1267,7 @@ test('MongoDB optional: mock connect/save/load + .env parse + file fallback (TC-
   const info=await C.initPersistence({uri:''});
   assert.equal(info.mongoConnected,false);assert.equal(info.mode,'file');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.5');
+  assert.equal(health.json.version,'2026-12-26.6');
   assert.equal(health.json.persistence,'file');
   assert.equal(health.json.mongoConnected,false);
   // Admin overview: data mode + users/orders count saaf dikhe
@@ -1305,5 +1305,34 @@ test('AI chat turant jawab: help/budget/allergy/payment/delivery/unknown (TC-59)
   const ev=await call('POST','/api/chat',{token,body:{message:'biryani chahiye',stream:false}});
   assert.ok(ev.json.events.some(e=>e.type==='restaurants'));
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.5');
+  assert.equal(health.json.version,'2026-12-26.6');
+});
+
+test('dikhne wala change: dish strip, saaf card, highlighted tracking, chat chips (TC-60)',async()=>{
+  const fs=require('fs'),path=require('path');
+  const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
+  for(const marker of ['dish-strip','Aaj kya khayein','Menu dekho','VEG + NON-VEG','track-head','abhi yahan hai','Mera budget','Payment kaise','stage.current'])
+    assert.ok(html.includes(marker),marker);
+  const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length,'duplicate id');
+  const reg=await call('POST','/api/auth/register',
+    {body:{name:'Track QA',email:`trackqa${Date.now()}@x.in`,password:'secret1',budget:5000}});
+  assert.equal(reg.status,200);const token=reg.json.token;
+  const chat=await call('POST','/api/chat',{token,body:{message:'biryani chahiye',stream:false}});
+  const rests=chat.json.events.find(e=>e.type==='restaurants');assert.ok(rests&&rests.restaurants.length);
+  const menu=await call('GET','/api/restaurants/'+rests.restaurants[0].id+'/menu',{token});
+  const dish=menu.json.items.find(i=>i.available);
+  await call('POST','/api/cart/items',{token,body:{dishId:dish.id,quantity:3}});
+  const pv=await preview(token);
+  const placed=await call('POST','/api/orders',{token,body:{confirmation_id:pv.confirmation_id}});
+  assert.equal(placed.status,200,JSON.stringify(placed.json));
+  const track=await call('GET','/api/orders/'+placed.json.id+'/track',{token});
+  assert.equal(track.status,200);
+  assert.equal(track.json.currentStage,'placed');
+  assert.ok(track.json.nextStageInSecs>=0&&track.json.nextStageInSecs<=45);
+  assert.equal(track.json.stages.filter(s=>s.current).length,1);
+  assert.equal(track.json.stages[0].current,true);
+  assert.ok(track.json.stages[0].at);
+  const health=await call('GET','/api/health');
+  assert.equal(health.json.version,'2026-12-26.6');
 });

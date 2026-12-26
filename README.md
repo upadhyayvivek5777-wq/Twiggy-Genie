@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.5` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.6` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:

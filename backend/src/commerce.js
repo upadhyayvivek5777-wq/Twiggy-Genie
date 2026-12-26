@@ -1033,8 +1033,12 @@ function trackOrder(u,orderId){
   return{orderId:o.id,status:o.status,statusCode:STATUS_CODE[o.status]||o.status.toUpperCase(),statusLabel:STATUS_LABEL[o.status]||o.status,
     restaurantName:o.restaurantName,totalPaise:o.totalPaise,etaMins:o.etaMins,address:o.address||null,
     payment:o.payment||null,progressPercent:o.status==='cancelled'?0:Math.round(idx/(LIFECYCLE.length-1)*100),
+    currentStage:o.status,
+    nextStageInSecs:['delivered','cancelled'].includes(o.status)?null:
+      Math.max(0,45-Math.floor(((Date.now()-new Date(o.placedAt).getTime())%45000)/1000)),
     stages:LIFECYCLE.map(st=>({status:st,statusCode:STATUS_CODE[st],label:STATUS_LABEL[st],
-      done:idx>=LIFECYCLE.indexOf(st),at:(o.history.find(h=>h.status===st)||{}).at||null})),
+      done:idx>=LIFECYCLE.indexOf(st),current:st===o.status,
+      at:(o.history.find(h=>h.status===st)||{}).at||null})),
     history:o.history,placedAt:o.placedAt,updatedAt:o.updatedAt};
 }
 function preferences(u){

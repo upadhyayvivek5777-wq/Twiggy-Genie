@@ -87,3 +87,4 @@ Demo login: `demo@twiggy.in / demo1234` · Demo mobile OTP number:
 `9876543210` (OTP screen par dikhega, real SMS nahi jayega).
 Payment hamesha **DEMO** hai — real paisa kabhi nahi katega.
 | TC-58 | MongoDB optional | Mock MongoDB connect/save/load; .env parse; bina URI file fallback | Mock data wapas mile; .env.example me asli link nahi, backend/.env gitignore me; health persistence=file, mongoConnected=false | Automated |
+| TC-60 | Dikhne wala change | Home dish strip tap, restaurant card, order karke tracking, AI chat chips | Badi dish emoji cards, card par veg/non-veg + Menu dekho, tracking me current stage highlighted + time + auto update, chips se help/budget/payment jawab | Automated + Live |
