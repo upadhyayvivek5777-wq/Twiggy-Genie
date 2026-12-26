@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.10` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.11` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -68,6 +68,7 @@ Genie answers instantly, in English or Hinglish:
 - Search, menu, cart, coupon, group order and reorder.
 - Order history, transaction history and cancel order — saved, restart ke baad bhi bacha rahe.
 - Voice and Hinglish chat.
+- **3D UI** — dish and restaurant cards tilt with depth, Mood Thali plate looks raised, buttons press in 3D. Phone par halka hai, reduced-motion setting ka respect karta hai.
 
 ## MongoDB (optional, recommended)
 
@@ -91,8 +92,8 @@ npm test
 npm run eval
 ```
 
-Current: **47/47 tests pass, 78/78 evals pass.**
-Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-64).
+Current: **48/48 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-65).
 
 ## 2-minute demo flow
 
@@ -111,7 +112,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-64).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 47/47 pass |
+| Automated tests | 48/48 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 

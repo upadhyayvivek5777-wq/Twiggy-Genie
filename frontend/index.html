@@ -548,6 +548,51 @@ button:active:not(:disabled){transform:scale(.975)}
 .trust-item .trust-ico{font-size:26px;line-height:1}
 .trust-item small{display:block;color:#4c6b62;font-weight:700}
 @media(max-width:760px){.trust-strip{grid-template-columns:1fr 1fr}}
+
+/* ===== 3D frontend UI/UX (v2026-12-26.11): depth, tilt, plate, press ===== */
+.dish-strip,.rest-grid,.thali-plate{perspective:900px}
+.dish-card,.rest-card,.thali-part,.cat .circle{transform-style:preserve-3d;will-change:transform}
+.dish-card{position:relative;box-shadow:0 6px 0 rgba(8,72,184,.14),0 18px 32px rgba(8,72,184,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+.dish-card .dish-emoji{transform:translateZ(30px);text-shadow:0 14px 18px rgba(8,72,184,.25)}
+.dish-card b,.dish-card span{transform:translateZ(18px)}
+.rest-card{box-shadow:0 7px 0 rgba(8,72,184,.10),0 20px 38px rgba(8,72,184,.14),inset 0 1px 0 #fff}
+.rest-card .rest-thumb{transform:translateZ(22px);text-shadow:0 16px 20px rgba(8,72,184,.24)}
+.rest-card .rest-body{transform:translateZ(14px)}
+.cat .circle{box-shadow:0 6px 0 rgba(8,72,184,.13),0 16px 28px rgba(8,72,184,.16),inset 0 2px 0 #fff}
+#splash{perspective:1000px}
+#splash .splash-logo{transform-style:preserve-3d;border-radius:34px;
+ box-shadow:0 10px 0 rgba(4,48,120,.28),0 34px 64px rgba(11,107,255,.42),inset 0 3px 0 rgba(255,255,255,.75),inset 0 -14px 26px rgba(4,48,120,.28);
+ animation:splashPop .6s ease,genie3dFloat 3s ease-in-out .7s infinite}
+@keyframes genie3dFloat{0%,100%{transform:translateY(0) rotateX(6deg) rotateY(-7deg)}50%{transform:translateY(-12px) rotateX(-5deg) rotateY(8deg)}}
+#splash h2{text-shadow:0 3px 0 rgba(8,72,184,.14),0 14px 28px rgba(11,107,255,.20)}
+button:not(.ghost):not(.cat):not(.rest-card):not(.dish-card):not(.offer-banner):not(.instant-item){
+ box-shadow:0 6px 0 rgba(4,48,120,.28),0 16px 30px rgba(11,107,255,.24),inset 0 1px 0 rgba(255,255,255,.45)}
+button:not(.ghost):not(.cat):not(.rest-card):not(.dish-card):not(.offer-banner):not(.instant-item):active:not(:disabled){
+ transform:translateY(4px);box-shadow:0 2px 0 rgba(4,48,120,.28),0 8px 16px rgba(11,107,255,.20),inset 0 1px 0 rgba(255,255,255,.45)}
+.mood-thali{box-shadow:0 10px 0 rgba(0,120,110,.14),0 28px 54px rgba(0,120,110,.18),inset 0 2px 0 #fff}
+.thali-plate{perspective:1000px}
+.thali-part{box-shadow:inset 0 0 0 6px #f2fffb,inset 0 -18px 28px rgba(0,169,143,.12),0 8px 0 rgba(0,120,110,.14),0 24px 38px rgba(0,120,110,.18)}
+.thali-part .thali-icon{transform:translateZ(26px);filter:drop-shadow(0 12px 12px rgba(0,120,110,.25))}
+.welcome-hero .big-emoji{display:inline-block;transform-style:preserve-3d;animation:genie3dFloat 3.4s ease-in-out infinite}
+@media(hover:hover) and (pointer:fine){
+ .dish-card:hover{transform:translateY(-8px) rotateX(7deg) rotateY(-7deg);box-shadow:0 12px 0 rgba(8,72,184,.14),0 30px 48px rgba(8,72,184,.24),inset 0 1px 0 #fff}
+ .dish-card:nth-child(even):hover{transform:translateY(-8px) rotateX(7deg) rotateY(7deg)}
+ .rest-card:hover{transform:translateY(-8px) rotateX(4deg) rotateY(-3deg);box-shadow:0 13px 0 rgba(8,72,184,.10),0 34px 56px rgba(8,72,184,.22),inset 0 1px 0 #fff}
+ .cat:hover .circle{transform:translateY(-6px) rotateX(10deg) rotateY(-8deg);box-shadow:0 11px 0 rgba(8,72,184,.13),0 26px 40px rgba(8,72,184,.22),inset 0 2px 0 #fff}
+ .thali-part:hover{transform:translateY(-7px) rotateX(6deg);box-shadow:inset 0 0 0 6px #f2fffb,inset 0 -18px 28px rgba(0,169,143,.12),0 14px 0 rgba(0,120,110,.14),0 34px 50px rgba(0,120,110,.24)}
+ button:not(.ghost):not(.cat):not(.rest-card):not(.dish-card):not(.offer-banner):not(.instant-item):hover:not(:disabled){transform:translateY(-2px)}
+}
+.dish-card:focus-visible,.rest-card:focus-visible{transform:translateY(-5px) rotateX(4deg);outline:3px solid #00a8d8;outline-offset:3px}
+@media(max-width:640px){
+ .dish-card,.rest-card,.thali-part{box-shadow:0 4px 0 rgba(8,72,184,.12),0 12px 24px rgba(8,72,184,.14)}
+ .dish-card .dish-emoji{transform:translateZ(16px)}
+ #splash .splash-logo{box-shadow:0 7px 0 rgba(4,48,120,.25),0 24px 44px rgba(11,107,255,.36),inset 0 3px 0 rgba(255,255,255,.75)}
+}
+@media(hover:none){.dish-card:hover,.rest-card:hover,.thali-part:hover{transform:none}}
+@media(prefers-reduced-motion:reduce){
+ #splash .splash-logo,.welcome-hero .big-emoji{animation:none}
+ .dish-card,.rest-card,.thali-part,.cat .circle,.dish-card:hover,.rest-card:hover,.thali-part:hover,.cat:hover .circle{transform:none!important;transition:none!important}
+}
 </style></head><body>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
