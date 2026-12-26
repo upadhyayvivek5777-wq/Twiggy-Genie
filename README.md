@@ -11,7 +11,7 @@ with **exactly 8 tools**.
 Diet, allergy, budget and confirmation checks run on the server, so an unsafe
 or unconfirmed order is blocked even when the request comes from an AI agent.
 
-> **Current version:** `2026-12-26.30`
+> **Current version:** `2026-12-26.31`
 > **Status:** ready for deployment; no public live URL is claimed yet.
 > **Payments, OTP and forgot-password email are DEMO only** — no real money,
 > SMS or email is sent.
@@ -127,7 +127,7 @@ isolated user with its own cart and orders. Supported diets are `veg`,
 2. Double-click **`START-Twiggy.bat`** in the project root.
 3. Keep both black windows open.
 4. Wait for **`SAB READY HAI`**. The browser opens automatically.
-5. Confirm the backend window shows **`Version: 2026-12-26.30`**.
+5. Confirm the backend window shows **`Version: 2026-12-26.31`**.
 
 The starter checks the folder, Node, npm and packages; starts the backend
 first; verifies its exact version; then starts the frontend and opens
@@ -239,12 +239,12 @@ It verifies, in order:
 7. Live flow: health, demo login, eval token, exactly 8 MCP tools, AI chat,
    cart, bill preview, Paytm DEMO payment, order placement and tracking
 
-Current verified results for version `2026-12-26.30` are recorded after the
+Current verified results for version `2026-12-26.31` are recorded after the
 final check run in this release:
 
 | Check | Result |
 |---|---:|
-| Backend tests | 65/65 pass |
+| Backend tests | 66/66 pass |
 | Eval intents | 78/78 pass |
 | `check-all` | 7/7 pass |
 | MCP tools | exactly 8 |
@@ -280,7 +280,7 @@ step. Before calling the app live:
    `GOOGLE_CLIENT_ID` only in the hosting dashboard.
 3. Allow the hosted server in MongoDB Atlas Network Access.
 4. Add the exact HTTPS live origin to Google Authorised JavaScript origins.
-5. Verify `/api/health` reports version `2026-12-26.30`.
+5. Verify `/api/health` reports version `2026-12-26.31`.
 6. Test demo login, Google login, AI chat, cart, DEMO payment, order,
    tracking, order history and transaction history on the live URL.
 7. Only then publish the live URL.

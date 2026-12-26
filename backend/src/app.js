@@ -1,13 +1,15 @@
 'use strict';
 const express=require('express');
 const path=require('path');
+const fs=require('fs');
+const zlib=require('zlib');
 const C=require('./commerce');
 const {handleMcp}=require('./mcp');
 const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-26.30';
+const VERSION='2026-12-26.31';
 
 const app=express();
 app.disable('x-powered-by');
@@ -49,10 +51,34 @@ app.use((req,res,next)=>{const t0=Date.now();res.on('finish',()=>{
 app.use(express.json({limit:'256kb'}));
 app.use('/api',(req,res,next)=>{if(['POST','PUT','PATCH'].includes(req.method)&&req.body!=null&&(typeof req.body!=='object'||Array.isArray(req.body)))
   return res.status(400).json({error:{code:'VALIDATION',message:'Please fill the form and try again.',details:{}}});next()});
+// Live fast first load (v2026-12-26.31): bada single-page HTML gzip me bhejo.
+// Render edge par bhi gzip hai, lekin direct/local par 191KB -> ~48KB ho jata hai.
+const INDEX_FILE=path.join(__dirname,'..','..','frontend','index.html');
+let indexCache=null;
+function sendIndex(req,res){
+  const stat=fs.statSync(INDEX_FILE);
+  if(!indexCache||indexCache.mtimeMs!==stat.mtimeMs){
+    const raw=fs.readFileSync(INDEX_FILE);
+    indexCache={mtimeMs:stat.mtimeMs,raw,gz:zlib.gzipSync(raw,{level:9}),
+      etag:'"'+crypto.createHash('sha256').update(raw).digest('hex').slice(0,20)+'"'};
+  }
+  res.set({'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-cache',
+    ETag:indexCache.etag,Vary:'Accept-Encoding'});
+  if(req.headers['if-none-match']===indexCache.etag)return res.status(304).end();
+  if(/\bgzip\b/.test(req.headers['accept-encoding']||'')){
+    res.set({'Content-Encoding':'gzip','Content-Length':String(indexCache.gz.length)});
+    return res.end(req.method==='HEAD'?undefined:indexCache.gz);
+  }
+  res.set('Content-Length',String(indexCache.raw.length));
+  return res.end(req.method==='HEAD'?undefined:indexCache.raw);
+}
+app.get(['/', '/index.html'],sendIndex);
 app.use(express.static(path.join(__dirname,'..','..','frontend'),{
   setHeaders(res,filePath){
-    if(/\.(svg|png|jpg|jpeg|webp|ico)$/i.test(filePath))res.set('Cache-Control','public, max-age=604800');
+    if(/\.(svg|png|jpg|jpeg|webp|ico)$/i.test(filePath))
+      res.set('Cache-Control','public, max-age=604800, stale-while-revalidate=86400');
     else if(/\.html$/i.test(filePath)||filePath.endsWith('manifest.webmanifest'))res.set('Cache-Control','no-cache');
+    else if(filePath.endsWith('robots.txt'))res.set('Cache-Control','public, max-age=86400');
   }}));
 
 function auth(req,res,next){
@@ -175,8 +201,7 @@ app.post('/api/chat',auth,(req,res)=>{
 // Production me seedha /login jaisa page khule to app hi dikhe, JSON 404 nahi
 app.get('*',(req,res,next)=>{
   if(req.path.startsWith('/api')||req.path.startsWith('/mcp'))return next();
-  res.set('Cache-Control','no-cache');
-  res.sendFile(path.join(__dirname,'..','..','frontend','index.html'));
+  return sendIndex(req,res);
 });
 app.use((req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'This page or action was not found. Please go back and try again.'}}));
 app.use((e,req,res,next)=>{ // structured errors everywhere, plain English for the user
