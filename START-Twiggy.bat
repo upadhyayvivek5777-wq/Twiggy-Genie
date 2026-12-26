@@ -11,7 +11,7 @@ echo ============================================
 echo Twiggy Genie start ho raha hai...
 echo Backend:  backend folder, npm run dev, http://127.0.0.1:3000
 echo Frontend: frontend folder, npm run dev, http://127.0.0.1:5173
-echo Version: 2026-12-26.12
+echo Version: 2026-12-26.13
 echo ============================================
 where node >nul 2>&1
 if errorlevel 1 (
@@ -52,7 +52,13 @@ if not exist "frontend\node_modules\vite\package.json" (
 )
 powershell -NoProfile -Command "try { $r=Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:3000/api/health; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
 if not errorlevel 1 (
-  echo Backend pehle se chal raha hai.
+  powershell -NoProfile -Command "try { $r=Invoke-RestMethod -TimeoutSec 2 http://127.0.0.1:3000/api/health; if ($r.version -eq '2026-12-26.13') { exit 0 } else { exit 1 } } catch { exit 1 }"
+  if errorlevel 1 (
+    echo Purana backend chal raha hai. Backend wali kaali window band karke START-Twiggy.bat phir chalao.
+    pause
+    exit /b 1
+  )
+  echo Backend pehle se chal raha hai, Version 2026-12-26.13 sahi hai.
   goto frontend
 )
 echo Backend wali kaali window khul rahi hai, use band mat karna.
@@ -96,7 +102,7 @@ echo Frontend wali kaali window me jo error likha hai, uska screenshot bhejo.
 pause
 exit /b 1
 :openbrowser
-echo Dono ready hain. Browser khul raha hai...
+echo Dono ready hain. Browser khul raha hai... Login page par hara Backend is running dikhna chahiye.
 start "" http://127.0.0.1:5173
 echo.
 echo Website: http://127.0.0.1:5173
