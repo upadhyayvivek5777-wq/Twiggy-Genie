@@ -1144,7 +1144,7 @@ test('har page har test case: page-wise audit, handlers, empty states (TC-55)',a
   assert.ok(/Forgot password/.test(html));
   // health version page audit ke saath
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('payment highlighted simple: pay button band nahi, selected method saaf (TC-56)',async()=>{
@@ -1157,7 +1157,7 @@ test('payment highlighted simple: pay button band nahi, selected method saaf (TC
   assert.ok(html.includes('setPayNote')&&html.includes('Processing demo payment'),'loading + note');
   assert.ok(html.includes('syncPayMethods'),'method sync');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('data save: server restart ke baad login, order, transaction, cart, profile bacha rahe (TC-57)',async()=>{
@@ -1212,7 +1212,7 @@ test('data save: server restart ke baad login, order, transaction, cart, profile
     await new Promise(res=>srv.child.on('exit',res));
     srv=await startServer();
     const health=await req(srv.base,'GET','/api/health');
-    assert.equal(health.json.version,'2026-12-26.33');
+    assert.equal(health.json.version,'2026-12-26.34');
     assert.equal(health.json.dataSaved,true);
     // purana token bhi chale (secret file me save hai)
     r=await req(srv.base,'GET','/api/profile',{token});
@@ -1263,7 +1263,7 @@ test('MongoDB optional: mock connect/save/load + .env parse + file fallback (TC-
   const info=await C.initPersistence({uri:''});
   assert.equal(info.mongoConnected,false);assert.equal(info.mode,'file');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
   assert.equal(health.json.persistence,'file');
   assert.equal(health.json.mongoConnected,false);
   // Admin overview: data mode + users/orders count saaf dikhe
@@ -1301,7 +1301,7 @@ test('AI chat turant jawab: help/budget/allergy/payment/delivery/unknown (TC-59)
   const ev=await call('POST','/api/chat',{token,body:{message:'biryani chahiye',stream:false}});
   assert.ok(ev.json.events.some(e=>e.type==='restaurants'));
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('dikhne wala change: dish strip, saaf card, highlighted tracking, chat chips (TC-60)',async()=>{
@@ -1330,7 +1330,7 @@ test('dikhne wala change: dish strip, saaf card, highlighted tracking, chat chip
   assert.equal(track.json.stages[0].current,true);
   assert.ok(track.json.stages[0].at);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('sharp app: skeleton, instant search, button feedback, auto reconnect, retry (TC-61)',async()=>{
@@ -1353,7 +1353,7 @@ test('sharp app: skeleton, instant search, button feedback, auto reconnect, retr
   assert.ok(r.json.restaurants.length>=1,'instant search result');
   assert.ok(ms<2000,'instant search fast: '+ms+'ms');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('selection polish: trust strip, demo flow, proof numbers (TC-62)',async()=>{
@@ -1367,13 +1367,13 @@ test('selection polish: trust strip, demo flow, proof numbers (TC-62)',async()=>
   const js=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]).join('\n');
   assert.doesNotThrow(()=>new Function(js),'frontend JS syntax');
   const readme=fs.readFileSync(path.join(root,'README.md'),'utf8');
-  for(const m of ['Page-by-page flow','MCP tools — exactly 8','68/68 pass','78/78 pass','2026-12-26.33'])
+  for(const m of ['Page-by-page flow','MCP tools — exactly 8','69/69 pass','78/78 pass','2026-12-26.34'])
     assert.ok(readme.includes(m),m);
   const band=['india'+' ai','round'+' 2','accio'+'job','walk'+'through'];for(const w of band)assert.ok(!(readme+html).toLowerCase().includes(w),'band naam nahi');
   const example=fs.readFileSync(path.join(root,'backend/.env.example'),'utf8');
   assert.ok(example.includes('cluster0.example.mongodb.net'),'placeholder hi hai');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('login error help + payment auto-bill, chaaro method order (TC-63)',async()=>{
@@ -1420,7 +1420,7 @@ test('login error help + payment auto-bill, chaaro method order (TC-63)',async()
     assert.ok(order.json.payment&&order.json.payment.method===method,method+' payment method save');
   }
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('delete account proper manage: profile card, transactions delete, demo block (TC-64)',async()=>{
@@ -1466,7 +1466,7 @@ test('delete account proper manage: profile card, transactions delete, demo bloc
   r=await call('DELETE','/api/account',{token:demo.json.token,body:{confirmation:'DELETE',password:'demo1234'}});
   assert.equal(r.status,403);assert.match(r.json.error.message,/demo account cannot be deleted/i);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('3D frontend UI UX: tilt depth plate press reduced motion (TC-65)',async()=>{
@@ -1484,7 +1484,7 @@ test('3D frontend UI UX: tilt depth plate press reduced motion (TC-65)',async()=
   const rests=await call('GET','/api/restaurants?city=Lucknow&limit=12');
   assert.equal(rests.status,200);assert.equal(rests.json.restaurants.length,12);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 
@@ -1493,7 +1493,7 @@ test('login payment AI sahi: backend band saaf message, retry, START order (TC-6
   const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
   const start=fs.readFileSync(path.join(__dirname,'../../START-Twiggy.bat'),'utf8');
   const vite=fs.readFileSync(path.join(__dirname,'../../frontend/vite.config.js'),'utf8');
-  for(const m of ['BACKEND_OFFLINE','retryChat','chat-retry','Login ho raha hai','Connection slow hai','Retry — bill phir banao','2026-12-26.33'])
+  for(const m of ['BACKEND_OFFLINE','retryChat','chat-retry','Login ho raha hai','Connection slow hai','Retry — bill phir banao','2026-12-26.34'])
     assert.ok(html.includes(m)||start.includes(m),m);
   assert.ok(start.indexOf(':waitbackend')<start.indexOf('start "Twiggy Frontend'),'backend ready pehle, frontend baad me');
   assert.ok(start.indexOf(':waitfrontend')<start.indexOf('start "" http://127.0.0.1:5173'),'browser sabse baad me');
@@ -1515,7 +1515,7 @@ test('login payment AI sahi: backend band saaf message, retry, START order (TC-6
     order=await call('POST','/api/orders',{token,body:{confirmation_id:pv.confirmation_id,paymentId:pay.json.id}});
   assert.equal(order.status,200);assert.equal(order.json.status,'placed');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('har baar check process: ek command sab check (TC-67)',async()=>{
@@ -1527,10 +1527,10 @@ test('har baar check process: ek command sab check (TC-67)',async()=>{
   for(const m of ['Version har jagah ek jaisa','Secret scan','duplicate id','Backend test',
     'Evals','Frontend build','Live flow','SAB PASS','push mat karo','process.exit(1)'])
     assert.ok(script.includes(m),m);
-  for(const m of ['complete pre-push check','npm run check-all','68/68 pass','78/78 pass','2026-12-26.33'])
+  for(const m of ['complete pre-push check','npm run check-all','69/69 pass','78/78 pass','2026-12-26.34'])
     assert.ok(readme.includes(m),m);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 
@@ -1557,7 +1557,7 @@ test('registration count stats asli saved number (TC-68)',async()=>{
   assert.equal(admin.json.stats.totalOrders,after.json.totalOrders);
   assert.equal(admin.json.stats.totalTransactions,after.json.totalTransactions);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
   assert.equal(health.json.totalRegistrations,after.json.totalRegistrations);
 });
 
@@ -1586,7 +1586,7 @@ test('har page background image app ke andar (TC-69)',async()=>{
   assert.equal(new Set(ids).size,ids.length,'duplicate id');
   assert.doesNotThrow(()=>{for(const s of html.matchAll(/<script>([\s\S]*?)<\/script>/g))new Function(s[1])},'frontend JS syntax');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 
@@ -1613,7 +1613,7 @@ test('background attractive + Google fallback + demo/AI turant (TC-70)',async()=
   const badGoogle=await call('POST','/api/auth/google',{body:{idToken:'not-a-real-token'}});
   assert.equal(badGoogle.status,401);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('attractive background har page, login flow sahi (TC-71)',async()=>{
@@ -1634,13 +1634,13 @@ test('attractive background har page, login flow sahi (TC-71)',async()=>{
   const bad=await call('POST','/api/auth/login',{body:{email:'demo@twiggy.in',password:'galat-password'}});
   assert.equal(bad.status,401);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('concise saaf UI, login flow sahi (TC-72)',async()=>{
   const fs=require('fs'),path=require('path');
   const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
-  for(const m of ['Clean user UI (v2026-12-26.33)','rgba(255,255,255,.55)',
+  for(const m of ['Clean user UI (v2026-12-26.34)','rgba(255,255,255,.55)',
     '.view-narrow{max-width:520px}','Demo login — one click','login-brand'])
     assert.ok(html.includes(m),m);
   for(const m of ['Demo ready hai','Backend is running','id="backendStatus"','class="stepper"','id="who"'])
@@ -1653,7 +1653,7 @@ test('concise saaf UI, login flow sahi (TC-72)',async()=>{
   const login=await call('POST','/api/auth/login',{body:{email:'demo@twiggy.in',password:'demo1234'}});
   assert.equal(login.status,200);assert.ok(login.json.token);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('continue with google proper: ek button, auto-retry, saaf error (TC-73)',async()=>{
@@ -1675,17 +1675,17 @@ test('continue with google proper: ek button, auto-retry, saaf error (TC-73)',as
   await assert.rejects(()=>verifyGoogleIdToken('tok',cid,async()=>{throw new Error('net')}),/unreachable/);
   await assert.rejects(()=>verifyGoogleIdToken('tok',cid,async()=>({ok:true,json:async()=>{throw new Error('bad')}})),/rejected/);
   const cfg=await call('GET','/api/config');
-  assert.equal(cfg.json.googleConfigured,true);assert.equal(cfg.json.version,'2026-12-26.33');
+  assert.equal(cfg.json.googleConfigured,true);assert.equal(cfg.json.version,'2026-12-26.34');
   const bad=await call('POST','/api/auth/google',{body:{}});
   assert.equal(bad.status,401);assert.match(bad.json.error.message,/Demo login/);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');assert.equal(health.json.googleOAuth,'configured');
+  assert.equal(health.json.version,'2026-12-26.34');assert.equal(health.json.googleOAuth,'configured');
 });
 
 test('har page check: backend-band loop nahi, city search sahi (TC-74)',async()=>{
   const fs=require('fs'),path=require('path');
   const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
-  for(const m of ['Har page check (v2026-12-26.33)','backendCheckBusy',
+  for(const m of ['Har page check (v2026-12-26.34)','backendCheckBusy',
     'Proxy ka 502 bhi response hai','r.status>=502',
     "on_the_way:'🛵'",'Connection beech me ruk gaya','chat-retry'])
     assert.ok(html.includes(m),m);
@@ -1708,7 +1708,7 @@ test('har page check: backend-band loop nahi, city search sahi (TC-74)',async()=
   const text=(chat.json.events.find(e=>e.type==='text')||{}).text||'';
   assert.ok(!text.includes('dusri city'),'dusri city note nahi');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('windows start foolproof: CRLF, port, node, deps, order (TC-75)',async()=>{
@@ -1718,7 +1718,7 @@ test('windows start foolproof: CRLF, port, node, deps, order (TC-75)',async()=>{
   const bat=batBuf.toString('ascii');
   assert.ok(batBuf.includes(Buffer.from('\r\n')),'bat CRLF');
   assert.equal(bat.replace(/\r\n/g,'').includes('\n'),false,'bat me akela LF nahi');
-  for(const m of ['2026-12-26.33','cd /d "%~dp0"','backend\\src\\server.js','frontend\\index.html',
+  for(const m of ['2026-12-26.34','cd /d "%~dp0"','backend\\src\\server.js','frontend\\index.html',
     'parseInt(process.versions.node','Node 18 ya usse naya','checkbackenddeps','checkfrontenddeps',
     'call npm install','backendhealth','frontendhealth','portbusy 3000','portbusy 5173',
     'Port 3000 par pehle se','Port 5173 par pehle se','start "Twiggy Backend - band mat karna" /d "%~dp0backend" cmd /k npm run dev',
@@ -1736,13 +1736,13 @@ test('windows start foolproof: CRLF, port, node, deps, order (TC-75)',async()=>{
   for(const m of ['EADDRINUSE','Purani Twiggy wali kaali window band','127.0.0.1'])
     assert.ok(server.includes(m),m);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('order+transaction history saaf UI, COD cancel sach, delete link (TC-76)',async()=>{
   const fs=require('fs'),path=require('path');
   const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
-  for(const m of ['Order + transaction history saaf UI (v2026-12-26.33)','id="historySearch"','id="txnSearch"',
+  for(const m of ['Order + transaction history saaf UI (v2026-12-26.34)','id="historySearch"','id="txnSearch"',
     'data-order-filter="active"','data-txn-filter="refunded"','function renderHistory()','function renderTransactions()',
     'function fmtIST','status-pill','hist-empty','Order history load ho rahi hai','Transaction history load ho rahi hai',
     'trackOrderById','aria-label="Track order','Poori transaction history dekho','order history se delete ho gaya'])
@@ -1800,7 +1800,7 @@ test('order+transaction history saaf UI, COD cancel sach, delete link (TC-76)',a
   assert.ok(!orders.some(o=>o.id===payOrder.id),'order history se gaya');
   assert.ok(orders.some(o=>o.id===codOrder.id&&o.status==='cancelled'),'COD cancelled order history me');
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('Industry-level production taiyaari: security header, rate-limit, favicon/manifest, SPA fallback (TC-77)',async()=>{
@@ -1808,7 +1808,7 @@ test('Industry-level production taiyaari: security header, rate-limit, favicon/m
   const root=path.join(__dirname,'..','..');
   const html=fs.readFileSync(path.join(root,'frontend','index.html'),'utf8');
   for(const m of ['rel="icon"','rel="manifest"','name="theme-color"','property="og:title"',
-    'class="skip-link"','id="mainContent"','2026-12-26.33'])
+    'class="skip-link"','id="mainContent"','2026-12-26.34'])
     assert.ok(html.includes(m),m);
   for(const f of ['frontend/favicon.svg','frontend/manifest.webmanifest','frontend/robots.txt',
     'frontend/public/favicon.svg','frontend/public/manifest.webmanifest'])
@@ -1836,7 +1836,7 @@ test('Industry-level production taiyaari: security header, rate-limit, favicon/m
   assert.match(fav.headers.get('cache-control')||'',/max-age=604800/);
   const man=await raw('/manifest.webmanifest');assert.equal(man.status,200);
   const healthJson=JSON.parse(health.text);
-  assert.equal(healthJson.version,'2026-12-26.33');
+  assert.equal(healthJson.version,'2026-12-26.34');
   assert.ok(typeof healthJson.uptimeSeconds==='number');
 });
 
@@ -1845,8 +1845,8 @@ test('Website na chale to safety: splash auto-hide, safe storage, localhost, hea
   const fs=require('fs'),path=require('path');
   const root=path.join(__dirname,'..','..');
   const html=fs.readFileSync(path.join(root,'frontend','index.html'),'utf8');
-  for(const m of ['Splash safety (v2026-12-26.33)','setTimeout(hideSplash,700)','const storeGet=','storeGet(\'tg_token\')',
-    'name="twiggy-version" content="2026-12-26.33"','<noscript>'])
+  for(const m of ['Splash safety (v2026-12-26.34)','setTimeout(hideSplash,700)','const storeGet=','storeGet(\'tg_token\')',
+    'name="twiggy-version" content="2026-12-26.34"','<noscript>'])
     assert.ok(html.includes(m),m);
   assert.ok(!/localStorage\.(getItem|setItem|removeItem)\('/.test(html),'direct localStorage nahi, safe wrapper hai');
   const vite=fs.readFileSync(path.join(root,'frontend','vite.config.js'),'utf8');
@@ -1854,7 +1854,7 @@ test('Website na chale to safety: splash auto-hide, safe storage, localhost, hea
   const pkg=JSON.parse(fs.readFileSync(path.join(root,'frontend','package.json'),'utf8'));
   assert.match(pkg.scripts.dev,/--host --strictPort/);
   const bat=fs.readFileSync(path.join(root,'START-Twiggy.bat'),'utf8');
-  for(const m of [':oldbackend',':oldfrontend','Purana Twiggy backend','2026-12-26.33'])assert.ok(bat.includes(m),m);
+  for(const m of [':oldbackend',':oldfrontend','Purana Twiggy backend','2026-12-26.34'])assert.ok(bat.includes(m),m);
   const raw=async p=>{const r=await fetch(base+p);return{status:r.status,headers:r.headers,text:await r.text()}};
   const health=await raw('/api/health');
   assert.equal(health.status,200);
@@ -1863,7 +1863,7 @@ test('Website na chale to safety: splash auto-hide, safe storage, localhost, hea
   assert.doesNotMatch(health.headers.get('permissions-policy')||'',/payment=/);
   const home=await raw('/');
   assert.match(home.text,/Splash safety/);
-  assert.equal(JSON.parse(health.text).version,'2026-12-26.33');
+  assert.equal(JSON.parse(health.text).version,'2026-12-26.34');
 });
 
 test('login register cart payment deep check: chhota bug bhi nahi (TC-79)',async()=>{
@@ -1908,9 +1908,9 @@ test('login register cart payment deep check: chhota bug bhi nahi (TC-79)',async
   assert.ok(tx.json.transactions.find(t=>t.id===pay1.id).expiredAt);
   // frontend: expired pill + mobile + backend-band recovery
   const html=fs.readFileSync(path.join(__dirname,'../../frontend/index.html'),'utf8');
-  for(const m of ['demo_expired','Bill expired','bottom-nav','connectionBanner','setInterval(()=>checkBackend(),5000)','2026-12-26.33'])
+  for(const m of ['demo_expired','Bill expired','bottom-nav','connectionBanner','setInterval(()=>checkBackend(),5000)','2026-12-26.34'])
     assert.ok(html.includes(m),m);
-  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.33');
+  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.34');
 });
 
 
@@ -1921,14 +1921,14 @@ test('professional README: sahi sections, sach limits, no live claim (TC-80)',as
   for(const m of ['## Highlights','## Architecture','### Tech stack','## MCP tools — exactly 8',
     'search_restaurants','cancel_order','## Safety guardrails','## Quick start','START-Twiggy.bat',
     'demo@twiggy.in','## Environment setup','Authorised JavaScript origins','## Testing',
-    '68/68 pass','78/78 pass','7/7 pass','## Deployment checklist','no public live URL is claimed yet',
-    'DEMO only','## Project structure','## Honest limits','2026-12-26.33'])
+    '69/69 pass','78/78 pass','7/7 pass','## Deployment checklist','no public live URL is claimed yet',
+    'DEMO only','## Project structure','## Honest limits','2026-12-26.34'])
     assert.ok(readme.includes(m),m);
   for(const m of ['## Author','Built by','Vivek Upadhyay','linkedin.com/in/vivek-upadhyay'])assert.ok(!readme.includes(m),'author hissa nahi: '+m);
   const band=['india'+' ai','round'+' 2','accio'+'job','walk'+'through'];
   for(const w of band)assert.ok(!readme.toLowerCase().includes(w),'band naam nahi');
   assert.ok(!/mongodb(\+srv)?:\/\/[^\s'")]+/.test(readme),'README me Mongo link nahi');
-  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.33');
+  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('tracking live-location sach: DEMO simulated, asli GPS nahi (TC-81)',async()=>{
@@ -1955,7 +1955,7 @@ test('tracking live-location sach: DEMO simulated, asli GPS nahi (TC-81)',async(
   for(const m of ['Order Tracking','DEMO simulated tracking','asli rider GPS ya location permission nahi',
     'ETA andaza','route-demo','Simulated delivery route'])assert.ok(html.includes(m),m);
   assert.ok(!html.includes('Live Tracking — where is my order?'),'jhootha live GPS title nahi');
-  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.33');
+  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('frontend akela backend band: ek Hindi banner, proxy spam nahi, auto-recovery (TC-82)',async()=>{
@@ -1970,23 +1970,23 @@ test('frontend akela backend band: ek Hindi banner, proxy spam nahi, auto-recove
   for(const m of ['connectionBanner','Connection nahi mil raha','Ye frontend wali kaali window band karo',
     'START-Twiggy.bat</b> double-click karo','dono kaali window khuli rakho',
     "backendOnline===false&&path!=='/api/health'",'setInterval(()=>checkBackend(),5000)',
-    'Connection wapas aa gaya','Connection slow hai','2026-12-26.33'])
+    'Connection wapas aa gaya','Connection slow hai','2026-12-26.34'])
     assert.ok(html.includes(m),m);
   assert.ok(!html.includes('backend terminal me <b>npm run dev</b>'),'manual frontend/backend step banner me nahi');
-  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.33');
+  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('live fast first load: splash chhota, cold-start Hindi, gzip, defer (TC-83)',async()=>{
   const fs=require('fs'),path=require('path'),zlib=require('zlib');
   const root=path.join(__dirname,'../..');
   const html=fs.readFileSync(path.join(root,'frontend','index.html'),'utf8');
-  for(const m of ['Live fast first load (v2026-12-26.33)','setTimeout(hideSplash,700)',
+  for(const m of ['Live fast first load (v2026-12-26.34)','setTimeout(hideSplash,700)',
     'setTimeout(hideSplash,600)','const isLocalHost=','HEALTH_TIMEOUT_MS=isLocalHost?4000:60000',
     'API_TIMEOUT_MS=isLocalHost?8000:45000','Connection slow hai',
     'app khud phir try karega','runWhenIdle(()=>initGoogle(),1800)',
     'hadTokenAtStart?loadProfile()','runWhenIdle(()=>{loadOffers()},1400)',
     'offersBusy','homeLoadedAt','@media(max-width:768px)',
-    'backdrop-filter:none','will-change:auto','2026-12-26.33'])
+    'backdrop-filter:none','will-change:auto','2026-12-26.34'])
     assert.ok(html.includes(m),m);
   assert.ok(!html.includes('setTimeout(hideSplash,2200)'),'purana lamba splash nahi');
   assert.ok(!html.includes('<link rel="preload" as="image" href="/images/login.svg">'),'login image preload nahi');
@@ -2005,7 +2005,7 @@ test('live fast first load: splash chhota, cold-start Hindi, gzip, defer (TC-83)
   const etag=r.headers.etag;assert.ok(etag);
   const r2=await rawGet({'Accept-Encoding':'gzip','If-None-Match':etag});
   assert.equal(r2.status,304,'ETag par 304, dobara download nahi');
-  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.33');
+  const health=await call('GET','/api/health');assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('clean user UI: upar technical status nahi, DEMO sach barkarar (TC-84)',async()=>{
@@ -2021,7 +2021,7 @@ test('clean user UI: upar technical status nahi, DEMO sach barkarar (TC-84)',asy
     'system data','genie path','major signature'])
     assert.ok(!new RegExp(term,'i').test(visible),'visible technical shabd nahi: '+term);
   // Splash sirf brand, header sirf brand/search/logout, bottom nav 4
-  for(const m of ['Clean user UI (v2026-12-26.33)','#splash:before,#splash:after{display:none!important}',
+  for(const m of ['Clean user UI (v2026-12-26.34)','#splash:before,#splash:after{display:none!important}',
     'class="brand"','id="topSearchForm"','id="logoutBtn"','grid-template-columns:repeat(4,1fr)',
     '@media(max-width:760px)','chat-voice','login-brand'])
     assert.ok(html.includes(m),m);
@@ -2044,7 +2044,7 @@ test('clean user UI: upar technical status nahi, DEMO sach barkarar (TC-84)',asy
   const login=await call('POST','/api/auth/login',{body:{email:'demo@twiggy.in',password:'demo1234'}});
   assert.equal(login.status,200);assert.ok(login.json.token);
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
 });
 
 test('internal ID user UI/chat me nahi, friendly order number (TC-85)',async()=>{
@@ -2073,5 +2073,89 @@ test('internal ID user UI/chat me nahi, friendly order number (TC-85)',async()=>
     assert.doesNotMatch(texts(ev),/rest_\d+|dish_\d+|order_\d+|pay_demo_\d+|user_\d+/,q);
   }
   const health=await call('GET','/api/health');
-  assert.equal(health.json.version,'2026-12-26.33');
+  assert.equal(health.json.version,'2026-12-26.34');
+});
+
+test('12 email register/login/profile/cart/order isolation (TC-86)',async()=>{
+  // Live data pollute nahi: test harness apni alag temp data file use karta hai.
+  const stamp=Date.now();
+  const users=Array.from({length:12},(_,i)=>({name:`Check User ${i+1}`,
+    email:`check12-${stamp}-${i+1}@example.in`,password:`CheckPass${i+1}-xyz`,
+    city:'Lucknow',diet:'any',budget:5000}));
+  // Concurrent-ish: 3 batch, har batch me 4 parallel register
+  const regs=[];
+  for(let b=0;b<3;b++)regs.push(...await Promise.all(
+    users.slice(b*4,b*4+4).map(u=>call('POST','/api/auth/register',{body:u}))));
+  regs.forEach((r,i)=>{assert.equal(r.status,200,'register '+(i+1));
+    assert.ok(r.json.token);assert.equal(r.json.user.email,users[i].email)});
+  // Har user: duplicate reject, galat password reject, sahi login, profile match
+  const tokens=[];
+  for(let i=0;i<12;i++){
+    const dup=await call('POST','/api/auth/register',{body:users[i]});
+    assert.equal(dup.status,409,'duplicate '+(i+1));
+    assert.equal(dup.json.error.code,'EMAIL_EXISTS');
+    const wrong=await call('POST','/api/auth/login',
+      {body:{email:users[i].email,password:'wrong-password'}});
+    assert.equal(wrong.status,401,'wrong password '+(i+1));
+    assert.equal(wrong.json.error.code,'INVALID_CREDENTIALS');
+    const login=await call('POST','/api/auth/login',
+      {body:{email:users[i].email,password:users[i].password}});
+    assert.equal(login.status,200,'login '+(i+1));assert.ok(login.json.token);
+    tokens.push(login.json.token);
+    const prof=await call('GET','/api/profile',{token:login.json.token});
+    assert.equal(prof.status,200);assert.equal(prof.json.email,users[i].email);
+    assert.equal(prof.json.name,users[i].name);
+  }
+  assert.equal(new Set(tokens).size,12,'sab token alag');
+  // Har user ka chat + cart alag (quantity alag rakh kar isolation pakdo)
+  const rests=(await call('GET','/api/restaurants?city=Lucknow&limit=12')).json.restaurants;
+  let dish=null,rest=null;
+  for(const r of rests){
+    const menu=(await call('GET',`/api/restaurants/${r.id}/menu`)).json.items;
+    dish=menu.find(d=>d.available&&d.veg&&d.pricePaise>=15000);
+    if(dish){rest=r;break}
+  }
+  assert.ok(dish,'order layak dish mila');
+  for(let b=0;b<3;b++)await Promise.all([0,1,2,3].map(async k=>{
+    const i=b*4+k;
+    const chat=await call('POST','/api/chat',
+      {token:tokens[i],body:{message:'biryani chahiye',stream:false}});
+    assert.equal(chat.status,200,'chat '+(i+1));
+    assert.ok((chat.json.events||[]).length>0);
+    const qty=(i%3)+2;
+    const add=await call('POST','/api/cart/items',
+      {token:tokens[i],body:{dishId:dish.id,quantity:qty}});
+    assert.equal(add.status,200,'cart '+(i+1));assert.equal(add.json.itemCount,qty);
+  }));
+  for(let i=0;i<12;i++){
+    const cart=await call('GET','/api/cart',{token:tokens[i]});
+    assert.equal(cart.json.itemCount,(i%3)+2,'cart isolation '+(i+1));
+    assert.equal(cart.json.restaurantId,rest.id);
+  }
+  // Har user ka order alag; dusre ka order track nahi hona chahiye
+  const orderIds=[];
+  for(let b=0;b<3;b++)orderIds.push(...await Promise.all([0,1,2,3].map(async k=>{
+    const i=b*4+k;
+    const pv=await call('POST','/api/orders/preview',{token:tokens[i],body:{}});
+    assert.equal(pv.status,200,'preview '+(i+1));
+    let ord=await call('POST','/api/orders',
+      {token:tokens[i],body:{confirmation_id:pv.json.confirmation_id}});
+    for(let t=0;t<3&&ord.status!==200;t++)ord=await call('POST','/api/orders',
+      {token:tokens[i],body:{confirmation_id:pv.json.confirmation_id}});
+    assert.equal(ord.status,200,'order '+(i+1));assert.equal(ord.json.status,'placed');
+    return ord.json.id;
+  })));
+  assert.equal(new Set(orderIds).size,12,'sab order alag');
+  for(let i=0;i<12;i++){
+    const list=await call('GET','/api/orders',{token:tokens[i]});
+    assert.ok(list.json.orders.some(o=>o.id===orderIds[i]),'apna order list me '+(i+1));
+    assert.ok(!list.json.orders.some(o=>o.id===orderIds[(i+1)%12]),
+      'dusre ka order list me nahi '+(i+1));
+    const cross=await call('GET',`/api/orders/${orderIds[(i+1)%12]}/track`,{token:tokens[i]});
+    assert.ok([403,404].includes(cross.status),'dusre ka track band '+(i+1));
+    const own=await call('GET',`/api/orders/${orderIds[i]}/track`,{token:tokens[i]});
+    assert.equal(own.status,200,'apna track '+(i+1));
+  }
+  const health=await call('GET','/api/health');
+  assert.equal(health.json.version,'2026-12-26.34');
 });

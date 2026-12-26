@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T13:49:54.149Z",
+  "generatedAt": "2026-12-26T13:56:41.104Z",
   "total": 78,
   "passed": 78,
   "failed": 0,
@@ -102,12 +102,12 @@
     {
       "name": "chat: confirm places order",
       "pass": true,
-      "detail": "Order placed! order_0001 from Kitchen North Kitchen, total ₹1036.35. ETA andaza about 48 minutes. DEMO simulated tracking shuru ho gaya hai — asli rider GPS nahi hai. Payment is Cash on Delivery (DEMO"
+      "detail": "Order placed! Order #0001 from Kitchen North Kitchen, total ₹1036.35. ETA andaza about 48 minutes. DEMO simulated tracking shuru ho gaya hai — asli rider GPS nahi hai. Payment is Cash on Delivery (DEM"
     },
     {
       "name": "chat: order status",
       "pass": true,
-      "detail": "Order order_0001 is placed (Kitchen North Kitchen, ₹1036.35). DEMO simulated tracking panel me dikh raha hai — asli rider GPS nahi hai."
+      "detail": "Order #0001 is placed (Kitchen North Kitchen, ₹1036.35). DEMO simulated tracking panel me dikh raha hai — asli rider GPS nahi hai."
     },
     {
       "name": "chat: clear cart",

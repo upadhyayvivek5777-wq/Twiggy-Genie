@@ -132,7 +132,7 @@ None of those change the tool contracts or guardrail semantics.
   `confirmation_id`. Preview warns first (`HIGH_VALUE_CONFIRMATION`), and the
   same two-step pattern applies to over-budget orders.
 - **Admin metrics API (internal):** logged-in only, masked emails,
-  users/orders/demo payments/guardrail-block metrics. Since v2026-12-26.33
+  users/orders/demo payments/guardrail-block metrics. Since v2026-12-26.34
   there is no admin page or technical status in the user UI.
 - **Test cases:** [TEST-CASES.md](TEST-CASES.md) lists TC-01…TC-48 across
   every page and flow; `cd backend && npm test` runs the automated suite and
