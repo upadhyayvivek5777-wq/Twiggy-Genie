@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.14` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.15` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -39,13 +39,13 @@ Demo mobile OTP number: `9876543210` (demo code shows on screen, no real SMS)
 ## How to use — page by page
 
 1. **Login** — email, mobile OTP, Google, register or forgot password.
-2. **Home** — pick your city and food.
+2. **Home** — registration count ke bade asli number dekho (total, aaj, demo alag), city aur food chuno.
 3. **Search** — type a dish name.
 4. **AI Chat** — type or speak, for example `biryani chahiye`.
 5. **Cart** — check items, apply a coupon.
 6. **Payment** — Paytm / UPI / Card / COD, all DEMO.
 7. **Tracking** — live order status, cancel order.
-8. **Admin** — users, orders, demo payments and data-save status.
+8. **Admin** — total/aaj registration, total order, transaction, restaurant, dish, city ke bade asli count, users, orders, demo payments and data-save status.
 9. **Profile** — diet, allergies, budget, city, order and transaction history, and Delete account (password + type DELETE; demo account is protected).
 
 ## Ask the AI anything
@@ -108,8 +108,8 @@ Ye ek-ek karke check karta hai aur saaf PASS/FAIL report deta hai:
 Sab pass ho to `✅ SAB PASS — GitHub push kar sakte ho` ayega.
 Kuch fail ho to `❌` ke saath naam ayega — pehle theek karo, push mat karo.
 
-Current: **50/50 tests pass, 78/78 evals pass.**
-Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-67).
+Current: **51/51 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-68).
 
 ## 2-minute demo flow
 
@@ -119,8 +119,8 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-67).
 3. Open a menu, add a dish, go to Cart and Checkout.
 4. On Payment pick Paytm (DEMO) and pay — order is placed only
    after confirmation, never before.
-5. Tracking shows the live stage. Admin shows users, orders and
-   whether data is saved in MongoDB or in a file.
+5. Tracking shows the live stage. Admin shows registration count,
+   users, orders and whether data is saved in MongoDB or in a file.
 
 ## Proof numbers
 
@@ -128,7 +128,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-67).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 50/50 pass |
+| Automated tests | 51/51 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 

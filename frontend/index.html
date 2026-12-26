@@ -604,11 +604,19 @@ html,body{overflow-x:clip}
 .dish-card>span:last-child{display:block}
 .offer-banner{box-shadow:0 8px 0 rgba(4,48,120,.18),0 24px 44px rgba(11,107,255,.24)}
 @media(max-width:640px){#splash:before{letter-spacing:7px;font-size:21px}.welcome-hero{padding:22px 14px}}
-/* ===== Login payment AI sahi (v2026-12-26.14) ===== */
+/* ===== Login payment AI sahi (v2026-12-26.15) ===== */
 .backend-status{font-size:17px;font-weight:800;padding:14px;border-radius:14px;line-height:1.45}
 .backend-status.err{background:#fff1f2;border:2px solid #f43f5e;color:#881337}
 .backend-status.ok{background:#ecfdf5;border:2px solid #10b981;color:#064e3b}
 .chat-retry{margin-top:8px;background:#2563eb;color:#fff;border:0;border-radius:999px;padding:9px 16px;font-weight:800;cursor:pointer}
+/* ===== Registration count stats (v2026-12-26.15) ===== */
+.live-stats{margin:0 0 14px;padding:16px;border-radius:20px;background:linear-gradient(135deg,#073b8f,#0b6bff 55%,#00a98f);color:#fff;box-shadow:0 8px 0 rgba(4,48,120,.18),0 24px 44px rgba(11,107,255,.25)}
+.live-stats h2{margin:0 0 4px;font-size:22px;color:#fff}.live-stats p{margin:0 0 12px;color:#e0f2fe}
+.live-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.live-stat{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);border-radius:16px;padding:14px 8px;text-align:center}
+.live-stat b{display:block;font-size:34px;line-height:1;color:#fff}.live-stat span{font-size:13px;font-weight:700;color:#e0f2fe}
+.live-stat small{display:block;margin-top:4px;color:#bae6fd}
+@media(max-width:760px){.live-stat-grid{grid-template-columns:1fr 1fr}.live-stat b{font-size:30px}}
 </style></head><body>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
@@ -701,6 +709,7 @@ html,body{overflow-x:clip}
 <div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Safe order. Demo pay. Live track.</span></div>
 <div class="cat-row" aria-label="Food categories"><button type="button" class="cat" onclick="quickSearch('biryani restaurants')"><span class="circle" style="background:#ffe3c2">🍛</span>Biryani</button><button type="button" class="cat" onclick="quickSearch('pure veg restaurants')"><span class="circle" style="background:#d3f2dd">🥗</span>Pure Veg</button><button type="button" class="cat" onclick="quickSearch('pizza restaurants')"><span class="circle" style="background:#ffd9ec">🍕</span>Pizza</button><button type="button" class="cat" onclick="quickSearch('chinese restaurants')"><span class="circle" style="background:#d2efff">🍜</span>Chinese</button><button type="button" class="cat" onclick="quickSearch('burger restaurants')"><span class="circle" style="background:#fff0c2">🍔</span>Burger</button><button type="button" class="cat" onclick="quickSearch('south indian restaurants')"><span class="circle" style="background:#e6dcff">🥞</span>South Indian</button><button type="button" class="cat" onclick="quickSearch('dessert restaurants')"><span class="circle" style="background:#e1efff">🍨</span>Desserts</button><button type="button" class="cat" onclick="quickSearch('my usual')"><span class="circle" style="background:#fff3d6">⭐</span>My Usual</button></div>
 <div class="trust-strip" aria-label="Safe order checks"><div class="trust-item"><span class="trust-ico">🛡️</span><span>Allergy safe<small>Server par check</small></span></div><div class="trust-item"><span class="trust-ico">🥗</span><span>Diet safe<small>Veg / Jain / Non-veg</small></span></div><div class="trust-item"><span class="trust-ico">💰</span><span>Budget safe<small>Zyada ho to phir confirm</small></span></div><div class="trust-item"><span class="trust-ico">✅</span><span>Confirm first<small>Bina confirm order nahi</small></span></div></div>
+<section class="live-stats" aria-label="Registration and order count"><h2>👥 Registration count — asli saved number</h2><p id="homeStatsNote">Count load ho raha hai… Demo account alag label hai, jhootha bada number nahi hai.</p><div class="live-stat-grid" id="homeStats"><div class="live-stat"><b>…</b><span>Total registration</span></div></div></section>
 <div class="dish-head"><h2>🍽️ Aaj kya khayein?</h2><span class="mut small">Tap karo, AI dhundhega</span></div>
 <div class="dish-strip" aria-label="Popular dishes">
 <button type="button" class="dish-card" style="background:linear-gradient(160deg,#ffe3c2,#fff7e6)" onclick="quickSearch('biryani restaurants')"><span class="dish-emoji">🍛</span><b>Biryani</b><span>Most loved</span></button>
@@ -1445,7 +1454,7 @@ function showView(name){currentView=name;
  window.scrollTo({top:0,behavior:'smooth'});
  if(name==='admin')loadAdmin();
  if(name==='profile'||name==='tracking'){loadHistory();loadTransactions();}
- if(name==='dashboard')loadHomeGrid();
+ if(name==='dashboard'){loadHomeGrid();loadStats();}
  if(name==='payment')preparePayment();
  if(name==='dashboard'&&user&&(user.email||user.phoneVerified))$('dashGreeting').textContent='Welcome, '+user.name+'! 🎉';
 }
@@ -1606,10 +1615,15 @@ async function payNow(){
    toast('❌ '+e.message,'err');updatePayBtn();
   }
  }finally{paying=false}}
+function statsCards(s){return [['👥 Total registration',s.totalRegistrations,'demo samet'],['📅 Aaj registration',s.registrationsToday,'aaj IST'],['✅ Registered users',s.registeredUsers,'demo ke bina'],['🧪 Demo account',s.demoUsers,'alag label'],['🧾 Total order',s.totalOrders,'saved order'],['💳 Transaction',s.totalTransactions,'DEMO payment'],['🍽️ Restaurant',s.restaurants,s.dishes+' dish'],['🏙️ City',s.cities,'6 city data']]
+ .map(([k,v,small])=>'<div class="live-stat"><b>'+Number(v||0).toLocaleString('en-IN')+'</b><span>'+k+'</span><small>'+small+'</small></div>').join('')}
+async function loadStats(){try{const s=await api('/api/stats');const box=$('homeStats');if(box)box.innerHTML=statsCards(s);
+ const note=$('homeStatsNote');if(note)note.textContent='Asli saved count hai ('+(s.mongoConnected?'MongoDB':'File data mode')+'). Demo account alag gin liya hai, jhootha bada number nahi hai.';return s}
+ catch(e){const note=$('homeStatsNote');if(note)note.textContent='Count load nahi hua — backend chalao, fir Refresh karo.';return null}}
 async function loadAdmin(){try{await ensureToken();const a=await api('/api/admin/overview');
   $('adminNote').textContent=a.note;const m=a.metrics;
   const dm=a.dataMode||{};
-  $('adminBox').innerHTML='<div class="stat-grid">'
+  const s=a.stats||m;$('adminBox').innerHTML='<section class="live-stats"><h2>👥 Registration count — asli saved number</h2><p>'+esc(s.note||'Demo account alag label hai.')+'</p><div class="live-stat-grid">'+statsCards(s)+'</div></section><div class="stat-grid">'
   +[['💾 Data save',dm.mongoConnected?'MongoDB ✅':'File 📁'],['👥 Users',m.users],['🧾 Orders',m.orders],['💳 Transactions',dm.transactions??0],['💰 Revenue (demo)',inr(m.revenuePaise)],
     ['🍽 Restaurants',m.restaurants],['🛡 Guardrail blocks',m.guardrailBlocks],['👥 Groups',m.groups]]
     .map(([k,v])=>'<div class="stat"><b>'+v+'</b>'+k+'</div>').join('')+'</div>'
@@ -1629,6 +1643,6 @@ function hideSplash(){const sp=$('splash');if(sp)sp.classList.add('hide')}
 setTimeout(hideSplash,1800);
 showView('login');
 syncPayMethods();updatePayBtn();loadProfile().catch(()=>{}).then(async()=>{showView(user&&(user.email||user.phoneVerified)?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
- try{renderCart(await api('/api/cart'))}catch(e){renderCart(null)} loadOffers();loadAddresses();loadHistory(); if(groupParam)joinGroup();
+ try{renderCart(await api('/api/cart'))}catch(e){renderCart(null)} loadOffers();loadStats();loadAddresses();loadHistory(); if(groupParam)joinGroup();
  if(lastOrderId){try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){localStorage.removeItem('tg_order');lastOrderId=null}}});
 </script></body></html>

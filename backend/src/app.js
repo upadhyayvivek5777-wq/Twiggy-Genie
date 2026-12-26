@@ -7,7 +7,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-26.14';
+const VERSION='2026-12-26.15';
 
 const app=express();
 app.disable('x-powered-by');
@@ -25,6 +25,7 @@ function auth(req,res,next){
 const wrap=fn=>(req,res,next)=>{try{res.json(fn(req))}catch(e){next(e)}};
 
 app.get('/api/health',(req,res)=>res.json({ok:true,service:'twiggy-genie',version:VERSION,googleOAuth:googleClientId()?'configured':'not configured',time:istNow(),...C.stats()}));
+app.get('/api/stats',(req,res)=>res.json(C.publicStats()));
 app.get('/api/config',(req,res)=>res.json({googleClientId:googleClientId()||null,version:VERSION}));
 app.post('/api/auth/register',wrap(req=>C.register(req.body||{})));
 app.post('/api/auth/login',wrap(req=>C.login(req.body||{})));

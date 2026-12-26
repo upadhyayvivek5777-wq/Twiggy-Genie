@@ -1151,15 +1151,31 @@ function adminOverview(u){
     dataMode:{mode:info.mode,mongoConnected:info.mongoConnected,
       label:info.mongoConnected?'MongoDB connected':'File data mode',
       users:users.size,orders:orders.size,transactions:payments.size,carts:carts.size},
-    metrics:metricsView(),
+    metrics:metricsView(),stats:registrationStats(),
     recentOrders:os.slice(0,10).map(o=>({id:o.id,restaurantName:o.restaurantName,totalPaise:o.totalPaise,
       status:o.status,placedAt:o.placedAt,payment:o.payment?o.payment.provider:'Mock (chat/MCP)'})),
     users:[...users.values()].slice(-10).reverse().map(x=>({name:x.name,email:maskEmail(x.email),createdAt:x.createdAt})),
     payments:[...payments.values()].slice(-10).reverse().map(x=>({id:x.id,provider:x.provider,
       amountPaise:x.amountPaise,status:x.status,orderId:x.orderId,createdAt:x.createdAt}))};
 }
+function registrationStats(){
+  const all=[...users.values()];const today=istNow().slice(0,10);
+  const demoUsers=all.filter(u=>u.email==='demo@twiggy.in').length;
+  return{totalRegistrations:all.length,
+    registrationsToday:all.filter(u=>String(u.createdAt||'').slice(0,10)===today).length,
+    demoUsers,registeredUsers:all.length-demoUsers,
+    emailUsers:all.filter(u=>u.email&&u.email!=='demo@twiggy.in').length,
+    googleUsers:all.filter(u=>u.googleId).length,
+    phoneUsers:all.filter(u=>u.phoneVerified).length,
+    totalOrders:orders.size,totalTransactions:payments.size,
+    restaurants:restaurants.length,dishes:dishes.length,
+    cities:new Set(restaurants.map(r=>r.city)).size,
+    dataMode:persistenceInfo().mode,mongoConnected,
+    note:'Asli saved count hai. Demo account alag gin liya hai, bada jhootha number nahi hai.'};
+}
+function publicStats(){return registrationStats()}
 function metricsView(){const os=[...orders.values()];
- return{...metrics,users:users.size,orders:os.length,groups:groups.size,
+ return{...metrics,...registrationStats(),users:users.size,orders:os.length,groups:groups.size,transactions:payments.size,
   revenuePaise:os.filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.totalPaise,0),
   avgOrderPaise:os.length?Math.round(os.reduce((s,o)=>s+o.totalPaise,0)/os.length):0,
   restaurants:restaurants.length,dishes:dishes.length,uptimeSec:Math.round(process.uptime()),time:istNow()}}
@@ -1170,6 +1186,6 @@ try{createUser({name:'Demo User',email:'demo@twiggy.in',phone:'9876543210',phone
 module.exports={listOffers,applyCoupon,listAddresses,addAddress,deleteAddress,setDefaultAddress,createGroup,joinGroup,groupAdd,groupCheckout,groupView,getGroup,metricsView,verify,register,login,requestOtp,verifyOtp,normalizePhone,googleLogin,forgotPassword,resetPassword,evalToken,trackOrder,preferences,reorder,publicProfile,updateProfile,
   searchRestaurants,getMenu,findDishByName,findDishById,recommend,mealPlan,mealPlanAdd,wishJar,moodThali,HEALTH_GOALS,cartView,addToCart,setQty,clearCart,
   previewOrder,placeOrder,payDemo,adminOverview,aiCartCheck,listTransactions,getOrderStatus,getOrderDetail,advanceOrder,cancelOrder,deleteOrder,deleteAccount,listOrders,
-  initPersistence,flushPersistence,closePersistence,persistenceInfo,
-  stats:()=>({restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size,
+  initPersistence,flushPersistence,closePersistence,persistenceInfo,registrationStats,publicStats,
+  stats:()=>({...registrationStats(),restaurants:restaurants.length,dishes:dishes.length,users:users.size,orders:orders.size,
     dataSaved:!!DATA_FILE||mongoConnected,persistence:persistenceInfo().mode,mongoConnected})};
