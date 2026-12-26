@@ -9,7 +9,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-26.32';
+const VERSION='2026-12-26.33';
 
 const app=express();
 app.disable('x-powered-by');
@@ -51,7 +51,7 @@ app.use((req,res,next)=>{const t0=Date.now();res.on('finish',()=>{
 app.use(express.json({limit:'256kb'}));
 app.use('/api',(req,res,next)=>{if(['POST','PUT','PATCH'].includes(req.method)&&req.body!=null&&(typeof req.body!=='object'||Array.isArray(req.body)))
   return res.status(400).json({error:{code:'VALIDATION',message:'Please fill the form and try again.',details:{}}});next()});
-// Live fast first load (v2026-12-26.32): bada single-page HTML gzip me bhejo.
+// Live fast first load (v2026-12-26.33): bada single-page HTML gzip me bhejo.
 // Render edge par bhi gzip hai, lekin direct/local par 191KB -> ~48KB ho jata hai.
 const INDEX_FILE=path.join(__dirname,'..','..','frontend','index.html');
 let indexCache=null;

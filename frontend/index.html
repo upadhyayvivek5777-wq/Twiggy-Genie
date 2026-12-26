@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Twiggy Genie — order food safely with AI. Diet, allergy and budget checked on every order. Demo payment only.">
 <meta name="theme-color" content="#ff8a2a">
-<meta name="twiggy-version" content="2026-12-26.32">
+<meta name="twiggy-version" content="2026-12-26.33">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Twiggy Genie — order food safely with AI">
 <meta property="og:description" content="AI chat se khana order karo. Diet, allergy aur budget har order me check hota hai. Payment DEMO hai.">
@@ -730,7 +730,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 @media(max-width:640px){main{padding:16px 12px 24px}.card{padding:16px}
  body::before{background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,250,243,.80)),var(--page-bg)}}
 
-/* ===== Order + transaction history saaf UI (v2026-12-26.32) ===== */
+/* ===== Order + transaction history saaf UI (v2026-12-26.33) ===== */
 .hist-tools{display:grid;gap:10px;margin:12px 0}
 .hist-search{min-height:46px}
 .hist-filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -762,7 +762,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 @media(max-width:640px){.hist-card{padding:14px}.hist-title{font-size:16px}.hist-amount{font-size:17px}
  .hist-actions button{flex-basis:calc(50% - 4px)}.hist-filter{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.hist-card{transition:none}}
-/* ===== Live fast first load (v2026-12-26.32): splash chhota, mobile halka, atakna nahi ===== */
+/* ===== Live fast first load (v2026-12-26.33): splash chhota, mobile halka, atakna nahi ===== */
 #splash{transition:opacity .25s ease,visibility .25s}
 #splash .splash-logo,.welcome-hero .big-emoji{animation:splashPop .45s ease}
 #splash:before{animation:none}
@@ -776,7 +776,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
  .card{box-shadow:0 4px 14px rgba(15,45,90,.08)}
 }
 @media(prefers-reduced-data:reduce){body::before,body::after{background-image:none}}
-/* ===== Clean user UI (v2026-12-26.32): technical status upar nahi, sirf khana/order ===== */
+/* ===== Clean user UI (v2026-12-26.33): technical status upar nahi, sirf khana/order ===== */
 #splash:before,#splash:after{display:none!important}
 header{flex-wrap:nowrap}
 header .brand{min-width:0}
@@ -810,7 +810,7 @@ header .brand{min-width:0}
  <div class="splash-bar" aria-hidden="true"><i></i></div>
  <button type="button" onclick="hideSplash()">Get started →</button>
 </div>
-<script>/* Splash safety (v2026-12-26.32): main script me error ho tab bhi website atki na rahe */
+<script>/* Splash safety (v2026-12-26.33): main script me error ho tab bhi website atki na rahe */
 function hideSplash(){var sp=document.getElementById('splash');if(sp)sp.classList.add('hide')}
 setTimeout(hideSplash,700);</script>
 <header>
@@ -1130,6 +1130,7 @@ const storeGet=k=>{try{return localStorage.getItem(k)}catch(e){return _memStore[
 const storeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){_memStore[k]=v}};
 const storeRemove=k=>{try{localStorage.removeItem(k)}catch(e){delete _memStore[k]}};
 let lastCart=null;let token=storeGet('tg_token'),user=null,speak=false,trackTimer=null,lastOrderId=storeGet('tg_order'),busy=false;
+const orderLabel=id=>'Order #'+String(id??'').replace(/^order_/,''); /* Internal ID user ko nahi: friendly order number (v2026-12-26.33) */
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chat=document.getElementById('chat'),cartEl=document.getElementById('cart');
 const inr=p=>'₹'+(p/100).toFixed(p%100?2:0);
@@ -1151,7 +1152,7 @@ window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.mes
 /* Sharp feedback: har button dabte hi turant pressed dikhe */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('pressed')},true);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.remove('pressed')},true));
-let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.32) + Live fast first load: cold-start par galat backend-band nahi */
+let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.33) + Live fast first load: cold-start par galat backend-band nahi */
 const isLocalHost=['localhost','127.0.0.1','::1'].includes(location.hostname);
 const HEALTH_TIMEOUT_MS=isLocalHost?4000:60000;
 const API_TIMEOUT_MS=isLocalHost?8000:45000;
@@ -1420,7 +1421,7 @@ function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c
 const STAGE_ICON={placed:'🧾',accepted:'✅',preparing:'👨‍🍳',on_the_way:'🛵',out_for_delivery:'🛵',delivered:'🎉',cancelled:'✖'};
 function renderTrack(t){if(!t)return;lastOrderId=t.orderId;storeSet('tg_order',t.orderId);
  const live=!['delivered','cancelled'].includes(t.status);
- $('track').innerHTML=`<div class="track-head"><span><b>${STAGE_ICON[t.status]||'📍'} ${esc(t.statusLabel)}</b><br><span class="small">${esc(t.orderId)} · ${esc(t.restaurantName)} · ${inr(t.totalPaise)}</span></span><span class="eta-big">🛵 ETA andaza ~${t.etaMins} min</span></div>
+ $('track').innerHTML=`<div class="track-head"><span><b>${STAGE_ICON[t.status]||'📍'} ${esc(t.statusLabel)}</b><br><span class="small">${esc(orderLabel(t.orderId))} · ${esc(t.restaurantName)} · ${inr(t.totalPaise)}</span></span><span class="eta-big">🛵 ETA andaza ~${t.etaMins} min</span></div>
  <div class="mut small">${live?'🔄 DEMO simulated tracking — status har 5 second me auto update hota hai.':'Order pura ho gaya.'}${t.nextStageInSecs!=null&&live?' Agla demo stage lagbhag '+t.nextStageInSecs+' second me.':''}</div>
  <div class="route-demo" aria-label="Simulated delivery route"><span>🍽 ${esc((t.route&&t.route.from)||t.restaurantName)}</span><span class="route-line" aria-hidden="true"><i style="width:${t.progressPercent}%"></i></span><span>🏠 ${esc((t.route&&t.route.to)||t.address||'Home')}</span></div>
  <p class="note">📍 ${esc(t.locationNote||'DEMO simulated tracking — asli rider GPS ya location permission nahi hai. ETA sirf andaza hai.')}</p>
@@ -1433,8 +1434,8 @@ function renderTrack(t){if(!t)return;lastOrderId=t.orderId;storeSet('tg_order',t
  clearInterval(trackTimer);
  if(!['delivered','cancelled'].includes(t.status))trackTimer=setInterval(async()=>{
    try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){clearInterval(trackTimer)}},5000);}
-let lastChatText='';function retryChat(){if(lastChatText)send(lastChatText)}
-async function send(text){if(busy)return;busy=true;$('sendBtn').disabled=true;lastChatText=text;add('msg me',text);const bubble=add('msg bot','🧞 Genie soch raha hai…');let first=true,full='';try{await ensureToken();
+let lastChatText='',lastChatDisplay='';function retryChat(){if(lastChatText)send(lastChatText,lastChatDisplay)}
+async function send(text,display){if(busy)return;busy=true;$('sendBtn').disabled=true;lastChatText=text;lastChatDisplay=display||'';add('msg me',display||text);const bubble=add('msg bot','🧞 Genie soch raha hai…');let first=true,full='';try{await ensureToken();
  let res;if(isLocalHost&&backendOnline===false){const err=new Error(offlineMessage()+' Fir Retry dabao.');err.code='BACKEND_OFFLINE';throw err}try{res=await fetchWithTimeout('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
   body:JSON.stringify({message:text})})}
  catch(e){setBackendOnline(false);const err=new Error(offlineMessage()+' Fir Retry dabao.');err.code='BACKEND_OFFLINE';throw err}
@@ -1453,10 +1454,10 @@ async function send(text){if(busy)return;busy=true;$('sendBtn').disabled=true;la
    else if(ev==='group')renderGroup(data.group);
    else if(ev==='suggestions'){data.suggestions.forEach(dish=>{const d=document.createElement('div');d.className='rest';d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Add '+dish.name+' to cart');
      d.textContent=`${foodEmoji(dish.name)} ${dish.veg?'🟢':'🔴'} ${dish.name} — ${inr(dish.pricePaise)} · ${dish.restaurantName} · ${dish.why}`;
-     d.onclick=()=>send('add '+dish.id);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('add '+dish.id)}};chat.insertBefore(d,bubble)})}
+     d.onclick=()=>send('add '+dish.id,'Add '+dish.name);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('add '+dish.id,'Add '+dish.name)}};chat.insertBefore(d,bubble)})}
    else if(ev==='restaurants'){data.restaurants.forEach(r=>{const d=document.createElement('div');d.className='rest';d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Open menu for '+r.name);
      d.textContent=`${foodEmoji(r.cuisines.join(' ')+' '+r.name)} ${r.name} · ${r.cuisines.join(', ')} · ${r.area} · ★${r.rating} · ${r.deliveryTimeMins} min${r.isOpen?'':' · CLOSED'}`;
-     d.onclick=()=>send('menu '+r.id);d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('menu '+r.id)}};chat.insertBefore(d,bubble)})}
+     d.onclick=()=>send('menu '+r.id,r.name+' ka menu');d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('menu '+r.id,r.name+' ka menu')}};chat.insertBefore(d,bubble)})}
    else if(ev==='menu'){data.items.slice(0,8).forEach(dish=>{const d=document.createElement('div');d.className='rest';d.tabIndex=0;d.setAttribute('role','button');d.setAttribute('aria-label','Add '+dish.name+' to cart');
      d.textContent=`${foodEmoji(dish.name)} ${dish.veg?'🟢':'🔴'} ${dish.name} — ${inr(dish.pricePaise)}${dish.allergens.length?' · allergens: '+dish.allergens.join(','):''}`;
      d.onclick=()=>send('add '+dish.name.toLowerCase());d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();send('add '+dish.name.toLowerCase())}};chat.insertBefore(d,bubble)})}
@@ -1544,7 +1545,7 @@ async function addAddress(){if(!$('addr-line').value.trim()){toast('❌ Please e
 async function defaultAddress(id){try{await api('/api/addresses/'+id+'/default',{method:'POST',body:'{}'});loadAddresses();loadProfile();toast('✅ Delivery address updated.','ok')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function delAddress(id){if(!confirm('Delete this address?'))return;
  try{await api('/api/addresses/'+id,{method:'DELETE'});loadAddresses();toast('✅ Address deleted.','ok');add('msg bot','Address deleted.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
-/* ===== Order + transaction history (v2026-12-26.32): saaf card, filter, search ===== */
+/* ===== Order + transaction history (v2026-12-26.33): saaf card, filter, search ===== */
 let historyOrders=[],historyTxns=[],txnMeta=null,orderFilter='all',txnFilter='all',historyQuery='',txnQuery='',historyShowAll=false,txnShowAll=false;
 function fmtIST(s){if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(!m)return esc(String(s).slice(0,16));
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1563,18 +1564,18 @@ function setTxnFilter(f){txnFilter=f;txnShowAll=false;document.querySelectorAll(
 function setHistoryQuery(q){historyQuery=String(q||'').trim().toLowerCase();historyShowAll=false;renderHistory()}
 function setTxnQuery(q){txnQuery=String(q||'').trim().toLowerCase();txnShowAll=false;renderTransactions()}
 function orderCard(o){const active=!['delivered','cancelled'].includes(o.status);const pay=payStatusInfo(o.payment);
- return '<article class="hist-card" aria-label="Order '+esc(o.id)+' '+esc(o.restaurantName)+'">'
+ return '<article class="hist-card" aria-label="'+esc(orderLabel(o.id))+' '+esc(o.restaurantName)+'">'
  +'<div class="hist-top"><div><div class="hist-title">'+esc(o.restaurantName)+orderStatusPill(o)+'</div>'
- +'<div class="hist-sub">'+esc(o.id)+' · '+fmtIST(o.placedAt)+(o.scheduledFor?' · 📅 Scheduled '+fmtIST(o.scheduledFor):'')+'</div></div>'
+ +'<div class="hist-sub">'+esc(orderLabel(o.id))+' · '+fmtIST(o.placedAt)+(o.scheduledFor?' · 📅 Scheduled '+fmtIST(o.scheduledFor):'')+'</div></div>'
  +'<div class="hist-amount">'+inr(o.totalPaise)+'<small>total bill</small></div></div>'
  +(itemsLine(o.items)?'<p class="hist-items">🍽️ '+itemsLine(o.items)+'</p>':'')
  +(o.payment?'<p class="hist-pay">💳 '+payMethodLabel(o.payment.method)+' <span class="status-pill '+pay[0]+'">'+pay[1]+'</span></p>':'<p class="hist-pay">💳 Payment record nahi hai</p>')
  +'<div class="hist-actions">'
- +(active?'<button type="button" onclick="trackOrderById(\''+o.id+'\')" aria-label="Track order '+esc(o.id)+'">📍 Track order</button>':'')
- +'<button type="button" class="ghost" onclick="reorderId(\''+o.id+'\')" aria-label="Reorder '+esc(o.id)+'">🔁 Reorder</button>'
- +'<button type="button" class="ghost" onclick="printReceipt(\''+o.id+'\')" aria-label="Print receipt '+esc(o.id)+'">🖨 Receipt</button>'
- +(['placed','accepted'].includes(o.status)?'<button type="button" class="danger" onclick="cancelOrder(\''+o.id+'\')" aria-label="Cancel order '+esc(o.id)+'">✖ Cancel order</button>':'')
- +(['delivered','cancelled'].includes(o.status)?'<button type="button" class="danger" onclick="deleteOrder(\''+o.id+'\')" aria-label="Delete order '+esc(o.id)+' from history">🗑 Delete</button>':'')
+ +(active?'<button type="button" onclick="trackOrderById(\''+o.id+'\')" aria-label="Track order '+esc(orderLabel(o.id))+'">📍 Track order</button>':'')
+ +'<button type="button" class="ghost" onclick="reorderId(\''+o.id+'\')" aria-label="Reorder '+esc(orderLabel(o.id))+'">🔁 Reorder</button>'
+ +'<button type="button" class="ghost" onclick="printReceipt(\''+o.id+'\')" aria-label="Print receipt '+esc(orderLabel(o.id))+'">🖨 Receipt</button>'
+ +(['placed','accepted'].includes(o.status)?'<button type="button" class="danger" onclick="cancelOrder(\''+o.id+'\')" aria-label="Cancel order '+esc(orderLabel(o.id))+'">✖ Cancel order</button>':'')
+ +(['delivered','cancelled'].includes(o.status)?'<button type="button" class="danger" onclick="deleteOrder(\''+o.id+'\')" aria-label="Delete '+esc(orderLabel(o.id))+' from history">🗑 Delete</button>':'')
  +'</div></article>'}
 function renderHistory(){const box=$('history');if(!box)return;
  const active=historyOrders.filter(o=>!['delivered','cancelled'].includes(o.status)).length;
@@ -1594,17 +1595,17 @@ async function loadHistory(){const box=$('history');if(box){box.setAttribute('ar
  finally{if(box)box.setAttribute('aria-busy','false')}}
 async function trackOrderById(orderId){try{await ensureToken();renderTrack(await api('/api/orders/'+encodeURIComponent(orderId)+'/track'));showView('tracking');window.scrollTo({top:0,behavior:'smooth'})}catch(e){toast('❌ '+e.message,'err')}}
 function txnCard(t){const pay=payStatusInfo(t);
- return '<article class="hist-card" aria-label="Transaction '+esc(t.id)+'">'
+ return '<article class="hist-card" aria-label="Payment '+(t.restaurantName?esc(t.restaurantName):'')+'">'
  +'<div class="hist-top"><div><div class="hist-title">'+(t.restaurantName?esc(t.restaurantName):'Payment')+'<span class="status-pill '+pay[0]+'">'+pay[1]+'</span></div>'
- +'<div class="hist-sub">'+fmtIST(t.createdAt)+' · '+esc(t.id)+'</div></div>'
+ +'<div class="hist-sub">'+fmtIST(t.createdAt)+'</div></div>'
  +'<div class="hist-amount">'+inr(t.amountPaise)+'<small>DEMO amount</small></div></div>'
  +(itemsLine(t.items)?'<p class="hist-items">🍽️ '+itemsLine(t.items)+'</p>':'')
  +'<p class="hist-pay">💳 '+payMethodLabel(t.method)+' (DEMO)'
- +(t.orderId?' · Order '+esc(t.orderId)+(t.orderDeleted?' · <span class="mut">order history se delete ho gaya, payment record bacha hai</span>':''):t.status==='demo_expired'?' · ⌛ Purana bill expire ho gaya — paisa kata nahi tha':' · ⏳ Order abhi place nahi hua — bill par payment pending hai')
+ +(t.orderId?' · '+esc(orderLabel(t.orderId))+(t.orderDeleted?' · <span class="mut">order history se delete ho gaya, payment record bacha hai</span>':''):t.status==='demo_expired'?' · ⌛ Purana bill expire ho gaya — paisa kata nahi tha':' · ⏳ Order abhi place nahi hua — bill par payment pending hai')
  +(t.refundedAt?'<br>↩ Refund (DEMO) '+fmtIST(t.refundedAt)+' — no real money was charged.':'')
  +(t.cancelledAt?'<br>✖ Cancelled '+fmtIST(t.cancelledAt)+' — COD tha, koi paisa kata nahi tha.':'')
  +'</p>'
- +(t.orderId&&!t.orderDeleted?'<div class="hist-actions"><button type="button" class="ghost" onclick="trackOrderById(\''+t.orderId+'\')" aria-label="View order '+esc(t.orderId)+'">🧾 Order dekho</button></div>':'')
+ +(t.orderId&&!t.orderDeleted?'<div class="hist-actions"><button type="button" class="ghost" onclick="trackOrderById(\''+t.orderId+'\')" aria-label="View '+esc(orderLabel(t.orderId))+'">🧾 Order dekho</button></div>':'')
  +'</article>'}
 function renderTransactions(){const full=$('txnHistory'),compact=$('txnHistoryTrack');
  const meta=txnMeta||{totalPaidPaise:0,count:historyTxns.length,paidCount:0,refundedCount:0,totalRefundedPaise:0};
@@ -1632,7 +1633,7 @@ async function reorderId(id){try{const r=await api('/api/reorder',{method:'POST'
 async function printReceipt(orderId){try{await ensureToken();
  const o=await api('/api/orders/'+encodeURIComponent(orderId));
  $('receipt').innerHTML='<h1>Twiggy Genie</h1><p class="receipt-sub">Order receipt</p>'
- +'<div class="row"><span>Order</span><b>'+esc(o.id)+'</b></div>'
+ +'<div class="row"><span>Order</span><b>'+esc(orderLabel(o.id))+'</b></div>'
  +'<div class="row"><span>Restaurant</span><span>'+esc(o.restaurantName)+'</span></div>'
  +'<div class="row"><span>Status</span><span>'+esc(o.statusLabel)+'</span></div>'
  +'<div class="row"><span>Placed</span><span>'+esc(String(o.placedAt).replace('T',' ').slice(0,19))+' IST</span></div>'
@@ -1644,12 +1645,12 @@ async function printReceipt(orderId){try{await ensureToken();
  +'<div class="row"><span>Delivery fee</span><span>'+inr(o.deliveryFeePaise)+'</span></div>'
  +'<div class="row"><span>Taxes</span><span>'+inr(o.taxesPaise)+'</span></div>'
  +'<div class="row total"><span>Total</span><span>'+inr(o.totalPaise)+'</span></div>'
- +(o.payment?'<div class="row"><span>Payment</span><span>'+esc(o.payment.provider)+' · '+esc(o.payment.id)+'</span></div>':'')+'<p class="receipt-note">Thank you! DEMO payment only — no real money charged.</p>';
+ +(o.payment?'<div class="row"><span>Payment</span><span>'+esc(o.payment.provider)+' (DEMO)'+'</span></div>':'')+'<p class="receipt-note">Thank you! DEMO payment only — no real money charged.</p>';
  window.print();
  }catch(e){toast('❌ Receipt could not load. '+e.message,'err');add('msg bot',e.message)}}
 async function cancelOrder(orderId){if(!confirm('Cancel this order? The status will become CANCELLED and the DEMO payment will be marked refunded in your transaction history.'))return;
  try{await ensureToken();const r=await api('/api/orders/'+encodeURIComponent(orderId)+'/cancel',{method:'POST',body:'{}'});
- add('msg bot','✅ '+(r.message||('Order '+r.orderId+' is CANCELLED.')));
+ add('msg bot','✅ '+(r.message||(orderLabel(r.orderId)+' is CANCELLED.')));
  loadHistory();loadTransactions();
  renderTrack(await api('/api/orders/'+orderId+'/track'));showView('tracking');
  }catch(e){toast('❌ '+e.message,'err');add('msg bot','❌ '+e.message);loadHistory();loadTransactions()}}
@@ -1875,7 +1876,7 @@ async function payNow(){
   setPayNote('✅ Payment successful (DEMO). Order placed!','ok');
   $('paySuccess').innerHTML='<div class="step" style="margin-top:12px"><span class="num">✅</span><span>'
    +'<b>Demo payment successful!</b> '+esc(order.payment?order.payment.provider:pendingPayment.provider)+' · '+inr(order.totalPaise)
-   +'<br>Order <b>'+esc(order.id)+'</b> placed successfully. No real money was charged (DEMO).'
+   +'<br><b>'+esc(orderLabel(order.id))+'</b> placed successfully. No real money was charged (DEMO).'
    +'<br>Your transaction is saved in Profile → Transaction history.'
    +'<div class="next-row"><button type="button" onclick="showView(\'tracking\')">📍 View tracking (DEMO) →</button></div></span></div>';
   toast('✅ Payment successful (DEMO). Order placed!','ok');
