@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.24` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.25` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -31,7 +31,7 @@ npm run dev
 
 Open http://127.0.0.1:5173
 
-Windows shortcut: double-click `START-Twiggy.bat`. It checks Node 18+, installs missing packages, starts backend first, waits for Version 2026-12-26.24 health, then starts frontend and opens the browser. Keep both black windows open. If a port is busy, it stops with a clear Hindi message instead of opening the wrong page.
+Windows shortcut: double-click `START-Twiggy.bat`. It checks Node 18+, installs missing packages, starts backend first, waits for Version 2026-12-26.25 health, then starts frontend and opens the browser. Keep both black windows open. If a port is busy, it stops with a clear Hindi message instead of opening the wrong page.
 
 Demo login: `demo@twiggy.in` / `demo1234`
 Demo mobile OTP number: `9876543210` (demo code shows on screen, no real SMS)
@@ -109,7 +109,7 @@ Ye ek-ek karke check karta hai aur saaf PASS/FAIL report deta hai:
 Sab pass ho to `✅ SAB PASS — GitHub push kar sakte ho` ayega.
 Kuch fail ho to `❌` ke saath naam ayega — pehle theek karo, push mat karo.
 
-Current: **60/60 tests pass, 78/78 evals pass.**
+Current: **61/61 tests pass, 78/78 evals pass.**
 Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-77).
 
 ## 2-minute demo flow
@@ -129,7 +129,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-77).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 60/60 pass |
+| Automated tests | 61/61 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 
@@ -179,7 +179,7 @@ evals/      Eval report
 1. Render par `render.yaml` se deploy karo. Build: `cd backend && npm ci`, start: `cd backend && npm start`, health: `/api/health`.
 2. Render dashboard me env dalo: `MONGODB_URI` (asli link sirf dashboard me, GitHub/chat me kabhi nahi), `GOOGLE_CLIENT_ID`, `NODE_ENV=production`. `TWIGGY_SECRET` khud banega.
 3. Live URL bante hi Google Cloud → APIs & Services → Credentials → OAuth client → **Authorised JavaScript origins** me exact live URL jodo (jaise `https://twiggy-genie.onrender.com`). Bina iske Google login nahi khulega, Demo login chalega.
-4. Live URL khol kar check karo: `/api/health` me Version 2026-12-26.24, Demo login, AI chat, cart, Paytm DEMO, order, tracking, history.
+4. Live URL khol kar check karo: `/api/health` me Version 2026-12-26.25, Demo login, AI chat, cart, Paytm DEMO, order, tracking, history.
 5. MongoDB Atlas me Network Access me live server ko allow karo, warna file mode chalega aur restart par data ud sakta hai.
 
 ## Honest limits

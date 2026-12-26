@@ -7,7 +7,7 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-26.24';
+const VERSION='2026-12-26.25';
 
 const app=express();
 app.disable('x-powered-by');
@@ -18,9 +18,9 @@ const crypto=require('crypto');
 app.use((req,res,next)=>{
   req.id=crypto.randomUUID().slice(0,8);
   const h={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
-    'Permissions-Policy':'camera=(), geolocation=(), payment=(), microphone=(self)',
+    'Permissions-Policy':'camera=(), geolocation=(), microphone=(self)',
     'Cross-Origin-Opener-Policy':'same-origin-allow-popups','X-Request-Id':req.id,
-    'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"};
+    'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: https://accounts.google.com https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com https://*.googleapis.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"};
   if(process.env.NODE_ENV==='production'&&(req.secure||req.headers['x-forwarded-proto']==='https'))
     h['Strict-Transport-Security']='max-age=31536000; includeSubDomains';
   res.set(h);next()});
@@ -39,7 +39,8 @@ function rateLimit(max,windowMs){
     next()};
 }
 app.use('/api/auth',rateLimit(60,15*60*1000));
-app.use('/api',rateLimit(1200,15*60*1000));
+const apiLimit=rateLimit(1200,15*60*1000);
+app.use('/api',(req,res,next)=>['/health','/config'].includes(req.path)?next():apiLimit(req,res,next)); // health check kabhi rate-limit se na ruke
 app.use('/mcp',rateLimit(1200,15*60*1000));
 // Safe request log: sirf method/path/status/time, body/password/secret kabhi nahi
 app.use((req,res,next)=>{const t0=Date.now();res.on('finish',()=>{

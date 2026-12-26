@@ -57,7 +57,7 @@ async function main() {
   const ids = [...html.matchAll(/ id="([^"]+)"/g)].map(m => m[1]);
   const dupOk = new Set(ids).size === ids.length;
   let syntaxOk = true;
-  try { new Function(html.match(/<script>([\s\S]*)<\/script>/)[1]); } catch { syntaxOk = false; }
+  try { const scripts=[...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/g)].map(m=>m[1]); if(!scripts.length)throw new Error('script nahi'); scripts.forEach(s=>new Function(s)); } catch { syntaxOk = false; }
   report('Frontend duplicate id nahi + JS syntax sahi', dupOk && syntaxOk, `${ids.length} id`);
 
   // 4) Backend test

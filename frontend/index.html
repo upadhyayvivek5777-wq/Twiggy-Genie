@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Twiggy Genie — safe food ordering with AI chat and MCP. Diet, allergy and budget checked on the server. Demo payment only.">
 <meta name="theme-color" content="#ff8a2a">
+<meta name="twiggy-version" content="2026-12-26.25">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Twiggy Genie — order food safely with AI">
 <meta property="og:description" content="AI chat se khana order karo. Diet, allergy aur budget server par check hota hai. Payment DEMO hai.">
@@ -729,7 +730,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 @media(max-width:640px){main{padding:16px 12px 24px}.card{padding:16px}
  body::before{background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,250,243,.80)),var(--page-bg)}}
 
-/* ===== Order + transaction history saaf UI (v2026-12-26.24) ===== */
+/* ===== Order + transaction history saaf UI (v2026-12-26.25) ===== */
 .hist-tools{display:grid;gap:10px;margin:12px 0}
 .hist-search{min-height:46px}
 .hist-filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -761,7 +762,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 @media(max-width:640px){.hist-card{padding:14px}.hist-title{font-size:16px}.hist-amount{font-size:17px}
  .hist-actions button{flex-basis:calc(50% - 4px)}.hist-filter{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.hist-card{transition:none}}
-</style></head><body data-view="login">
+</style><noscript><style>#splash{display:none!important}</style></noscript></head><body data-view="login">
 <a class="skip-link" href="#mainContent">Skip to main content</a>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
@@ -773,6 +774,9 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
  <button type="button" onclick="hideSplash()">Get started →</button>
  <span class="mut small">Login, search, order, track.</span>
 </div>
+<script>/* Splash safety (v2026-12-26.25): main script me error ho tab bhi website atki na rahe */
+function hideSplash(){var sp=document.getElementById('splash');if(sp)sp.classList.add('hide')}
+setTimeout(hideSplash,2200);</script>
 <header>
  <div class="logo" aria-hidden="true">🧞</div>
  <div><h1>Twiggy Genie</h1><div class="sub">Safe food ordering with AI</div></div>
@@ -1128,7 +1132,11 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 </nav>
 <section id="receipt" aria-label="Printable order receipt"></section>
 <script>
-let lastCart=null;let token=localStorage.getItem('tg_token'),user=null,speak=false,trackTimer=null,lastOrderId=localStorage.getItem('tg_order'),busy=false;
+const _memStore={};
+const storeGet=k=>{try{return localStorage.getItem(k)}catch(e){return _memStore[k]||null}};
+const storeSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){_memStore[k]=v}};
+const storeRemove=k=>{try{localStorage.removeItem(k)}catch(e){delete _memStore[k]}};
+let lastCart=null;let token=storeGet('tg_token'),user=null,speak=false,trackTimer=null,lastOrderId=storeGet('tg_order'),busy=false;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chat=document.getElementById('chat'),cartEl=document.getElementById('cart');
 const inr=p=>'₹'+(p/100).toFixed(p%100?2:0);
@@ -1150,7 +1158,7 @@ window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.mes
 /* Sharp feedback: har button dabte hi turant pressed dikhe */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('pressed')},true);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.remove('pressed')},true));
-let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.24): backend band par request loop nahi */
+let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.25): backend band par request loop nahi */
 function setBackendOnline(online,version){
  const was=backendOnline;backendOnline=online;
  const banner=$('connectionBanner');if(banner)banner.classList.toggle('show',!online);
@@ -1201,7 +1209,7 @@ async function checkBackend(manual=false){
 checkBackend();
 async function ensureToken(){if(token)return;
  const j=await api('/api/eval/token',{method:'POST',body:JSON.stringify({diet:'nonveg',allergens:[],city:'Lucknow',budget:500})});
- token=j.token;localStorage.setItem('tg_token',token);}
+ token=j.token;storeSet('tg_token',token);}
 async function loadProfile(fill=true){await ensureToken();try{user=await api('/api/profile');
  const identity=user.email||(user.phoneVerified?('+91 '+user.phone):null);
  $('who').textContent=identity?('👤 '+user.name+' · '+identity):'Guest';
@@ -1223,13 +1231,13 @@ async function loadProfile(fill=true){await ensureToken();try{user=await api('/a
   $('budget').value=user.budget??'';$('health-goal').value=user.healthGoal||'none';}
  const pref=await api('/api/preferences');
  $('pref').textContent=pref.usual?('Usual: '+pref.usual.restaurantName+' · '+pref.orderCount+' past order(s)'):'';
- }catch(e){token=null;localStorage.removeItem('tg_token');await ensureToken();}}
+ }catch(e){token=null;storeRemove('tg_token');await ensureToken();}}
 function authTab(t){hideLoginHelp();['login','signup','forgot','otp'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password',otp:'📱 Mobile OTP Login'};const helps={login:'Enter email and password.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.',otp:'No email or password needed. Enter your mobile number and verify the OTP.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
 async function onGoogleCredential(response){try{
  if(!response||!response.credential)throw new Error('Google ne login jaankari nahi bheji.');
  authMsg('⏳ Google account check ho raha hai…','info');
  const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential}),timeoutMs:15000});
- token=j.token;localStorage.setItem('tg_token',token);
+ token=j.token;storeSet('tg_token',token);
  hideGoogleHelp();authMsg('✅ Logged in with Google: '+(j.user.name||j.user.email),'ok');await loadProfile();checkBackend();showView('dashboard');
 }catch(e){authMsg('❌ Google login nahi hua: '+e.message+' Demo login dabao, turant chalega.','err');showGoogleHelp('Google account verify nahi hua.')}}
 let googleReady=false,googleClientId='',googleLoading=false;
@@ -1286,7 +1294,7 @@ async function verifyOtpLogin(){const phone=$('otp-phone').value.replace(/\D/g,'
  if(!/^\d{6}$/.test(otp)){authMsg('❌ Tap Send OTP first, then enter the 6-digit code.','err');return}
  const btn=$('otpVerifyBtn');btn.disabled=true;btn.textContent='⏳ Verifying OTP…';
  try{const j=await api('/api/auth/otp/verify',{method:'POST',body:JSON.stringify({phone,otp,name:$('otp-name').value.trim()||undefined})});
-  token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
+  token=j.token;storeSet('tg_token',token);await loadProfile();
   authMsg('✅ Mobile verified! Welcome, '+j.user.name+' 🎉','ok');checkBackend();showView('dashboard');
  }catch(e){authMsg('❌ OTP verification failed: '+e.message,'err')}
  finally{btn.disabled=false;btn.textContent='✅ Verify OTP & Login →'}}
@@ -1295,7 +1303,7 @@ async function doLogin(){const email=$('li-email').value.trim().toLowerCase(),pa
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg('❌ Please enter a valid email address, like name@example.com.','err');return}
  const btn=$('loginBtn');btn.disabled=true;btn.textContent='⏳ Logging in…';authMsg('⏳ Logging in…','info');
  try{const j=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email,password:pass})});
-  token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
+  token=j.token;storeSet('tg_token',token);await loadProfile();
   hideLoginHelp();authMsg('✅ Login successful! Welcome, '+j.user.name+' 🎉','ok');checkBackend();showView('dashboard');
  }catch(e){if(e.code==='BACKEND_OFFLINE'){authMsg('❌ '+e.message,'err');hideLoginHelp()}else{authMsg('❌ Login failed: Email or password is incorrect. Shayad ye email register nahi hai. Neeche do button hain — Demo login, ya isi email se account banao.','err');showLoginHelp(email)}checkBackend()}
  finally{btn.disabled=false;btn.textContent='✅ Login →'}}
@@ -1307,7 +1315,7 @@ async function doSignup(){const name=$('su-name').value.trim(),email=$('su-email
  if($('su-pass').value!==$('su-pass2').value){authMsg('❌ Both passwords do not match. Please type again.','err');return}
  const btn=$('signupBtn');btn.disabled=true;btn.textContent='⏳ Creating your account…';
  try{const j=await api('/api/auth/register',{method:'POST',body:JSON.stringify({name,email,password:$('su-pass').value})});
-  token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
+  token=j.token;storeSet('tg_token',token);await loadProfile();
   hideLoginHelp();authMsg('✅ Account created! Welcome, '+j.user.name+' 🎉','ok');showView('dashboard');
  }catch(e){authMsg('❌ Could not create account: '+e.message,'err')}
  finally{btn.disabled=false;btn.textContent='✅ Create account →'}}
@@ -1327,7 +1335,7 @@ async function doReset(){if(!$('fp-token').value.trim()||!$('fp-newpass').value)
  try{const j=await api('/api/auth/reset-password',{method:'POST',body:JSON.stringify({token:$('fp-token').value.trim(),newPassword:$('fp-newpass').value})});
   authMsg('✅ '+j.message+' Now login below.','ok');authTab('login');
  }catch(e){authMsg('❌ Could not set password: '+e.message,'err')}}
-function logout(){token=null;localStorage.removeItem('tg_token');location.reload()}
+function logout(){token=null;storeRemove('tg_token');location.reload()}
 
 let thaliMood='comfort',lastThali=null;
 function pickThaliMood(mood,btn){thaliMood=mood;
@@ -1408,7 +1416,7 @@ function renderCart(c){lastCart=c;const cb=$('cartBadge');if(cb)cb.textContent=c
   `<div class="row"><span>${i.qty} × ${esc(i.name)}</span><span>${inr(i.lineTotalPaise)}</span></div>`).join('')
   +`<div class="row total"><span>Subtotal</span><span>${inr(c.subtotalPaise)}</span></div>`;}
 const STAGE_ICON={placed:'🧾',accepted:'✅',preparing:'👨‍🍳',on_the_way:'🛵',out_for_delivery:'🛵',delivered:'🎉',cancelled:'✖'};
-function renderTrack(t){if(!t)return;lastOrderId=t.orderId;localStorage.setItem('tg_order',t.orderId);
+function renderTrack(t){if(!t)return;lastOrderId=t.orderId;storeSet('tg_order',t.orderId);
  const live=!['delivered','cancelled'].includes(t.status);
  $('track').innerHTML=`<div class="track-head"><span><b>${STAGE_ICON[t.status]||'📍'} ${esc(t.statusLabel)}</b><br><span class="small">${esc(t.orderId)} · ${esc(t.restaurantName)} · ${inr(t.totalPaise)}</span></span><span class="eta-big">🛵 ~${t.etaMins} min</span></div>
  <div class="mut small">${live?'🔄 Live tracking — har 5 second me auto update hota hai.':'Order pura ho gaya.'}${t.nextStageInSecs!=null&&live?' Agla stage lagbhag '+t.nextStageInSecs+' second me.':''}</div>
@@ -1533,7 +1541,7 @@ async function addAddress(){if(!$('addr-line').value.trim()){toast('❌ Please e
 async function defaultAddress(id){try{await api('/api/addresses/'+id+'/default',{method:'POST',body:'{}'});loadAddresses();loadProfile();toast('✅ Delivery address updated.','ok')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function delAddress(id){if(!confirm('Delete this address?'))return;
  try{await api('/api/addresses/'+id,{method:'DELETE'});loadAddresses();toast('✅ Address deleted.','ok');add('msg bot','Address deleted.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
-/* ===== Order + transaction history (v2026-12-26.24): saaf card, filter, search ===== */
+/* ===== Order + transaction history (v2026-12-26.25): saaf card, filter, search ===== */
 let historyOrders=[],historyTxns=[],txnMeta=null,orderFilter='all',txnFilter='all',historyQuery='',txnQuery='',historyShowAll=false,txnShowAll=false;
 function fmtIST(s){if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(!m)return esc(String(s).slice(0,16));
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -1645,7 +1653,7 @@ async function cancelOrder(orderId){if(!confirm('Cancel this order? The status w
 async function deleteOrder(orderId){if(!confirm('Delete this order from your history?'))return;
  try{await ensureToken();await api('/api/orders/'+encodeURIComponent(orderId),{method:'DELETE'});
  toast('✅ Removed from order history.','ok');add('msg bot','Removed from order history. Payment record transaction history me bacha hai.');loadHistory();loadTransactions();
- if(lastOrderId===orderId){clearInterval(trackTimer);lastOrderId=null;localStorage.removeItem('tg_order');
+ if(lastOrderId===orderId){clearInterval(trackTimer);lastOrderId=null;storeRemove('tg_order');
   $('track').innerHTML='<p class="empty">No active order yet.</p>'}
  }catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 function deleteStatus(text,kind='info'){const el=$('deleteAccountStatus');if(!el)return;el.textContent=text;el.className='delete-status show '+kind}
@@ -1677,7 +1685,7 @@ async function deleteAccount(){
   const r=await api('/api/account',{method:'DELETE',body:JSON.stringify({
    confirmation:'DELETE',password:$('delete-account-password').value})});
   token=null;user=null;lastOrderId=null;lastCart=null;
-  localStorage.removeItem('tg_token');localStorage.removeItem('tg_order');
+  storeRemove('tg_token');storeRemove('tg_order');
   $('delete-account-password').value='';$('delete-account-confirm').value='';
   deleteStatus('✅ '+(r.message||'Account deleted.'),'ok');
   toast('✅ Account deleted. Login page khul gaya hai.','ok');
@@ -1921,5 +1929,5 @@ setTimeout(hideSplash,1800);
 showView('login');
 syncPayMethods();updatePayBtn();loadProfile().catch(()=>{}).then(async()=>{showView(user&&(user.email||user.phoneVerified)?'dashboard':'login');add('msg bot','Hello! I am Twiggy Genie 🧞 Say "I want biryani", "pure veg chinese" or "pizza in Hazratganj" — I will search, show the menu, build your cart and order only after your confirmation. Hinglish works too, try "biryani chahiye". After login, "my usual" works as well.');
  try{renderCart(await api('/api/cart'))}catch(e){renderCart(null)} loadOffers();loadStats();loadAddresses();loadHistory(); if(groupParam)joinGroup();
- if(lastOrderId){try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){localStorage.removeItem('tg_order');lastOrderId=null}}});
+ if(lastOrderId){try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){storeRemove('tg_order');lastOrderId=null}}});
 </script></body></html>
