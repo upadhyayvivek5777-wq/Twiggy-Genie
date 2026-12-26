@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.22` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.23` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -31,7 +31,7 @@ npm run dev
 
 Open http://127.0.0.1:5173
 
-Windows shortcut: double-click `START-Twiggy.bat`. It checks Node 18+, installs missing packages, starts backend first, waits for Version 2026-12-26.22 health, then starts frontend and opens the browser. Keep both black windows open. If a port is busy, it stops with a clear Hindi message instead of opening the wrong page.
+Windows shortcut: double-click `START-Twiggy.bat`. It checks Node 18+, installs missing packages, starts backend first, waits for Version 2026-12-26.23 health, then starts frontend and opens the browser. Keep both black windows open. If a port is busy, it stops with a clear Hindi message instead of opening the wrong page.
 
 Demo login: `demo@twiggy.in` / `demo1234`
 Demo mobile OTP number: `9876543210` (demo code shows on screen, no real SMS)
@@ -66,7 +66,7 @@ Genie answers instantly, in English or Hinglish:
 - **🫙 Genie Wish Jar** — one wish, three safe choices.
 - **🍱 Smart Meal Planner** — full meal inside your budget.
 - Search, menu, cart, coupon, group order and reorder.
-- Order history, transaction history and cancel order — saved, restart ke baad bhi bacha rahe.
+- Order history, transaction history and cancel order — saaf card, status pill, IST date, items, filter/search, summary; saved, restart ke baad bhi bacha rahe. COD cancel par refund ka jhooth nahi (paisa kata hi nahi), order delete ke baad bhi payment record restaurant ke saath bacha rehta hai.
 - Voice and Hinglish chat.
 - **Har page background image** — splash, login, home, search, chat, cart, payment, tracking, admin aur profile par alag khana image. Image app ke andar hai, internet nahi chahiye, halka overlay hai isliye text saaf padhta hai.
 - **3D UI** — dish and restaurant cards tilt with depth, Mood Thali plate looks raised, buttons press in 3D. Phone par halka hai, reduced-motion setting ka respect karta hai.
@@ -109,7 +109,7 @@ Ye ek-ek karke check karta hai aur saaf PASS/FAIL report deta hai:
 Sab pass ho to `✅ SAB PASS — GitHub push kar sakte ho` ayega.
 Kuch fail ho to `❌` ke saath naam ayega — pehle theek karo, push mat karo.
 
-Current: **57/57 tests pass, 78/78 evals pass.**
+Current: **59/59 tests pass, 78/78 evals pass.**
 Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-74).
 
 ## 2-minute demo flow
@@ -129,7 +129,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-74).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 57/57 pass |
+| Automated tests | 59/59 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 

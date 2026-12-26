@@ -192,7 +192,7 @@ function handleMessage(u,raw){
     if(!mine){say('You have no placed or accepted order to cancel. Delivered or already-cancelled orders cannot be cancelled again.');return events}
     const r=toolSafe(events,u,'cancel_order',{orderId:mine.id});
     if(r.ok){events.push({type:'tracking',tracking:C.trackOrder(u,mine.id)});
-      say(`Order ${mine.id} is CANCELLED.`+(mine.payment?' Your DEMO payment is marked refunded in transaction history. No real money was charged.':''));}
+      say(`Order ${mine.id} is CANCELLED.`+(mine.payment?(mine.payment.method==='cod'?' Cash on Delivery (DEMO) tha, koi paisa kata nahi tha.':' Your DEMO payment is marked refunded in transaction history. No real money was charged.'):''));}
     else say(r.error.message);
     return events;
   }

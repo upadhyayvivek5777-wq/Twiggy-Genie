@@ -719,6 +719,39 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 .next-row{margin-top:14px}
 @media(max-width:640px){main{padding:16px 12px 24px}.card{padding:16px}
  body::before{background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,250,243,.80)),var(--page-bg)}}
+
+/* ===== Order + transaction history saaf UI (v2026-12-26.23) ===== */
+.hist-tools{display:grid;gap:10px;margin:12px 0}
+.hist-search{min-height:46px}
+.hist-filters{display:flex;flex-wrap:wrap;gap:8px}
+.hist-filter{min-height:40px;padding:8px 15px;border-radius:999px;background:#fff;color:#24508f;border:2px solid #bcd8ff;box-shadow:none;font-size:14px;font-weight:800}
+.hist-filter[aria-pressed="true"]{background:linear-gradient(145deg,#35a7ff,#0b6bff);color:#fff;border-color:transparent}
+.hist-summary{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.hist-sum{background:#eef6ff;border:1px solid #bcd8ff;color:#0848b8;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:800}
+.hist-list{display:grid;gap:12px;margin-top:12px}
+.hist-card{border:1.5px solid #d3e6ff;border-radius:18px;padding:15px 16px;background:linear-gradient(180deg,#ffffff,#fbfdff);box-shadow:0 8px 22px rgba(8,72,184,.07)}
+.hist-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hist-title{font-weight:900;font-size:17px;line-height:1.3}
+.hist-sub{color:#5b6b82;font-size:13px;font-weight:650;margin-top:3px}
+.hist-amount{font-weight:950;font-size:19px;color:#0848b8;white-space:nowrap;text-align:right}
+.hist-amount small{display:block;font-size:11px;color:#5b6b82;font-weight:800}
+.hist-items{margin:10px 0 0;font-size:14.5px;line-height:1.5}
+.hist-pay{margin:8px 0 0;color:#33506f;font-size:13.5px;font-weight:700}
+.status-pill{display:inline-block;border-radius:999px;padding:3px 11px;font-size:12px;font-weight:900;letter-spacing:.02em;vertical-align:2px;margin-left:6px}
+.st-active{background:#e1efff;color:#0848b8}.st-delivered{background:#dcf7e8;color:#126b36}
+.st-cancelled{background:#ffecec;color:#9c1c1c}.st-paid{background:#dcf7e8;color:#126b36}
+.st-pending{background:#fff3e0;color:#8a5200}.st-refunded{background:#f3e8ff;color:#6b21a8}
+.st-cod{background:#e6f7ff;color:#005f86}
+.hist-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:13px}
+.hist-actions button{flex:1 1 118px;min-height:44px;font-size:14.5px}
+.hist-empty{text-align:center;padding:26px 16px;border:2px dashed #bcd8ff;border-radius:18px;background:#f8fcff}
+.hist-empty .big{display:block;font-size:42px;margin-bottom:6px}
+.hist-empty p{margin:0 0 14px;color:#5b6b82;font-weight:650}
+.hist-loading{padding:20px;text-align:center;color:#0848b8;font-weight:850}
+.hist-more{margin-top:12px;width:100%}
+@media(max-width:640px){.hist-card{padding:14px}.hist-title{font-size:16px}.hist-amount{font-size:17px}
+ .hist-actions button{flex-basis:calc(50% - 4px)}.hist-filter{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.hist-card{transition:none}}
 </style></head><body data-view="login">
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
@@ -994,10 +1027,24 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
   <div id="track"><p class="empty">No active order yet.</p></div>
   <div class="ai-strip" data-ai-page="tracking"><b>🧞 Genie AI here</b><span>Ask Genie where your order is.</span></div>
   <div class="actions"><button type="button" id="aiTrackBtn" onclick="askGenieTracking()">🧞 Ask Genie: where is my order?</button></div></section><section class="card" aria-labelledby="history-title"><h2 id="history-title">🧾 Order history</h2>
-  <div id="history"><p class="empty">No orders yet.</p></div>
-  <p class="mut small">Tap <b>Cancel order</b> on a placed or accepted order to cancel it. Cancelled orders show status CANCELLED and cannot be cancelled again.</p></section>
+  <p class="help">Tumhare saare order — status, khana, bill aur payment ek saaf card me.</p>
+  <div id="historySummary" class="hist-summary" aria-live="polite"></div>
+  <div class="hist-tools">
+   <label class="hidden" for="historySearch">Search order history</label>
+   <input id="historySearch" class="hist-search" type="search" placeholder="🔎 Restaurant, dish ya order id khojo" oninput="setHistoryQuery(this.value)">
+   <div class="hist-filters" role="group" aria-label="Order history filter">
+    <button type="button" class="hist-filter" data-order-filter="all" aria-pressed="true" onclick="setOrderFilter('all')">Sab order</button>
+    <button type="button" class="hist-filter" data-order-filter="active" aria-pressed="false" onclick="setOrderFilter('active')">🛵 Chal raha hai</button>
+    <button type="button" class="hist-filter" data-order-filter="delivered" aria-pressed="false" onclick="setOrderFilter('delivered')">🎉 Delivered</button>
+    <button type="button" class="hist-filter" data-order-filter="cancelled" aria-pressed="false" onclick="setOrderFilter('cancelled')">✖ Cancelled</button>
+   </div>
+  </div>
+  <div id="history" aria-live="polite" aria-busy="false"><p class="empty">No orders yet.</p></div>
+  <p class="mut small">Placed ya accepted order par <b>Cancel order</b> chalega. Cancelled order dobara cancel nahi hoga.</p></section>
   <section class="card" aria-labelledby="txn-track-title"><h2 id="txn-track-title">💳 Transaction history <span class="demo-badge">DEMO</span></h2>
-  <div id="txnHistoryTrack"><p class="empty">No transactions yet.</p></div></section></div><aside><section class="card" aria-labelledby="address-title"><h2 id="address-title">🏠 Delivery Address</h2><p class="help">Your saved addresses will appear here.</p><div id="addresses"></div>
+  <p class="help">DEMO transaction — no real money was charged. Latest payment yahan, poori list Profile me.</p>
+  <div id="txnHistoryTrack" aria-live="polite" aria-busy="false"><p class="empty">No transactions yet.</p></div>
+  <div class="next-row"><button type="button" class="ghost" onclick="showView('profile')">💳 Poori transaction history dekho</button></div></section></div><aside><section class="card" aria-labelledby="address-title"><h2 id="address-title">🏠 Delivery Address</h2><p class="help">Your saved addresses will appear here.</p><div id="addresses"></div>
   <label for="addr-label">Label</label><input id="addr-label" placeholder="Home / Office">
   <label for="addr-line">Address</label><input id="addr-line" placeholder="House, street, area" autocomplete="street-address">
   <label for="addr-city">City</label><input id="addr-city" placeholder="Lucknow" autocomplete="address-level2">
@@ -1030,8 +1077,19 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
  <button type="button" class="ghost" onclick="showView('search')">🔎 Next: Search →</button></div>
  <div id="aiProfileBox" aria-live="polite"></div>
 </section><section class="card" aria-labelledby="txn-title"><h2 id="txn-title">💳 Transaction history <span class="demo-badge">DEMO</span></h2>
- <p class="help">Demo payments saved here. No real money.</p>
- <div id="txnHistory"><p class="empty">No transactions yet. Place an order and pay (DEMO) to see it here.</p></div>
+ <p class="help">DEMO transaction — no real money was charged. Har payment apne order se juda hai.</p>
+ <div id="txnSummary" class="hist-summary" aria-live="polite"></div>
+ <div class="hist-tools">
+  <label class="hidden" for="txnSearch">Search transaction history</label>
+  <input id="txnSearch" class="hist-search" type="search" placeholder="🔎 Restaurant, order id ya method khojo" oninput="setTxnQuery(this.value)">
+  <div class="hist-filters" role="group" aria-label="Transaction history filter">
+   <button type="button" class="hist-filter" data-txn-filter="all" aria-pressed="true" onclick="setTxnFilter('all')">Sab payment</button>
+   <button type="button" class="hist-filter" data-txn-filter="paid" aria-pressed="false" onclick="setTxnFilter('paid')">✅ Paid (DEMO)</button>
+   <button type="button" class="hist-filter" data-txn-filter="pending" aria-pressed="false" onclick="setTxnFilter('pending')">⏳ Pending / COD</button>
+   <button type="button" class="hist-filter" data-txn-filter="refunded" aria-pressed="false" onclick="setTxnFilter('refunded')">↩ Refunded / Cancelled</button>
+  </div>
+ </div>
+ <div id="txnHistory" aria-live="polite" aria-busy="false"><p class="empty">No transactions yet. Place an order and pay (DEMO) to see it here.</p></div>
  <div class="next-row"><button type="button" class="ghost" onclick="loadTransactions()">🔄 Refresh transactions</button>
  <button type="button" class="ghost" onclick="showView('tracking')">🧾 My orders &amp; tracking</button></div>
 </section><section class="card danger-zone" aria-labelledby="delete-title">
@@ -1082,7 +1140,7 @@ window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.mes
 /* Sharp feedback: har button dabte hi turant pressed dikhe */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('pressed')},true);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.remove('pressed')},true));
-let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.22): backend band par request loop nahi */
+let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.23): backend band par request loop nahi */
 function setBackendOnline(online,version){
  const was=backendOnline;backendOnline=online;
  const banner=$('connectionBanner');if(banner)banner.classList.toggle('show',!online);
@@ -1465,27 +1523,89 @@ async function addAddress(){if(!$('addr-line').value.trim()){toast('❌ Please e
 async function defaultAddress(id){try{await api('/api/addresses/'+id+'/default',{method:'POST',body:'{}'});loadAddresses();loadProfile();toast('✅ Delivery address updated.','ok')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function delAddress(id){if(!confirm('Delete this address?'))return;
  try{await api('/api/addresses/'+id,{method:'DELETE'});loadAddresses();toast('✅ Address deleted.','ok');add('msg bot','Address deleted.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
-async function loadTransactions(){try{await ensureToken();const j=await api('/api/transactions');
- const html=j.transactions.length?j.transactions.map(t=>'<div class="row"><span><b>'+esc(t.id)+'</b> · '+esc(t.provider)
-  +'<br><span class="mut">'+esc(t.method)+' · '+esc(t.status)+(t.orderId?' · order '+esc(t.orderId):'')
-  +(t.restaurantName?' · '+esc(t.restaurantName):'')+'<br>'+esc(String(t.createdAt||'').replace('T',' ').slice(0,19))+' IST'
-  +(t.refundedAt?' · refunded '+esc(String(t.refundedAt).replace('T',' ').slice(0,19))+' IST':'')
-  +'<br>DEMO transaction — no real money was charged.</span></span><span><b>'+inr(t.amountPaise)+'</b></span></div>').join('')
-  +'<p class="mut small">Total paid (DEMO, refunded excluded): <b>'+inr(j.totalPaidPaise)+'</b> · '+j.count+' transaction(s) saved</p>'
-  :'<p class="empty">No transactions yet. Place an order and pay (DEMO) to see it here.</p>';
- const a=$('txnHistory');if(a)a.innerHTML=html;const b=$('txnHistoryTrack');if(b)b.innerHTML=html;
- }catch(e){const h=retryBox('Transaction history load nahi hui. '+e.message,'loadTransactions');
-  const a=$('txnHistory');if(a)a.innerHTML=h;const b=$('txnHistoryTrack');if(b)b.innerHTML=h}}
-async function loadHistory(){try{const j=await api('/api/orders');
- $('history').innerHTML=j.orders.length?j.orders.slice(0,6).map(o=>'<div class="row"><span><b>'+esc(o.id)+'</b> '+esc(o.restaurantName)
- +'<br><span class="mut">'+esc(o.statusCode||o.statusLabel)+' · '+esc(String(o.placedAt||'').replace('T',' ').slice(0,16))+' IST'
- +(o.payment?'<br>💳 '+esc(o.payment.provider)+' · '+esc(o.payment.method)+' · '+esc(o.payment.status)+' · '+esc(o.payment.id):'')
- +(o.scheduledFor?' · scheduled '+esc(o.scheduledFor.slice(0,16).replace('T',' ')):'')+'</span></span><span>'+inr(o.totalPaise)
- +'<span class="row-actions"><button type="button" class="ghost compact" onclick="printReceipt(\''+o.id+'\')">🖨 Print</button>'
- +'<button type="button" class="ghost compact" onclick="reorderId(\''+o.id+'\')">Reorder</button>'
- +(['placed','accepted'].includes(o.status)?'<button type="button" class="danger compact" onclick="cancelOrder(\''+o.id+'\')">✖ Cancel order</button>':'')
- +(['delivered','cancelled'].includes(o.status)?'<button type="button" class="danger compact" onclick="deleteOrder(\''+o.id+'\')">Delete</button>':'')
- +'</span></span></div>').join(''):'<span class="mut">No orders yet.</span>'}catch(e){$('history').innerHTML=retryBox('Order history load nahi hui. '+e.message,'loadHistory')}}
+/* ===== Order + transaction history (v2026-12-26.23): saaf card, filter, search ===== */
+let historyOrders=[],historyTxns=[],txnMeta=null,orderFilter='all',txnFilter='all',historyQuery='',txnQuery='',historyShowAll=false,txnShowAll=false;
+function fmtIST(s){if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(!m)return esc(String(s).slice(0,16));
+ const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+ let h=+m[4];const ap=h>=12?'PM':'AM';h=h%12||12;
+ return (+m[3])+' '+months[+m[2]-1]+' '+m[1]+', '+h+':'+m[5]+' '+ap+' IST'}
+function orderStatusPill(o){const map={placed:['st-active','🧾 Placed'],accepted:['st-active','✅ Accepted'],preparing:['st-active','👨‍🍳 Preparing'],on_the_way:['st-active','🛵 On the way'],delivered:['st-delivered','🎉 Delivered'],cancelled:['st-cancelled','✖ Cancelled']};
+ const x=map[o.status]||['st-active',esc(o.statusLabel||o.status)];return '<span class="status-pill '+x[0]+'">'+x[1]+'</span>'}
+function payStatusInfo(pay){if(!pay)return null;const map={demo_paid:['st-paid','✅ Paid (DEMO)'],demo_pending:['st-pending','⏳ Payment pending (DEMO)'],demo_cod:['st-cod','💵 Cash on Delivery (DEMO)'],demo_refunded:['st-refunded','↩ Refunded (DEMO)'],demo_cancelled:['st-cancelled','✖ Cancelled — paisa kata nahi']};
+ return map[pay.status]||['st-pending',esc(pay.status)]}
+function payMethodLabel(m){return {paytm:'Paytm',upi:'UPI',card:'Card',cod:'Cash on Delivery'}[m]||esc(m||'Payment')}
+function itemsLine(items){if(!items||!items.length)return '';const shown=items.slice(0,3).map(i=>i.qty+' × '+esc(i.name)).join(' · ');
+ return shown+(items.length>3?' · +'+(items.length-3)+' aur item':'')}
+function histEmpty(icon,text,btn){return '<div class="hist-empty"><span class="big" aria-hidden="true">'+icon+'</span><p>'+text+'</p>'+(btn||'')+'</div>'}
+function setOrderFilter(f){orderFilter=f;historyShowAll=false;document.querySelectorAll('[data-order-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.orderFilter===f)));renderHistory()}
+function setTxnFilter(f){txnFilter=f;txnShowAll=false;document.querySelectorAll('[data-txn-filter]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.txnFilter===f)));renderTransactions()}
+function setHistoryQuery(q){historyQuery=String(q||'').trim().toLowerCase();historyShowAll=false;renderHistory()}
+function setTxnQuery(q){txnQuery=String(q||'').trim().toLowerCase();txnShowAll=false;renderTransactions()}
+function orderCard(o){const active=!['delivered','cancelled'].includes(o.status);const pay=payStatusInfo(o.payment);
+ return '<article class="hist-card" aria-label="Order '+esc(o.id)+' '+esc(o.restaurantName)+'">'
+ +'<div class="hist-top"><div><div class="hist-title">'+esc(o.restaurantName)+orderStatusPill(o)+'</div>'
+ +'<div class="hist-sub">'+esc(o.id)+' · '+fmtIST(o.placedAt)+(o.scheduledFor?' · 📅 Scheduled '+fmtIST(o.scheduledFor):'')+'</div></div>'
+ +'<div class="hist-amount">'+inr(o.totalPaise)+'<small>total bill</small></div></div>'
+ +(itemsLine(o.items)?'<p class="hist-items">🍽️ '+itemsLine(o.items)+'</p>':'')
+ +(o.payment?'<p class="hist-pay">💳 '+payMethodLabel(o.payment.method)+' <span class="status-pill '+pay[0]+'">'+pay[1]+'</span></p>':'<p class="hist-pay">💳 Payment record nahi hai</p>')
+ +'<div class="hist-actions">'
+ +(active?'<button type="button" onclick="trackOrderById(\''+o.id+'\')" aria-label="Track order '+esc(o.id)+'">📍 Track order</button>':'')
+ +'<button type="button" class="ghost" onclick="reorderId(\''+o.id+'\')" aria-label="Reorder '+esc(o.id)+'">🔁 Reorder</button>'
+ +'<button type="button" class="ghost" onclick="printReceipt(\''+o.id+'\')" aria-label="Print receipt '+esc(o.id)+'">🖨 Receipt</button>'
+ +(['placed','accepted'].includes(o.status)?'<button type="button" class="danger" onclick="cancelOrder(\''+o.id+'\')" aria-label="Cancel order '+esc(o.id)+'">✖ Cancel order</button>':'')
+ +(['delivered','cancelled'].includes(o.status)?'<button type="button" class="danger" onclick="deleteOrder(\''+o.id+'\')" aria-label="Delete order '+esc(o.id)+' from history">🗑 Delete</button>':'')
+ +'</div></article>'}
+function renderHistory(){const box=$('history');if(!box)return;
+ const active=historyOrders.filter(o=>!['delivered','cancelled'].includes(o.status)).length;
+ const delivered=historyOrders.filter(o=>o.status==='delivered').length;
+ const cancelled=historyOrders.filter(o=>o.status==='cancelled').length;
+ const sum=$('historySummary');if(sum)sum.innerHTML=historyOrders.length?'<span class="hist-sum">🧾 '+historyOrders.length+' order</span><span class="hist-sum">🛵 '+active+' chal raha hai</span><span class="hist-sum">🎉 '+delivered+' delivered</span>'+(cancelled?'<span class="hist-sum">✖ '+cancelled+' cancelled</span>':''):'';
+ if(!historyOrders.length){box.innerHTML=histEmpty('🧾','Abhi koi order nahi hai. Pehla khana order karo, history yahan dikhegi.','<button type="button" onclick="showView(\'search\')">🔎 Khana khojo</button>');return}
+ let list=historyOrders.filter(o=>orderFilter==='all'||(orderFilter==='active'?!['delivered','cancelled'].includes(o.status):o.status===orderFilter));
+ if(historyQuery)list=list.filter(o=>(o.id+' '+o.restaurantName+' '+(o.items||[]).map(i=>i.name).join(' ')).toLowerCase().includes(historyQuery));
+ if(!list.length){box.innerHTML=histEmpty('🔎','Is filter/search me koi order nahi mila.','<button type="button" class="ghost" onclick="setOrderFilter(\'all\');var s=document.getElementById(\'historySearch\');if(s)s.value=\'\';setHistoryQuery(\'\')">Sab order dikhao</button>');return}
+ const shown=historyShowAll?list:list.slice(0,6);
+ box.innerHTML='<div class="hist-list">'+shown.map(orderCard).join('')+'</div>'
+  +(list.length>shown.length?'<button type="button" class="ghost hist-more" onclick="historyShowAll=true;renderHistory()">Aur '+(list.length-shown.length)+' order dikhao</button>':'')}
+async function loadHistory(){const box=$('history');if(box){box.setAttribute('aria-busy','true');if(!historyOrders.length)box.innerHTML='<div class="hist-loading" role="status">⏳ Order history load ho rahi hai…</div>'}
+ try{await ensureToken();const j=await api('/api/orders');historyOrders=j.orders||[];renderHistory()}
+ catch(e){if(box)box.innerHTML=retryBox('Order history load nahi hui. '+e.message,'loadHistory')}
+ finally{if(box)box.setAttribute('aria-busy','false')}}
+async function trackOrderById(orderId){try{await ensureToken();renderTrack(await api('/api/orders/'+encodeURIComponent(orderId)+'/track'));showView('tracking');window.scrollTo({top:0,behavior:'smooth'})}catch(e){toast('❌ '+e.message,'err')}}
+function txnCard(t){const pay=payStatusInfo(t);
+ return '<article class="hist-card" aria-label="Transaction '+esc(t.id)+'">'
+ +'<div class="hist-top"><div><div class="hist-title">'+(t.restaurantName?esc(t.restaurantName):'Payment')+'<span class="status-pill '+pay[0]+'">'+pay[1]+'</span></div>'
+ +'<div class="hist-sub">'+fmtIST(t.createdAt)+' · '+esc(t.id)+'</div></div>'
+ +'<div class="hist-amount">'+inr(t.amountPaise)+'<small>DEMO amount</small></div></div>'
+ +(itemsLine(t.items)?'<p class="hist-items">🍽️ '+itemsLine(t.items)+'</p>':'')
+ +'<p class="hist-pay">💳 '+payMethodLabel(t.method)+' (DEMO)'
+ +(t.orderId?' · Order '+esc(t.orderId)+(t.orderDeleted?' · <span class="mut">order history se delete ho gaya, payment record bacha hai</span>':''):' · ⏳ Order abhi place nahi hua — bill par payment pending hai')
+ +(t.refundedAt?'<br>↩ Refund (DEMO) '+fmtIST(t.refundedAt)+' — no real money was charged.':'')
+ +(t.cancelledAt?'<br>✖ Cancelled '+fmtIST(t.cancelledAt)+' — COD tha, koi paisa kata nahi tha.':'')
+ +'</p>'
+ +(t.orderId&&!t.orderDeleted?'<div class="hist-actions"><button type="button" class="ghost" onclick="trackOrderById(\''+t.orderId+'\')" aria-label="View order '+esc(t.orderId)+'">🧾 Order dekho</button></div>':'')
+ +'</article>'}
+function renderTransactions(){const full=$('txnHistory'),compact=$('txnHistoryTrack');
+ const meta=txnMeta||{totalPaidPaise:0,count:historyTxns.length,paidCount:0,refundedCount:0,totalRefundedPaise:0};
+ const sum=$('txnSummary');if(sum)sum.innerHTML=historyTxns.length?'<span class="hist-sum">💳 '+meta.count+' payment</span><span class="hist-sum">✅ Paid (DEMO) '+inr(meta.totalPaidPaise)+'</span>'+(meta.refundedCount?'<span class="hist-sum">↩ Refunded (DEMO) '+inr(meta.totalRefundedPaise)+'</span>':''):'';
+ if(compact)compact.innerHTML=historyTxns.length?'<div class="hist-list">'+historyTxns.slice(0,3).map(txnCard).join('')+'</div>'
+  +(historyTxns.length>3?'<p class="mut small">Aur '+(historyTxns.length-3)+' payment Profile me hain.</p>':'')
+  :histEmpty('💳','Abhi koi transaction nahi hai. Order karke DEMO payment karo, yahan dikhega.','<button type="button" onclick="showView(\'search\')">🔎 Khana khojo</button>');
+ if(!full)return;
+ if(!historyTxns.length){full.innerHTML=histEmpty('💳','No transactions yet. Place an order and pay (DEMO) to see it here.','<button type="button" onclick="showView(\'search\')">🔎 Khana khojo</button>');return}
+ let list=historyTxns.filter(t=>txnFilter==='all'||(txnFilter==='paid'?t.status==='demo_paid':txnFilter==='pending'?['demo_pending','demo_cod'].includes(t.status):['demo_refunded','demo_cancelled'].includes(t.status)));
+ if(txnQuery)list=list.filter(t=>(t.id+' '+(t.orderId||'')+' '+(t.restaurantName||'')+' '+t.method+' '+(t.items||[]).map(i=>i.name).join(' ')).toLowerCase().includes(txnQuery));
+ if(!list.length){full.innerHTML=histEmpty('🔎','Is filter/search me koi payment nahi mila.','<button type="button" class="ghost" onclick="setTxnFilter(\'all\');var s=document.getElementById(\'txnSearch\');if(s)s.value=\'\';setTxnQuery(\'\')">Sab payment dikhao</button>');return}
+ const shown=txnShowAll?list:list.slice(0,8);
+ full.innerHTML='<div class="hist-list">'+shown.map(txnCard).join('')+'</div>'
+  +(list.length>shown.length?'<button type="button" class="ghost hist-more" onclick="txnShowAll=true;renderTransactions()">Aur '+(list.length-shown.length)+' payment dikhao</button>':'')
+  +'<p class="mut small">Total paid (DEMO, refunded excluded): <b>'+inr(meta.totalPaidPaise)+'</b> · '+meta.count+' transaction(s) saved</p>'}
+async function loadTransactions(){const full=$('txnHistory'),compact=$('txnHistoryTrack');
+ [full,compact].forEach(b=>{if(b){b.setAttribute('aria-busy','true');if(!historyTxns.length)b.innerHTML='<div class="hist-loading" role="status">⏳ Transaction history load ho rahi hai…</div>'}});
+ try{await ensureToken();const j=await api('/api/transactions');historyTxns=j.transactions||[];txnMeta=j;renderTransactions()}
+ catch(e){const h=retryBox('Transaction history load nahi hui. '+e.message,'loadTransactions');
+  if(full)full.innerHTML=h;if(compact)compact.innerHTML=h}
+ finally{[full,compact].forEach(b=>{if(b)b.setAttribute('aria-busy','false')})}}
 async function reorderId(id){try{const r=await api('/api/reorder',{method:'POST',body:JSON.stringify({orderId:id})});
  renderCart(r.cart);toast('✅ Your previous order is in the cart.','ok');showView('cart');add('msg bot','Your previous order is in the cart. Say "Checkout".')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function printReceipt(orderId){try{await ensureToken();
@@ -1514,7 +1634,7 @@ async function cancelOrder(orderId){if(!confirm('Cancel this order? The status w
  }catch(e){toast('❌ '+e.message,'err');add('msg bot','❌ '+e.message);loadHistory();loadTransactions()}}
 async function deleteOrder(orderId){if(!confirm('Delete this order from your history?'))return;
  try{await ensureToken();await api('/api/orders/'+encodeURIComponent(orderId),{method:'DELETE'});
- toast('✅ Removed from order history.','ok');add('msg bot','Removed from order history.');loadHistory();
+ toast('✅ Removed from order history.','ok');add('msg bot','Removed from order history. Payment record transaction history me bacha hai.');loadHistory();loadTransactions();
  if(lastOrderId===orderId){clearInterval(trackTimer);lastOrderId=null;localStorage.removeItem('tg_order');
   $('track').innerHTML='<p class="empty">No active order yet.</p>'}
  }catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}

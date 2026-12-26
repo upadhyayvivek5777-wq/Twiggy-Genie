@@ -862,7 +862,7 @@ function previewOrder(u,opts={}){
       totalPaise,thresholdPaise:200000});
   // Confirmation id is generated and checked in code, never by the model.
   const confirmation_id='conf_'+crypto.randomBytes(12).toString('hex');
-  confirmations.set(confirmation_id,{userId:u.id,cartHash:cartHash(cart),totalPaise,scheduledFor,addressId:addr?addr.id:null,couponCode:cart.couponCode,discountPaise,
+  confirmations.set(confirmation_id,{userId:u.id,cartHash:cartHash(cart),totalPaise,scheduledFor,addressId:addr?addr.id:null,couponCode:cart.couponCode,discountPaise,restaurantName:r.name,items:cart.items.map(i=>({name:i.name,qty:i.qty})),
     budgetWarned:false,highValueWarned:false,expiresAt:Date.now()+10*60*1000});
   const bill={items:cart.items,subtotalPaise:cart.subtotalPaise,discountPaise,couponCode:couponStale?null:cart.couponCode,deliveryFeePaise,
     taxesPaise,totalPaise,currency:'INR'};
@@ -923,12 +923,12 @@ function placeOrder(u,args={}){
       confirmationId:confirmation_id,method:'cod',
       provider:'Cash on Delivery (DEMO) — ordered via Genie chat',
       amountPaise:preview.totalPaise,currency:'INR',demo:true,used:false,
-      orderId:null,status:'demo_cod',createdAt:istNow(),
+      orderId:null,status:'demo_cod',createdAt:istNow(),restaurantName:preview.restaurantName,items:preview.items.map(i=>({name:i.name,qty:i.qty})),
       message:'This is a DEMO transaction — no real money was charged.'};
     payments.set(payment.id,payment);
   }
   // Payment tabhi "paid" banta hai jab order asal me ban jaye — usse pehle pending.
-  if(payment)payment.status=payment.method==='cod'?'demo_cod':'demo_paid';
+  if(payment){payment.status=payment.method==='cod'?'demo_cod':'demo_paid';payment.restaurantName=preview.restaurantName;payment.items=preview.items.map(i=>({name:i.name,qty:i.qty}))}
   const o={id:`order_${String(++orderSeq).padStart(4,'0')}`,userId:u.id,
     payment:payment?{id:payment.id,provider:payment.provider,method:payment.method,
       amountPaise:payment.amountPaise,status:payment.status,demo:true,createdAt:payment.createdAt}:null,
@@ -964,28 +964,44 @@ function cancelOrder(u,orderId){
   if(!['placed','accepted'].includes(o.status))
     throw err(422,'CANNOT_CANCEL',`This order is ${o.status} now, so it cannot be cancelled. Only placed or accepted orders can be cancelled.`);
   o.status='cancelled';o.updatedAt=istNow();o.history.push({status:'cancelled',at:o.updatedAt});
-  if(o.payment){ // DEMO transaction history me refund status save rahega
-    o.payment={...o.payment,status:'demo_refunded',refundedAt:o.updatedAt};
-    const p=payments.get(o.payment.id);
-    if(p){p.status='demo_refunded';p.refundedAt=o.updatedAt;}
+  let cancelNote='';
+  if(o.payment){ // DEMO transaction history me sahi status save rahega
+    if(o.payment.method==='cod'){ // COD me paisa kata hi nahi — refund ka jhooth nahi
+      o.payment={...o.payment,status:'demo_cancelled',cancelledAt:o.updatedAt};
+      const p=payments.get(o.payment.id);
+      if(p){p.status='demo_cancelled';p.cancelledAt=o.updatedAt;}
+      cancelNote=' Cash on Delivery (DEMO) tha, koi paisa kata nahi tha.';
+    }else{
+      o.payment={...o.payment,status:'demo_refunded',refundedAt:o.updatedAt};
+      const p=payments.get(o.payment.id);
+      if(p){p.status='demo_refunded';p.refundedAt=o.updatedAt;}
+      cancelNote=' Your DEMO payment is marked refunded in transaction history. No real money was charged.';
+    }
   }
   persist();return{...getOrderStatus(u,orderId),payment:o.payment||null,
-    message:'Order cancelled successfully.'+(o.payment?' Your DEMO payment is marked refunded in transaction history. No real money was charged.':'')};
+    message:'Order cancelled successfully.'+cancelNote};
 }
 // Transaction history: har demo payment save rehta hai — order, method,
 // amount, status aur date/time ke saath. Sirf apni history dikhti hai.
 function listTransactions(u){
   const txns=[...payments.values()].filter(p=>p.userId===u.id)
-    .sort((a,b)=>b.id.localeCompare(a.id))
+    .sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))||b.id.localeCompare(a.id))
     .map(p=>{const o=p.orderId?orders.get(p.orderId):null;return{
-      id:p.id,orderId:p.orderId||null,restaurantName:o?o.restaurantName:null,
-      orderStatus:o?o.status:null,provider:p.provider,method:p.method,
+      id:p.id,orderId:p.orderId||null,
+      restaurantName:(o?o.restaurantName:p.restaurantName)||null,
+      items:(o?o.items.map(i=>({name:i.name,qty:i.qty})):p.items)||[],
+      orderStatus:o?o.status:null,orderDeleted:!!(p.orderId&&!o),
+      provider:p.provider,method:p.method,
       amountPaise:p.amountPaise,currency:p.currency,status:p.status,demo:true,
-      createdAt:p.createdAt,refundedAt:p.refundedAt||null,
+      createdAt:p.createdAt,refundedAt:p.refundedAt||null,cancelledAt:p.cancelledAt||null,
       note:'DEMO transaction — no real money was charged.'};});
+  const sum=st=>txns.filter(t=>t.status===st).reduce((s,t)=>s+t.amountPaise,0);
   return{transactions:txns,count:txns.length,
     // Sirf asal me bane order ki payment paid gini jati hai; pending/COD/refunded nahi.
-    totalPaidPaise:txns.filter(t=>t.status==='demo_paid').reduce((s,t)=>s+t.amountPaise,0)};
+    totalPaidPaise:sum('demo_paid'),totalRefundedPaise:sum('demo_refunded'),
+    paidCount:txns.filter(t=>t.status==='demo_paid').length,
+    pendingCount:txns.filter(t=>t.status==='demo_pending').length,
+    refundedCount:txns.filter(t=>t.status==='demo_refunded').length};
 }
 function listOrders(u){return[...orders.values()].filter(o=>o.userId===u.id).sort((a,b)=>b.id.localeCompare(a.id)).map(orderView)}
 function getOrderDetail(u,orderId){return orderView(getOrder(u,orderId))} // full receipt data
@@ -993,6 +1009,7 @@ function deleteOrder(u,orderId){
   const o=getOrder(u,orderId);
   if(!['delivered','cancelled'].includes(o.status))
     throw err(422,'CANNOT_DELETE_ORDER',`A ${o.status} order cannot be deleted yet. Cancel it first, if cancelling is allowed.`);
+  if(o.payment){const p=payments.get(o.payment.id);if(p){p.restaurantName=p.restaurantName||o.restaurantName;p.items=p.items||o.items.map(i=>({name:i.name,qty:i.qty}));}}
   orders.delete(orderId);persist();
   return{ok:true,deletedOrderId:orderId,message:'Removed from your order history.'};
 }
@@ -1132,11 +1149,11 @@ function payDemo(u,args={}){
   // bane tak status pending rehta hai — paid tabhi jab order place ho jaye.
   const existing=[...payments.values()].find(p=>p.userId===u.id&&!p.used&&p.confirmationId===confirmation_id);
   if(existing){existing.method=method;existing.provider=PAY_METHODS[method];
-    existing.amountPaise=conf.totalPaise;existing.status='demo_pending';persist();return existing}
+    existing.amountPaise=conf.totalPaise;existing.status='demo_pending';existing.restaurantName=conf.restaurantName||existing.restaurantName||null;existing.items=conf.items||existing.items||[];persist();return existing}
   const payment={id:`pay_demo_${String(++paymentSeq).padStart(4,'0')}`,userId:u.id,
     confirmationId:confirmation_id,method,provider:PAY_METHODS[method],
     amountPaise:conf.totalPaise,currency:'INR',demo:true,used:false,orderId:null,
-    status:'demo_pending',createdAt:istNow(),
+    status:'demo_pending',createdAt:istNow(),restaurantName:conf.restaurantName||null,items:conf.items||[],
     message:'This is a DEMO payment — No real money was charged and no real Paytm transaction happened. It completes when your order is placed.'};
   payments.set(payment.id,payment);persist();
   return payment;
