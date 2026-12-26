@@ -504,8 +504,38 @@ h2{font-size:20px}.eyebrow{font-size:11px}
 .chip:hover{background:#e1efff;transform:translateY(-2px)}
 @media(max-width:640px){.dish-card{width:118px}.dish-card .dish-emoji{font-size:46px}.rest-thumb{height:104px;font-size:52px}}
 @media(prefers-reduced-motion:reduce){.stage.current .dot{animation:none}}
+
+/* ===== Sharp app (v2026-12-26.7): fast skeleton, instant search, reconnect ===== */
+button{-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:transform .08s ease,filter .08s ease,box-shadow .12s ease}
+button.pressed{transform:scale(.965)!important;filter:brightness(1.12)}
+button:active:not(:disabled){transform:scale(.975)}
+.dish-emoji,.rest-thumb,.logo,.splash-logo,.cat .circle,.nav-ico{font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;transform:translateZ(0)}
+.skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.skeleton-card{border:2px solid #d3e6ff;border-radius:20px;padding:14px;background:#fff;overflow:hidden}
+.skeleton{border-radius:14px;background:linear-gradient(100deg,#e8f2ff 35%,#ffffff 50%,#e8f2ff 65%);background-size:220% 100%;animation:sharpShimmer 1.05s linear infinite}
+.skeleton-thumb{height:132px}.skeleton-line{height:18px;margin-top:14px}.skeleton-line.short{width:58%}.skeleton-line.mid{width:78%}
+@keyframes sharpShimmer{to{background-position:-220% 0}}
+.connection-banner{display:none;position:sticky;top:0;z-index:90;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:11px 16px;background:linear-gradient(90deg,#8f1d1d,#c62828);color:#fff;font-weight:850;text-align:center;box-shadow:0 10px 26px rgba(143,29,29,.28)}
+.connection-banner.show{display:flex}
+.connection-banner button{min-height:40px;padding:8px 16px;background:#fff;color:#8f1d1d;box-shadow:none}
+.backend-status .retry-btn{margin-left:10px;min-height:38px;padding:7px 14px}
+.error-box{grid-column:1/-1;text-align:center;padding:28px 18px;border:2px dashed #ffb3b3;border-radius:20px;background:#fff5f5;color:#8f1d1d;font-weight:750}
+.error-box button{margin-top:14px}
+.instant-results{display:none;margin-top:10px;border:2px solid #bcd8ff;border-radius:18px;background:#fff;box-shadow:0 18px 40px rgba(8,72,184,.16);overflow:hidden;text-align:left}
+.instant-results.show{display:block}
+.instant-head{padding:10px 14px;background:#eaf4ff;color:#0848b8;font-size:13px;font-weight:900;letter-spacing:.04em}
+.instant-item{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:10px 14px;border-radius:0;background:#fff;color:#10233f;box-shadow:none;text-align:left;border-top:1px solid #e3efff}
+.instant-item:hover{background:#eef6ff;transform:none}
+.instant-item .instant-emoji{font-size:34px;line-height:1}
+.instant-item b{display:block;font-size:16px}.instant-item span{color:#5b6b82;font-size:13px;font-weight:700}
+.instant-item .instant-eta{margin-left:auto;color:#0848b8;font-weight:900;white-space:nowrap}
+.instant-loading{padding:14px;color:#0848b8;font-weight:850}
+.top-search{position:relative}.top-instant{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:80;margin-top:0}
+@media(max-width:640px){.skeleton-grid{grid-template-columns:1fr 1fr;gap:10px}.skeleton-thumb{height:96px}.instant-item{min-height:58px;padding:9px 11px}.instant-item .instant-emoji{font-size:30px}.connection-banner{font-size:14px;padding:10px}.top-instant{max-height:62dvh;overflow:auto}}
+@media(prefers-reduced-motion:reduce){.skeleton{animation:none}button{transition:none}}
 </style></head><body>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
  <div class="splash-logo" aria-hidden="true">🧞</div>
  <h2>Twiggy Genie</h2>
@@ -526,6 +556,7 @@ h2{font-size:20px}.eyebrow{font-size:11px}
   <input id="topSearchInput" placeholder="Search biryani, pizza, restaurants…" autocomplete="off">
   <button type="submit" class="search-go">Search</button></div>
   <button type="button" class="ghost ai-go" onclick="showView('chat')">🧞 Ask AI</button>
+  <div id="topInstantResults" class="instant-results top-instant" aria-live="polite"></div>
  </form>
 </header>
 <nav class="stepper" aria-label="Order steps">
@@ -629,7 +660,7 @@ h2{font-size:20px}.eyebrow{font-size:11px}
 </section>
 <div class="grid-head"><h2>🍽️ Popular near you in <span id="gridCity">Lucknow</span></h2>
 <span class="mut small">Tap a card to open in chat</span></div>
-<div class="rest-grid" id="homeGrid" aria-label="Restaurants near you"><p class="empty">Loading restaurants…</p></div>
+<div class="rest-grid" id="homeGrid" aria-label="Restaurants near you"></div>
 <div class="grid2"><div><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="dashGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
  <p class="help">Order food safely with AI.<br>Login → Search → Cart → Pay (DEMO) → Track.</p>
@@ -698,6 +729,7 @@ h2{font-size:20px}.eyebrow{font-size:11px}
  <form class="composer" id="searchForm"><label class="hidden" for="searchInput">Search food</label>
  <input id="searchInput" placeholder='For example: biryani, pizza, pure veg chinese' autocomplete="off">
  <button>Search →</button></form>
+ <div id="instantResults" class="instant-results" aria-live="polite"></div>
  <div class="chips"><button type="button" class="chip" onclick="quickSearch('biryani restaurants')">🍛 Biryani</button>
  <button type="button" class="chip" onclick="quickSearch('pure veg restaurants')">🥗 Pure Veg</button>
  <button type="button" class="chip" onclick="quickSearch('pizza restaurants')">🍕 Pizza</button>
@@ -849,18 +881,38 @@ function toast(text,kind='info'){const el=$('toast');if(!el)return;el.textConten
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>{el.className=''},4200)}
 window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.message)||'';
  toast('❌ '+(m||'Something went wrong. Please try again.'),'err')});
+
+/* Sharp feedback: har button dabte hi turant pressed dikhe */
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('pressed')},true);
+['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.remove('pressed')},true));
+let backendOnline=null,reconnectTimer=null;
+function setBackendOnline(online,version){
+ const was=backendOnline;backendOnline=online;
+ const banner=$('connectionBanner');if(banner)banner.classList.toggle('show',!online);
+ const el=$('backendStatus');
+ if(el){el.className='backend-status '+(online?'ok':'err');
+  el.innerHTML=online?('✅ Backend is running'+(version?' · Version '+esc(version):'')+' — you can login now.')
+   :'❌ Backend band hai (Backend is not running). Backend folder me <b>npm run dev</b> chalao — app har 5 second me khud check karega.<button type="button" class="retry-btn" onclick="checkBackend(true)">🔄 Retry</button>'}
+ if(online){clearInterval(reconnectTimer);reconnectTimer=null;
+  if(was===false){toast('✅ Backend jud gaya! App phir chal raha hai.','ok');loadHomeGrid();loadOffers()}}
+ else if(!reconnectTimer){reconnectTimer=setInterval(()=>checkBackend(),5000)}}
+async function fetchWithTimeout(path,opts={},ms=8000){
+ const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),ms);
+ try{return await fetch(path,{...opts,signal:ctl.signal})}finally{clearTimeout(timer)}}
+function retryBox(message,fnName){return '<div class="error-box">❌ '+esc(message)+'<br><button type="button" onclick="'+fnName+'()">🔄 Retry — phir try karo</button></div>'}
+function skeletonCards(n=6){return '<div class="skeleton-grid" aria-label="Loading restaurants">'+Array.from({length:n},()=>'<div class="skeleton-card"><div class="skeleton skeleton-thumb"></div><div class="skeleton skeleton-line mid"></div><div class="skeleton skeleton-line short"></div></div>').join('')+'</div>'}
 async function api(path,opts={}){let r;
- try{r=await fetch(path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}})}
- catch(e){throw new Error('The backend is not running. Run npm run dev in the backend terminal, then try again.')}
+ try{r=await fetchWithTimeout(path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})}},opts.timeoutMs||8000)}
+ catch(e){setBackendOnline(false);throw new Error('Backend band hai ya jawab nahi de raha. Backend terminal me npm run dev chalao, app khud phir check karega.')}
+ if(backendOnline===false&&path!=='/api/health')setBackendOnline(true);
  const j=await r.json().catch(()=>({}));
  if(!r.ok){const e=new Error((j.error&&j.error.message)||'Something went wrong. Please try again.');
   e.code=(j.error&&j.error.code)||'';throw e}return j}
 function authMsg(text,kind='info'){const el=$('authMsg');if(!el)return;el.textContent=text;el.className='auth-msg show '+kind}
-async function checkBackend(){const el=$('backendStatus');if(!el)return;
- try{const h=await api('/api/health');
-  el.className='backend-status ok';el.textContent='✅ Backend is running · Version '+h.version+' — you can login now.';
- }catch(e){el.className='backend-status err';
-  el.textContent='❌ Backend is not running. Run npm run dev in the backend folder, then refresh this page.'}}
+async function checkBackend(manual=false){
+ try{const r=await fetchWithTimeout('/api/health',{},4000);if(!r.ok)throw new Error('health');
+  const h=await r.json();setBackendOnline(true,h.version);return true;
+ }catch(e){setBackendOnline(false);if(manual)toast('❌ Backend abhi bhi band hai. npm run dev chalao.','err');return false}}
 checkBackend();
 async function ensureToken(){if(token)return;
  const j=await api('/api/eval/token',{method:'POST',body:JSON.stringify({diet:'nonveg',allergens:[],city:'Lucknow',budget:500})});
@@ -1056,9 +1108,9 @@ function renderTrack(t){if(!t)return;lastOrderId=t.orderId;localStorage.setItem(
    try{renderTrack(await api('/api/orders/'+lastOrderId+'/track'))}catch(e){clearInterval(trackTimer)}},5000);}
 async function send(text){if(busy)return;busy=true;$('sendBtn').disabled=true;try{await ensureToken();add('msg me',text);
  const bubble=add('msg bot','…');let first=true,full='';
- let res;try{res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+ let res;try{res=await fetchWithTimeout('/api/chat',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
   body:JSON.stringify({message:text})})}
- catch(e){throw new Error('The backend is not running. Run npm run dev in the backend terminal, then try again.')}
+ catch(e){setBackendOnline(false);throw new Error('Backend band hai. Backend terminal me npm run dev chalao, app khud phir check karega.')}
  if(!res.ok){const j=await res.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||'Something went wrong. Please try again.')}
  const reader=res.body.getReader(),dec=new TextDecoder();let buf='';
  while(true){const{done,value}=await reader.read();if(done)break;buf+=dec.decode(value,{stream:true});
@@ -1171,7 +1223,7 @@ async function loadTransactions(){try{await ensureToken();const j=await api('/ap
   +'<p class="mut small">Total paid (DEMO, refunded excluded): <b>'+inr(j.totalPaidPaise)+'</b> · '+j.count+' transaction(s) saved</p>'
   :'<p class="empty">No transactions yet. Place an order and pay (DEMO) to see it here.</p>';
  const a=$('txnHistory');if(a)a.innerHTML=html;const b=$('txnHistoryTrack');if(b)b.innerHTML=html;
- }catch(e){const h='<p class="empty">❌ Transaction history could not load. '+esc(e.message)+'</p>';
+ }catch(e){const h=retryBox('Transaction history load nahi hui. '+e.message,'loadTransactions');
   const a=$('txnHistory');if(a)a.innerHTML=h;const b=$('txnHistoryTrack');if(b)b.innerHTML=h}}
 async function loadHistory(){try{const j=await api('/api/orders');
  $('history').innerHTML=j.orders.length?j.orders.slice(0,6).map(o=>'<div class="row"><span><b>'+esc(o.id)+'</b> '+esc(o.restaurantName)
@@ -1182,7 +1234,7 @@ async function loadHistory(){try{const j=await api('/api/orders');
  +'<button type="button" class="ghost compact" onclick="reorderId(\''+o.id+'\')">Reorder</button>'
  +(['placed','accepted'].includes(o.status)?'<button type="button" class="danger compact" onclick="cancelOrder(\''+o.id+'\')">✖ Cancel order</button>':'')
  +(['delivered','cancelled'].includes(o.status)?'<button type="button" class="danger compact" onclick="deleteOrder(\''+o.id+'\')">Delete</button>':'')
- +'</span></span></div>').join(''):'<span class="mut">No orders yet.</span>'}catch(e){$('history').innerHTML='<span class="mut">❌ Order history could not load. '+esc(e.message)+'</span>'}}
+ +'</span></span></div>').join(''):'<span class="mut">No orders yet.</span>'}catch(e){$('history').innerHTML=retryBox('Order history load nahi hui. '+e.message,'loadHistory')}}
 async function reorderId(id){try{const r=await api('/api/reorder',{method:'POST',body:JSON.stringify({orderId:id})});
  renderCart(r.cart);toast('✅ Your previous order is in the cart.','ok');showView('cart');add('msg bot','Your previous order is in the cart. Say "Checkout".')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function printReceipt(orderId){try{await ensureToken();
@@ -1224,7 +1276,7 @@ async function deleteAccount(){
  alert('Account deleted.');location.reload();
  }catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function loadOffers(){try{const j=await api('/api/offers');
- $('offers').innerHTML=j.offers.map(o=>'<div class="row"><span><b>'+o.code+'</b> '+esc(o.description)+'</span><span>min ₹'+(o.minSubtotalPaise/100)+'</span></div>').join('')}catch(e){$('offers').textContent='❌ Offers could not load. '+e.message}}
+ $('offers').innerHTML=j.offers.map(o=>'<div class="row"><span><b>'+o.code+'</b> '+esc(o.description)+'</span><span>min ₹'+(o.minSubtotalPaise/100)+'</span></div>').join('')}catch(e){$('offers').innerHTML=retryBox('Offers load nahi hue. '+e.message,'loadOffers')}}
 async function saveProfile(){try{await ensureToken();
  const allergens=$('allergens').value.split(',').map(s=>s.trim().toLowerCase()).filter(Boolean);
  const budget=$('budget').value;
@@ -1278,26 +1330,58 @@ async function saveLocation(){const c=$('locSelect').value;setCityUI(c);
  toast('📍 Location set: '+c,'ok');add('msg bot','📍 Location set: '+c+'. The AI will search restaurants here.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 
 const thumbBg=['linear-gradient(145deg,#ffe3c2,#fff3e0)','linear-gradient(145deg,#ffd9ec,#fff0f6)','linear-gradient(145deg,#d2efff,#eef8ff)','linear-gradient(145deg,#d3f2dd,#eefaf1)','linear-gradient(145deg,#e6dcff,#f5f0ff)','linear-gradient(145deg,#fff0c2,#fffaf0)'];
+const homeCache={};
+function renderHomeGrid(j){
+ const grid=$('homeGrid');if(!grid)return;
+ if(!j.restaurants.length){grid.innerHTML='<p class="empty">No restaurants found in '+esc(myCity)+' yet. Try AI Chat search.</p>';return}
+ grid.innerHTML=j.restaurants.map((r,i)=>'<button type="button" class="rest-card" data-rest="'+esc(r.name)+'" aria-label="Menu dekho '+esc(r.name)+'">'
+  +'<span class="rest-thumb" style="background:'+thumbBg[i%thumbBg.length]+'">'+foodEmoji(r.cuisines.join(' ')+' '+r.name)
+  +(r.pureVeg?'<span class="veg-badge">🟢 PURE VEG</span>':'<span class="nonveg-badge">🔴 VEG + NON-VEG</span>')
+  +'<span class="open-badge">'+(r.isOpen?'🟢 Open now':'🔴 Closed')+'</span></span>'
+  +'<span class="rest-body"><span class="rest-name">'+esc(r.name)+'</span>'
+  +'<span class="cuisine-chips">'+r.cuisines.slice(0,3).map(c=>'<span class="cuisine-chip">'+esc(c)+'</span>').join('')+'</span>'
+  +'<span class="rest-meta">📍 '+esc(r.area)+', '+esc(r.city)+'</span>'
+  +'<span class="rest-row"><span class="rating">★ '+r.rating+'</span><span class="eta-badge">🛵 '+r.etaMins+' min</span>'
+  +'<span class="price-blue">'+inr(r.priceForTwoPaise)+' for two</span></span>'
+  +'<span class="rest-foot"><span>'+(r.isOpen?'Order kar sakte ho':'Abhi band hai')+'</span><span>Menu dekho →</span></span></span></button>').join('');
+ grid.querySelectorAll('.rest-card').forEach(c=>c.onclick=()=>quickSearch(c.dataset.rest+' restaurants'));}
 async function loadHomeGrid(){const grid=$('homeGrid');if(!grid)return;
  const gc=$('gridCity');if(gc)gc.textContent=myCity;
+ if(homeCache[myCity])renderHomeGrid(homeCache[myCity]); /* turant purana result, peeche fresh */
+ else grid.innerHTML=skeletonCards(6);
  try{const j=await api('/api/restaurants?city='+encodeURIComponent(myCity)+'&limit=12');
-  if(!j.restaurants.length){grid.innerHTML='<p class="empty">No restaurants found in '+esc(myCity)+' yet. Try AI Chat search.</p>';return}
-  grid.innerHTML=j.restaurants.map((r,i)=>'<button type="button" class="rest-card" data-rest="'+esc(r.name)+'" aria-label="Menu dekho '+esc(r.name)+'">'
-   +'<span class="rest-thumb" style="background:'+thumbBg[i%thumbBg.length]+'">'+foodEmoji(r.cuisines.join(' ')+' '+r.name)
-   +(r.pureVeg?'<span class="veg-badge">🟢 PURE VEG</span>':'<span class="nonveg-badge">🔴 VEG + NON-VEG</span>')
-   +'<span class="open-badge">'+(r.isOpen?'🟢 Open now':'🔴 Closed')+'</span></span>'
-   +'<span class="rest-body"><span class="rest-name">'+esc(r.name)+'</span>'
-   +'<span class="cuisine-chips">'+r.cuisines.slice(0,3).map(c=>'<span class="cuisine-chip">'+esc(c)+'</span>').join('')+'</span>'
-   +'<span class="rest-meta">📍 '+esc(r.area)+', '+esc(r.city)+'</span>'
-   +'<span class="rest-row"><span class="rating">★ '+r.rating+'</span><span class="eta-badge">🛵 '+r.etaMins+' min</span>'
-   +'<span class="price-blue">'+inr(r.priceForTwoPaise)+' for two</span></span>'
-   +'<span class="rest-foot"><span>'+(r.isOpen?'Order kar sakte ho':'Abhi band hai')+'</span><span>Menu dekho →</span></span></span></button>').join('');
-  grid.querySelectorAll('.rest-card').forEach(c=>c.onclick=()=>quickSearch(c.dataset.rest+' restaurants'));
- }catch(e){grid.innerHTML='<p class="empty">Restaurants could not load. Check the backend is running, then refresh.</p>'}}
+  homeCache[myCity]=j;renderHomeGrid(j);
+ }catch(e){if(!homeCache[myCity])grid.innerHTML=retryBox('Restaurants load nahi hue. Backend chal raha hai ya nahi dekho.','loadHomeGrid')}}
+
+/* Instant search: type karte hi 250ms me result, Enter ka wait nahi */
+let instantSeq=0;const instantTimers={};
+function hideInstant(){['topInstantResults','instantResults'].forEach(id=>{const el=$(id);if(el){el.classList.remove('show');el.innerHTML=''}})}
+async function instantSearch(value,boxId){
+ const box=$(boxId);if(!box)return;const q=value.trim();
+ if(q.length<2){box.classList.remove('show');box.innerHTML='';return}
+ const seq=++instantSeq;
+ box.classList.add('show');box.innerHTML='<div class="instant-head">⚡ Turant result</div><div class="instant-loading">⏳ Dhundh raha hu…</div>';
+ try{const j=await api('/api/restaurants?city='+encodeURIComponent(myCity)+'&limit=6&query='+encodeURIComponent(q));
+  if(seq!==instantSeq)return;
+  if(!j.restaurants.length){box.innerHTML='<div class="instant-head">⚡ Turant result</div><div class="instant-loading">Kuch nahi mila — dusra naam try karo, jaise biryani.</div>';return}
+  box.innerHTML='<div class="instant-head">⚡ Turant result · '+esc(myCity)+' · tap karo menu khulega</div>'
+   +j.restaurants.map(r=>'<button type="button" class="instant-item" data-rest="'+esc(r.name)+'"><span class="instant-emoji">'+foodEmoji(r.cuisines.join(' ')+' '+r.name)+'</span><span><b>'+esc(r.name)+'</b><span>'+esc(r.cuisines.join(', '))+' · 📍 '+esc(r.area)+' · ★ '+r.rating+(r.isOpen?'':' · 🔴 Closed')+'</span></span><span class="instant-eta">🛵 '+r.etaMins+' min</span></button>').join('');
+  box.querySelectorAll('.instant-item').forEach(b=>b.onclick=()=>{hideInstant();quickSearch(b.dataset.rest+' restaurants')});
+ }catch(e){if(seq!==instantSeq)return;
+  box.innerHTML='<div class="instant-head">⚡ Turant result</div>'+retryBox('Search nahi hua. Backend dekho.','retryInstantSearch')}}
+let lastInstant={value:'',boxId:'instantResults'};
+function retryInstantSearch(){instantSearch(lastInstant.value,lastInstant.boxId)}
+function wireInstant(inputId,boxId){const input=$(inputId);if(!input)return;
+ input.addEventListener('input',()=>{lastInstant={value:input.value,boxId};
+  clearTimeout(instantTimers[boxId]);instantTimers[boxId]=setTimeout(()=>instantSearch(input.value,boxId),250)});
+ input.addEventListener('focus',()=>{if(input.value.trim().length>=2)instantSearch(input.value,boxId)})}
+wireInstant('topSearchInput','topInstantResults');
+wireInstant('searchInput','instantResults');
+document.addEventListener('click',e=>{if(!e.target.closest('.top-search')&&!e.target.closest('#searchForm')&&!e.target.closest('.instant-results'))hideInstant()});
 $('topSearchForm').onsubmit=e=>{e.preventDefault();const v=$('topSearchInput').value.trim();
  if(!v){toast('❌ Type a dish or restaurant name first, for example biryani.','err');$('topSearchInput').focus();return}
  $('topSearchInput').value='';quickSearch(/restaurant/i.test(v)?v:v+' restaurants')};
-function quickSearch(q){showView('chat');
+function quickSearch(q){hideInstant();showView('chat');
  if(/(chahiye|restaurants|pizza|biryani|chinese|veg)/i.test(q)&&!/\bin\b/i.test(q))q=q+' in '+myCity;
  send(q)}
 $('searchForm').onsubmit=e=>{e.preventDefault();const v=$('searchInput').value.trim();

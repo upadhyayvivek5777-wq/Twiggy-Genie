@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.6` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.7` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -91,8 +91,8 @@ npm test
 npm run eval
 ```
 
-Current: **42/42 tests pass, 78/78 evals pass.**
-Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-59).
+Current: **44/44 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-61).
 
 ## Get a test token
 
