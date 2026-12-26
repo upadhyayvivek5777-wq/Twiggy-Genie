@@ -1,112 +1,157 @@
 @echo off
 setlocal EnableExtensions
-title Twiggy Genie Start
+title Twiggy Genie Start - Version 2026-12-26.22
 cd /d "%~dp0"
-if errorlevel 1 (
-  echo Galti: Twiggy-Genie folder nahi mila.
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto wrongfolder
 echo ============================================
 echo Twiggy Genie start ho raha hai...
-echo Backend:  backend folder, npm run dev, http://127.0.0.1:3000
-echo Frontend: frontend folder, npm run dev, http://127.0.0.1:5173
-echo Version: 2026-12-26.21
+echo Version: 2026-12-26.22
+echo Backend: http://127.0.0.1:3000
+echo Frontend: http://127.0.0.1:5173
+echo Dono kaali window band mat karna.
 echo ============================================
+if not exist "backend\src\server.js" goto wrongfolder
+if not exist "frontend\index.html" goto wrongfolder
 where node >nul 2>&1
-if errorlevel 1 (
-  echo Galti: Node.js nahi mila.
-  echo Pehle Node.js install karo: https://nodejs.org
-  pause
-  exit /b 1
-)
+if errorlevel 1 goto nonode
 where npm >nul 2>&1
-if errorlevel 1 (
-  echo Galti: npm nahi mila. Node.js dobara install karo.
-  pause
-  exit /b 1
-)
-if not exist "backend\node_modules\express\package.json" (
-  echo Pehli baar hai, backend me npm install chal raha hai...
-  pushd backend
-  call npm install
-  if errorlevel 1 (
-    echo Galti: backend npm install fail ho gaya. Internet check karke dobara chalao.
-    popd
-    pause
-    exit /b 1
-  )
-  popd
-)
-if not exist "frontend\node_modules\vite\package.json" (
-  echo Pehli baar hai, frontend me npm install chal raha hai...
-  pushd frontend
-  call npm install
-  if errorlevel 1 (
-    echo Galti: frontend npm install fail ho gaya. Internet check karke dobara chalao.
-    popd
-    pause
-    exit /b 1
-  )
-  popd
-)
-powershell -NoProfile -Command "try { $r=Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:3000/api/health; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
-if not errorlevel 1 (
-  powershell -NoProfile -Command "try { $r=Invoke-RestMethod -TimeoutSec 2 http://127.0.0.1:3000/api/health; if ($r.version -eq '2026-12-26.21') { exit 0 } else { exit 1 } } catch { exit 1 }"
-  if errorlevel 1 (
-    echo Purana backend chal raha hai. Backend wali kaali window band karke START-Twiggy.bat phir chalao.
-    pause
-    exit /b 1
-  )
-  echo Backend pehle se chal raha hai, Version 2026-12-26.21 sahi hai.
-  goto frontend
-)
+if errorlevel 1 goto nonode
+node -e "process.exit(parseInt(process.versions.node.split('.')[0],10)>=18?0:1)"
+if errorlevel 1 goto oldnode
+for /f "delims=" %%v in ('node --version') do echo Node %%v mil gaya.
+call :checkbackenddeps
+if errorlevel 1 goto installbackend
+goto backenddepsok
+:installbackend
+echo Backend ke package nahi mile ya kharab hain. npm install chal raha hai, wait karo...
+pushd backend
+call npm install
+if errorlevel 1 goto installfail
+popd
+call :checkbackenddeps
+if errorlevel 1 goto installfail
+:backenddepsok
+call :checkfrontenddeps
+if errorlevel 1 goto installfrontend
+goto frontenddepsok
+:installfrontend
+echo Frontend ke package nahi mile ya kharab hain. npm install chal raha hai, wait karo...
+pushd frontend
+call npm install
+if errorlevel 1 goto installfail
+popd
+call :checkfrontenddeps
+if errorlevel 1 goto installfail
+:frontenddepsok
+call :backendhealth
+if not errorlevel 1 goto backendready
+call :portbusy 3000
+if not errorlevel 1 goto backendportbusy
 echo Backend wali kaali window khul rahi hai, use band mat karna.
-start "Twiggy Backend - npm run dev - band mat karna" cmd /k "cd /d ""%~dp0backend"" && npm run dev"
-echo Backend ready hone ka wait kar raha hu...
+start "Twiggy Backend - band mat karna" /d "%~dp0backend" cmd /k npm run dev
+echo Backend ready hone ka wait kar raha hu. MongoDB slow ho to 10 second lag sakta hai...
 set /a tries=0
 :waitbackend
 set /a tries+=1
-powershell -NoProfile -Command "try { $r=Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:3000/api/health; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
-if not errorlevel 1 goto frontend
-if %tries% GEQ 30 goto backendfailed
+call :backendhealth
+if not errorlevel 1 goto backendready
+if %tries% GEQ 45 goto backendfailed
 timeout /t 1 /nobreak >nul
 goto waitbackend
-:backendfailed
-echo.
-echo Galti: Backend 30 second me ready nahi hua.
-echo Backend wali kaali window me jo error likha hai, uska screenshot bhejo.
-pause
-exit /b 1
-:frontend
-powershell -NoProfile -Command "try { $r=Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:5173/; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
-if not errorlevel 1 (
-  echo Frontend pehle se chal raha hai.
-  goto openbrowser
-)
+:backendready
+echo Backend ready hai. Version 2026-12-26.22 sahi hai.
+call :frontendhealth
+if not errorlevel 1 goto frontendready
+call :portbusy 5173
+if not errorlevel 1 goto frontendportbusy
 echo Frontend wali kaali window khul rahi hai, use band mat karna.
-start "Twiggy Frontend - npm run dev - band mat karna" cmd /k "cd /d ""%~dp0frontend"" && npm run dev"
+start "Twiggy Frontend - band mat karna" /d "%~dp0frontend" cmd /k npm run dev
 echo Frontend ready hone ka wait kar raha hu...
 set /a tries=0
 :waitfrontend
 set /a tries+=1
-powershell -NoProfile -Command "try { $r=Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:5173/; if ($r.StatusCode -eq 200) { exit 0 } else { exit 1 } } catch { exit 1 }"
-if not errorlevel 1 goto openbrowser
-if %tries% GEQ 30 goto frontendfailed
+call :frontendhealth
+if not errorlevel 1 goto frontendready
+if %tries% GEQ 45 goto frontendfailed
 timeout /t 1 /nobreak >nul
 goto waitfrontend
-:frontendfailed
-echo.
-echo Galti: Frontend 30 second me ready nahi hua.
-echo Frontend wali kaali window me jo error likha hai, uska screenshot bhejo.
-pause
-exit /b 1
-:openbrowser
-echo Dono ready hain. Browser khul raha hai... Login page par hara Backend is running dikhna chahiye.
+:frontendready
+echo Frontend ready hai.
+echo Browser khul raha hai. Login page par hara Backend is running dikhna chahiye.
 start "" http://127.0.0.1:5173
 echo.
+echo SAB READY HAI.
 echo Website: http://127.0.0.1:5173
-echo Login: demo@twiggy.in / demo1234
+echo Demo login: demo@twiggy.in / demo1234
 echo Backend aur Frontend wali dono kaali window band mat karna.
+echo Ye START wali window band kar sakte ho.
 pause
-endlocal
+exit /b 0
+:wrongfolder
+echo.
+echo Galti: Ye START file sahi Twiggy-Genie folder me nahi hai.
+echo Sahi folder ke andar wali START-Twiggy.bat chalao, jahan backend aur frontend folder dikhte hon.
+pause
+exit /b 1
+:nonode
+echo.
+echo Galti: Node.js ya npm nahi mila.
+echo Pehle Node.js install karo: https://nodejs.org
+echo Install ke baad START-Twiggy.bat phir chalao.
+pause
+exit /b 1
+:oldnode
+echo.
+echo Galti: Node.js purana hai. Node 18 ya usse naya chahiye.
+echo Naya Node.js install karo: https://nodejs.org
+pause
+exit /b 1
+:installfail
+echo.
+echo Galti: npm install fail ho gaya.
+echo Internet check karo, phir START-Twiggy.bat phir chalao.
+echo Upar jo laal error likha hai uska screenshot bhejo.
+pause
+exit /b 1
+:backendportbusy
+echo.
+echo Galti: Port 3000 par pehle se kuch aur ya purana backend chal raha hai.
+echo Pehle saari purani Twiggy wali kaali window band karo.
+echo Phir START-Twiggy.bat ek baar phir chalao.
+pause
+exit /b 1
+:frontendportbusy
+echo.
+echo Galti: Port 5173 par pehle se kuch aur ya purana frontend chal raha hai.
+echo Pehle saari purani Twiggy wali kaali window band karo.
+echo Phir START-Twiggy.bat ek baar phir chalao.
+pause
+exit /b 1
+:backendfailed
+echo.
+echo Galti: Backend 45 second me ready nahi hua.
+echo Backend wali kaali window band mat karo. Usme jo error likha hai uska screenshot bhejo.
+pause
+exit /b 1
+:frontendfailed
+echo.
+echo Galti: Frontend 45 second me ready nahi hua.
+echo Frontend wali kaali window band mat karo. Usme jo error likha hai uska screenshot bhejo.
+pause
+exit /b 1
+:checkbackenddeps
+node -e "require('./backend/node_modules/express');require('./backend/node_modules/mongodb')" >nul 2>&1
+exit /b %errorlevel%
+:checkfrontenddeps
+if not exist "frontend\node_modules\vite\bin\vite.js" exit /b 1
+node "frontend\node_modules\vite\bin\vite.js" --version >nul 2>&1
+exit /b %errorlevel%
+:backendhealth
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-RestMethod -TimeoutSec 2 http://127.0.0.1:3000/api/health; if ($r.ok -eq $true -and $r.service -eq 'twiggy-genie' -and $r.version -eq '2026-12-26.22') { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+exit /b %errorlevel%
+:frontendhealth
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:5173/; if ($r.StatusCode -eq 200 -and $r.Content -match 'Twiggy Genie') { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+exit /b %errorlevel%
+:portbusy
+powershell -NoProfile -ExecutionPolicy Bypass -Command "$c=New-Object Net.Sockets.TcpClient; try { $a=$c.BeginConnect('127.0.0.1',%~1,$null,$null); if ($a.AsyncWaitHandle.WaitOne(700) -and $c.Connected) { exit 0 } else { exit 1 } } catch { exit 1 } finally { $c.Close() }" >nul 2>&1
+exit /b %errorlevel%

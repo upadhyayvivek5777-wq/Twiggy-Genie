@@ -1,1 +1,19 @@
-{"author":"Vivek Upadhyay","description":"Twiggy Genie frontend: Genie chat web app (Vite dev server, AgroSetu-style)","devDependencies":{"vite":"^6.0.7"},"engines":{"node":">=18"},"license":"ISC","name":"twiggy-genie-frontend","scripts":{"build":"vite build","dev":"vite --port 5173 --host 127.0.0.1","preview":"vite preview --port 5173 --host 127.0.0.1"},"type":"module","version":"1.0.0"}
+{
+  "author": "Vivek Upadhyay",
+  "description": "Twiggy Genie frontend: Genie chat web app (Vite dev server, AgroSetu-style)",
+  "devDependencies": {
+    "vite": "^6.0.7"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "ISC",
+  "name": "twiggy-genie-frontend",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite --port 5173 --host 127.0.0.1 --strictPort",
+    "preview": "vite preview --port 5173 --host 127.0.0.1 --strictPort"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

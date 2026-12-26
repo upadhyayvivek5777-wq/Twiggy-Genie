@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.21` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.22` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -31,7 +31,7 @@ npm run dev
 
 Open http://127.0.0.1:5173
 
-Windows shortcut: double-click `START-Twiggy.bat`.
+Windows shortcut: double-click `START-Twiggy.bat`. It checks Node 18+, installs missing packages, starts backend first, waits for Version 2026-12-26.22 health, then starts frontend and opens the browser. Keep both black windows open. If a port is busy, it stops with a clear Hindi message instead of opening the wrong page.
 
 Demo login: `demo@twiggy.in` / `demo1234`
 Demo mobile OTP number: `9876543210` (demo code shows on screen, no real SMS)
