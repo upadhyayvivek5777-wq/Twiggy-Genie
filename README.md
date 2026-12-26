@@ -18,7 +18,7 @@ npm install
 npm run dev
 ```
 
-Check the line: `Version: 2026-12-26.8` and `Data: ✅ MongoDB connected`
+Check the line: `Version: 2026-12-26.9` and `Data: ✅ MongoDB connected`
 (or `Data: 📁 File data mode` if MongoDB is not set).
 
 Terminal 2 — frontend:
@@ -91,8 +91,8 @@ npm test
 npm run eval
 ```
 
-Current: **45/45 tests pass, 78/78 evals pass.**
-Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-62).
+Current: **46/46 tests pass, 78/78 evals pass.**
+Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-63).
 
 ## 2-minute demo flow
 
@@ -111,7 +111,7 @@ Page-wise cases are listed in [TEST-CASES.md](TEST-CASES.md) (TC-01 to TC-62).
 |---|---|
 | Restaurants / dishes / cities | 120 / 3,000 / 6 |
 | MCP tools | exactly 8 |
-| Automated tests | 45/45 pass |
+| Automated tests | 46/46 pass |
 | Eval intents | 78/78 pass |
 | Guardrails | allergy, diet, budget, over ₹2,000, closed restaurant, hidden instructions in restaurant text |
 

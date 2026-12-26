@@ -533,6 +533,15 @@ button:active:not(:disabled){transform:scale(.975)}
 .top-search{position:relative}.top-instant{position:absolute;left:0;right:0;top:calc(100% + 8px);z-index:80;margin-top:0}
 @media(max-width:640px){.skeleton-grid{grid-template-columns:1fr 1fr;gap:10px}.skeleton-thumb{height:96px}.instant-item{min-height:58px;padding:9px 11px}.instant-item .instant-emoji{font-size:30px}.connection-banner{font-size:14px;padding:10px}.top-instant{max-height:62dvh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){.skeleton{animation:none}button{transition:none}}
+/* ===== Login error help + payment auto-bill (v2026-12-26.9) ===== */
+.login-help{display:none;margin:12px 0 0;padding:14px;border:3px solid #ffb84d;border-radius:18px;background:linear-gradient(160deg,#fff7e6,#fff)}
+.login-help.show{display:block}
+.login-help b{display:block;font-size:17px;color:#7a3b00;margin-bottom:10px}
+.login-help .help-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.login-help button{width:100%;font-size:16px;font-weight:900;padding:16px 12px}
+.demo-login-big{background:linear-gradient(100deg,#063a8f,#00a8d8 60%,#00a98f)!important;color:#fff!important;border:3px solid #ffd166!important;box-shadow:0 14px 32px rgba(0,90,160,.35)!important;font-size:18px!important;font-weight:950!important;padding:18px!important}
+.create-from-login{background:linear-gradient(100deg,#ff8a00,#ffb84d)!important;color:#3d1e00!important;border:3px solid #fff0d6!important;box-shadow:0 14px 32px rgba(255,138,0,.30)!important}
+@media(max-width:640px){.login-help .help-actions{grid-template-columns:1fr}}
 /* ===== Selection polish (v2026-12-26.8): safe-order trust strip ===== */
 .trust-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
 .trust-item{display:flex;gap:10px;align-items:center;padding:13px 14px;border-radius:16px;border:2px solid #b9ecd9;background:linear-gradient(160deg,#eafff6,#ffffff 65%,#eef6ff);box-shadow:0 8px 20px rgba(0,169,143,.10);font-weight:850;font-size:14px;color:#0b4f43}
@@ -584,6 +593,7 @@ button:active:not(:disabled){transform:scale(.975)}
  <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login</h2><p class="help" id="accountHelp">Enter email and password.</p>
   <div class="page-guide"><b>✨ Genie Path · Step 1</b><span><b>How to log in:</b> email, mobile OTP, or Google.</span></div><div id="backendStatus" class="backend-status info" aria-live="polite">⏳ Checking the backend…</div>
   <div id="authMsg" class="auth-msg" aria-live="polite"></div>
+  <div id="loginHelpActions" class="login-help" aria-live="polite"></div>
   <form id="auth-login" onsubmit="event.preventDefault();doLogin()">
    <label for="li-email">Email</label><input id="li-email" type="email" autocomplete="email" value="demo@twiggy.in" placeholder="demo@twiggy.in">
    <label for="li-pass">Password</label><input id="li-pass" type="password" autocomplete="current-password" value="demo1234" placeholder="demo1234">
@@ -591,7 +601,7 @@ button:active:not(:disabled){transform:scale(.975)}
    <div class="auth-choice"><button type="button" class="ghost" onclick="authTab('otp')">📱 Login with mobile OTP</button><button type="button" class="ghost" onclick="authTab('signup')">New here? Create account</button></div>
    <div class="auth-links"><button type="button" onclick="authTab('forgot')">Forgot password?</button></div>
    <div class="demo-box"><b>Demo account is ready</b><br><span class="mut small">demo@twiggy.in / demo1234 — already filled above, just tap Login. Or one click:</span>
-   <div class="form-action"><button type="button" class="ghost" onclick="demoLogin()">⚡ Demo login — one click</button></div></div>
+   <div class="form-action"><button type="button" class="demo-login-big" onclick="demoLogin()">⚡ Demo login — one click</button></div></div>
   </form>
   <form id="auth-signup" class="hidden" onsubmit="event.preventDefault();doSignup()">
    <label for="su-name">Account name</label><input id="su-name" autocomplete="name">
@@ -916,6 +926,17 @@ async function api(path,opts={}){let r;
  if(!r.ok){const e=new Error((j.error&&j.error.message)||'Something went wrong. Please try again.');
   e.code=(j.error&&j.error.code)||'';throw e}return j}
 function authMsg(text,kind='info'){const el=$('authMsg');if(!el)return;el.textContent=text;el.className='auth-msg show '+kind}
+function hideLoginHelp(){const el=$('loginHelpActions');if(el){el.className='login-help';el.innerHTML=''}}
+function showLoginHelp(email){const el=$('loginHelpActions');if(!el)return;
+ el.innerHTML='<b>Login nahi hua? Koi baat nahi — ek button dabao:</b>'
+ +'<div class="help-actions"><button type="button" class="demo-login-big" onclick="demoLogin()">⚡ Demo login — ek click</button>'
+ +'<button type="button" class="create-from-login" onclick="createAccountFromLogin()">📝 Isi email se account banao'+(email?'<br><small>'+esc(email)+'</small>':'')+'</button></div>';
+ el.className='login-help show'}
+function createAccountFromLogin(){const email=$('li-email').value.trim().toLowerCase(),pass=$('li-pass').value;
+ authTab('signup');$('su-email').value=email;
+ if(pass&&pass.length>=6){$('su-pass').value=pass;$('su-pass2').value=pass}
+ authMsg('✅ Email bhar diya hai: '+email+'. Sirf apna naam likho, fir Create account dabao — account bante hi seedha login ho jaoge.','ok');
+ const n=$('su-name');if(n)n.focus()}
 async function checkBackend(manual=false){
  try{const r=await fetchWithTimeout('/api/health',{},4000);if(!r.ok)throw new Error('health');
   const h=await r.json();setBackendOnline(true,h.version);return true;
@@ -946,7 +967,7 @@ async function loadProfile(fill=true){await ensureToken();try{user=await api('/a
  const pref=await api('/api/preferences');
  $('pref').textContent=pref.usual?('Usual: '+pref.usual.restaurantName+' · '+pref.orderCount+' past order(s)'):'';
  }catch(e){token=null;localStorage.removeItem('tg_token');await ensureToken();}}
-function authTab(t){['login','signup','forgot','otp'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password',otp:'📱 Mobile OTP Login'};const helps={login:'Enter email and password.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.',otp:'No email or password needed. Enter your mobile number and verify the OTP.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
+function authTab(t){hideLoginHelp();['login','signup','forgot','otp'].forEach(x=>$('auth-'+x).classList.toggle('hidden',x!==t));const titles={login:'🔐 Login',signup:'📝 Create account',forgot:'🔑 Forgot password',otp:'📱 Mobile OTP Login'};const helps={login:'Enter email and password.',signup:'Create your free account in one minute.',forgot:'Enter your email and we will show a demo reset code.',otp:'No email or password needed. Enter your mobile number and verify the OTP.'};$('account-title').textContent=titles[t];$('accountHelp').textContent=helps[t]}
 async function onGoogleCredential(response){try{
  const j=await api('/api/auth/google',{method:'POST',body:JSON.stringify({idToken:response.credential,credential:response.credential})});
  token=j.token;localStorage.setItem('tg_token',token);
@@ -989,10 +1010,10 @@ async function doLogin(){const email=$('li-email').value.trim().toLowerCase(),pa
  const btn=$('loginBtn');btn.disabled=true;btn.textContent='⏳ Logging in…';authMsg('⏳ Logging in…','info');
  try{const j=await api('/api/auth/login',{method:'POST',body:JSON.stringify({email,password:pass})});
   token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
-  authMsg('✅ Login successful! Welcome, '+j.user.name+' 🎉','ok');checkBackend();showView('dashboard');
- }catch(e){authMsg('❌ Login failed: '+(e.message==='Invalid email or password'?'Email or password is incorrect. Demo: demo@twiggy.in / demo1234':e.message),'err');checkBackend()}
+  hideLoginHelp();authMsg('✅ Login successful! Welcome, '+j.user.name+' 🎉','ok');checkBackend();showView('dashboard');
+ }catch(e){authMsg('❌ Login failed: Email or password is incorrect. Shayad ye email register nahi hai. Neeche do button hain — Demo login, ya isi email se account banao.','err');showLoginHelp(email);checkBackend()}
  finally{btn.disabled=false;btn.textContent='✅ Login →'}}
-async function demoLogin(){$('li-email').value='demo@twiggy.in';$('li-pass').value='demo1234';await doLogin()}
+async function demoLogin(){hideLoginHelp();$('li-email').value='demo@twiggy.in';$('li-pass').value='demo1234';await doLogin()}
 async function doSignup(){const name=$('su-name').value.trim(),email=$('su-email').value.trim().toLowerCase();
  if(!name||!email||!$('su-pass').value){authMsg('❌ Enter name, email and password.','err');return}
  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){authMsg('❌ Please enter a valid email address, like name@example.com.','err');return}
@@ -1001,7 +1022,7 @@ async function doSignup(){const name=$('su-name').value.trim(),email=$('su-email
  const btn=$('signupBtn');btn.disabled=true;btn.textContent='⏳ Creating your account…';
  try{const j=await api('/api/auth/register',{method:'POST',body:JSON.stringify({name,email,password:$('su-pass').value})});
   token=j.token;localStorage.setItem('tg_token',token);await loadProfile();
-  authMsg('✅ Account created! Welcome, '+j.user.name+' 🎉','ok');showView('dashboard');
+  hideLoginHelp();authMsg('✅ Account created! Welcome, '+j.user.name+' 🎉','ok');showView('dashboard');
  }catch(e){authMsg('❌ Could not create account: '+e.message,'err')}
  finally{btn.disabled=false;btn.textContent='✅ Create account →'}}
 async function doForgot(){const email=$('fp-email').value.trim().toLowerCase();
@@ -1328,6 +1349,7 @@ function showView(name){currentView=name;
  if(name==='admin')loadAdmin();
  if(name==='profile'||name==='tracking'){loadHistory();loadTransactions();}
  if(name==='dashboard')loadHomeGrid();
+ if(name==='payment')preparePayment();
  if(name==='dashboard'&&user&&(user.email||user.phoneVerified))$('dashGreeting').textContent='Welcome, '+user.name+'! 🎉';
 }
 let myCity='Lucknow';
@@ -1396,7 +1418,7 @@ $('searchForm').onsubmit=e=>{e.preventDefault();const v=$('searchInput').value.t
  $('searchInput').value='';quickSearch(v)};
 const PAY_LABEL={paytm:'Pay with Paytm (DEMO)',upi:'Pay with UPI (DEMO)',
  card:'Pay with Card (DEMO)',cod:'Place order — Cash on Delivery (DEMO)'};
-let paying=false,payConfirmStep=false;
+let paying=false,payConfirmStep=false,preparingPayment=false;
 function setPayNote(msg,type){const n=$('payNote');n.textContent=msg||'';
  n.className=msg?'note show '+(type||'info'):'note'}
 function syncPayMethods(){document.querySelectorAll('.pay-method').forEach(l=>{
@@ -1429,6 +1451,20 @@ function renderBill(p){previewData=p;pendingPayment=null;payConfirmStep=false;
  updatePayBtn();
  setPayNote('✅ Bill ready: '+inr(p.totalPaise)+' (DEMO). Choose a method, then tap the big Pay button.','ok');
  $('paySuccess').innerHTML='';}
+async function preparePayment(){
+ // Payment page seedha kholo to bill khud ban jaye — cart me item ho to rukna nahi chahiye.
+ if(previewData){updatePayBtn();return}
+ if(preparingPayment)return;preparingPayment=true;
+ setPayNote('⏳ Bill bana raha hu… cart check kar raha hu.','info');
+ try{await ensureToken();renderCart(await api('/api/cart'));
+  if(!lastCart||!lastCart.items.length){
+   setPayNote('🛒 Cart khali hai. Pehle khana add karo, fir Payment page par bill khud ban jayega.','warn');
+   $('paySuccess').innerHTML='<div class="next-row"><button type="button" onclick="showView(\'chat\')">🧞 AI se khana dhundho →</button><button type="button" class="ghost" onclick="showView(\'search\')">🔎 Search food →</button></div>';
+   updatePayBtn();return}
+  const p=await api('/api/orders/preview',{method:'POST',body:'{}'});
+  renderBill(p);
+ }catch(e){setPayNote('❌ Bill nahi bana: '+e.message+' Cart page se Checkout dabakar phir try karo.','err');updatePayBtn()}
+ finally{preparingPayment=false}}
 async function payNow(){
  if(paying)return; // double-click par ek hi payment/order
  if(!previewData){const m='❌ No bill yet. Go to Cart and tap Checkout first — then your bill and the Pay button will work.';
