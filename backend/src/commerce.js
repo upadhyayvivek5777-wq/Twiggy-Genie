@@ -547,7 +547,7 @@ function mealPlan(u,{budgetRupees,budget,people=2,city=null,cuisine=null}={}){
     items:items.map(x=>({role:x.role,qty:x.qty,...dishView(x.dish),
       lineTotalPaise:x.dish.pricePaise*x.qty})),
     guardrails:{diet:u.profile.diet,allergens:u.profile.allergens},
-    why:`Complete meal from one restaurant (${best.r.name}, ${best.r.area}) inside your ₹${budgetPaise/100} budget, filtered by your ${u.profile.diet} diet${u.profile.allergens.length?' and '+u.profile.allergens.join(', ')+' allergy':''} rules on the server.`};
+    why:`Complete meal from one restaurant (${best.r.name}, ${best.r.area}) inside your ₹${budgetPaise/100} budget, filtered by your ${u.profile.diet} diet${u.profile.allergens.length?' and '+u.profile.allergens.join(', ')+' allergy':''} safety rules.`};
 }
 function mealPlanAdd(u,{items}={}){
   if(!Array.isArray(items)||!items.length)
@@ -626,7 +626,7 @@ function wishJar(u,{wish='',budgetRupees,budget,people=2,city=null}={}){
   return{signature:'Genie Wish Jar',title:'One wish, three safe choices',
     wish:cleanWish||'Surprise me',city:useCity,people:ppl,budgetPaise,choices,
     guardrails:{diet:u.profile.diet,allergens:u.profile.allergens},
-    note:'Every choice passed the same server diet, allergy and budget checks as your cart.'};
+    note:'Every choice passed the same diet, allergy and budget checks as your cart.'};
 }
 
 // ---------- Genie Mood Thali (major signature feature) ----------
@@ -724,7 +724,7 @@ function moodThali(u,{mood='comfort',budgetRupees,budget,people=2,city=null}={})
     perPersonPaise:Math.round(best.totalPaise/ppl),savedPaise:budgetPaise-best.totalPaise,
     thaliScore,spiceLabel,safetyBadges:badges,
     guardrails:{diet:u.profile.diet,allergens:u.profile.allergens},
-    note:'Every compartment passed the same server diet, allergy and budget checks as your cart.'};
+    note:'Every compartment passed the same diet, allergy and budget checks as your cart.'};
 }
 
 // ---------- cart ----------

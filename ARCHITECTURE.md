@@ -131,8 +131,9 @@ None of those change the tool contracts or guardrail semantics.
   is placed only after the user confirms again with the same
   `confirmation_id`. Preview warns first (`HIGH_VALUE_CONFIRMATION`), and the
   same two-step pattern applies to over-budget orders.
-- **Admin (DEMO):** logged-in only, masked emails, users/orders/demo
-  payments/guardrail-block metrics — proof of the whole AI system.
+- **Admin metrics API (internal):** logged-in only, masked emails,
+  users/orders/demo payments/guardrail-block metrics. Since v2026-12-26.32
+  there is no admin page or technical status in the user UI.
 - **Test cases:** [TEST-CASES.md](TEST-CASES.md) lists TC-01…TC-48 across
   every page and flow; `cd backend && npm test` runs the automated suite and
   `npm run eval` runs 78 eval intents.

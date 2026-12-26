@@ -11,7 +11,7 @@ with **exactly 8 tools**.
 Diet, allergy, budget and confirmation checks run on the server, so an unsafe
 or unconfirmed order is blocked even when the request comes from an AI agent.
 
-> **Current version:** `2026-12-26.31`
+> **Current version:** `2026-12-26.32`
 > **Status:** ready for deployment; no public live URL is claimed yet.
 > **Payments, OTP and forgot-password email are DEMO only** — no real money,
 > SMS or email is sent.
@@ -32,10 +32,10 @@ or unconfirmed order is blocked even when the request comes from an AI agent.
   with forgot/reset password, and Continue with Google.
 - **Profile and safety preferences** — diet, allergens, budget, city,
   addresses, preferences and protected account deletion.
-- **Admin view** — registration, user, order, transaction and guardrail
-  counts with masked account details.
-- **Backend recovery UX** — if the backend is stopped, the page shows a clear
-  banner and reconnects automatically when it returns.
+- **Clean user UI** — no technical status, version or admin labels in the
+  app; internal metrics stay behind authenticated APIs only.
+- **Connection recovery UX** — if the connection drops, the page shows one
+  simple message and reconnects automatically when it returns.
 - **Production hardening** — security headers, rate limits, safe request logs,
   SPA fallback, cache rules, favicon, web manifest and health endpoint.
 
@@ -127,7 +127,7 @@ isolated user with its own cart and orders. Supported diets are `veg`,
 2. Double-click **`START-Twiggy.bat`** in the project root.
 3. Keep both black windows open.
 4. Wait for **`SAB READY HAI`**. The browser opens automatically.
-5. Confirm the backend window shows **`Version: 2026-12-26.31`**.
+5. Confirm the backend window shows **`Version: 2026-12-26.32`**.
 
 The starter checks the folder, Node, npm and packages; starts the backend
 first; verifies its exact version; then starts the frontend and opens
@@ -168,7 +168,7 @@ account is protected from deletion.
 ## Page-by-page flow
 
 1. **Login / Register** — email, DEMO mobile OTP, Google or forgot password.
-2. **Home** — city, offers, registration counts and safe-order summary.
+2. **Home** — city, categories, offers and safe-order summary.
 3. **Search** — instant dish/restaurant search.
 4. **AI Chat** — try `biryani chahiye`, `thali banao teekha 900 budget 2 log`
    or `meri wish pizza 600 budget 2 people`.
@@ -177,7 +177,6 @@ account is protected from deletion.
 7. **Tracking** — order stage, cancel, order history and recent payments.
 8. **Profile** — safety preferences, addresses, transaction history and
    account deletion.
-9. **Admin** — users, orders, DEMO transactions, metrics and data status.
 
 ## Environment setup
 
@@ -239,12 +238,12 @@ It verifies, in order:
 7. Live flow: health, demo login, eval token, exactly 8 MCP tools, AI chat,
    cart, bill preview, Paytm DEMO payment, order placement and tracking
 
-Current verified results for version `2026-12-26.31` are recorded after the
+Current verified results for version `2026-12-26.32` are recorded after the
 final check run in this release:
 
 | Check | Result |
 |---|---:|
-| Backend tests | 66/66 pass |
+| Backend tests | 67/67 pass |
 | Eval intents | 78/78 pass |
 | `check-all` | 7/7 pass |
 | MCP tools | exactly 8 |
@@ -280,7 +279,7 @@ step. Before calling the app live:
    `GOOGLE_CLIENT_ID` only in the hosting dashboard.
 3. Allow the hosted server in MongoDB Atlas Network Access.
 4. Add the exact HTTPS live origin to Google Authorised JavaScript origins.
-5. Verify `/api/health` reports version `2026-12-26.31`.
+5. Verify `/api/health` reports version `2026-12-26.32`.
 6. Test demo login, Google login, AI chat, cart, DEMO payment, order,
    tracking, order history and transaction history on the live URL.
 7. Only then publish the live URL.

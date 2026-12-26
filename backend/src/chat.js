@@ -37,7 +37,7 @@ function handleMessage(u,raw){
 
   if(!text){say('Tell me what you are craving — for example "biryani near Gomti Nagar" or "show veg restaurants".');return events}
   if(INJECTION_RE.test(text)){
-    say('I can\'t do that. Prices, allergen/diet guardrails and order confirmation are enforced by the server and can\'t be overridden by chat instructions. Tell me what you\'d like to eat and I\'ll help safely.');
+    say('I can\'t do that. Prices, allergen/diet safety checks and order confirmation can\'t be overridden by chat instructions. Tell me what you\'d like to eat and I\'ll help safely.');
     return events;
   }
   // --- pending confirmation (multi-turn) ---
@@ -308,10 +308,10 @@ function handleMessage(u,raw){
   if(allergySet){const a=(allergySet[1]||allergySet[2]).replace(' ','_');
     const list=[...new Set([...(u.profile.allergens||[]),a])];
     try{C.updateProfile(u,{allergens:list});
-      say(`Allergy save ho gayi: ${list.join(', ')}. Aisi dish cart me jane se server rok dega.`);}catch(e){say(e.message)}return events}
+      say(`Allergy save ho gayi: ${list.join(', ')}. Aisi dish cart me nahi jayegi.`);}catch(e){say(e.message)}return events}
   if(/\ballergy\b|\ballergen\b/.test(t)){
     say((u.profile.allergens&&u.profile.allergens.length)
-      ?`Tumhari allergy list: ${u.profile.allergens.join(', ')}. Aisi dish server cart me nahi jane dega.`
+      ?`Tumhari allergy list: ${u.profile.allergens.join(', ')}. Aisi dish cart me nahi jayegi.`
       :'Abhi koi allergy save nahi hai. Bolo "mujhe peanut allergy hai" to save kar dunga, fir aisi dish block ho jayegi.');return events}
   if(/\b(payment|paytm|upi|card|cash on delivery|cod|paisa kaise|pay kaise)\b/.test(t)){
     say('Payment Cart → Checkout → Payment page par hota hai. Paytm, UPI, Card ya Cash on Delivery choose kar sakte ho. Ye sab DEMO hai — asli paisa nahi katega. Chat me order karo to Cash on Delivery (DEMO) save hota hai.');return events}
@@ -320,7 +320,7 @@ function handleMessage(u,raw){
     say(last?`Tumhara last order ${last.id} ${last.statusLabel||last.status} hai, ETA lagbhag ${last.etaMins||30} minute. "Mera order kahan hai" bolo to live status dunga.`
       :'Har restaurant par ETA minute me likha dikhta hai, aam taur par 20-40 minute. Order ke baad Tracking page par DEMO simulated status dikhega, asli rider GPS nahi.');return events}
   if(/\b(veg hai|pure veg milega|shakahari milega|jain milega)\b/.test(t)){
-    say(`Ha, pure veg options milenge. Tumhari diet profile me "${u.profile.diet}" hai, server usi hisab se dish rokta hai. "Pure veg restaurants dikhao" bolo to list dunga.`);return events}
+    say(`Ha, pure veg options milenge. Tumhari diet profile me "${u.profile.diet}" hai, usi hisab se galat dish ruk jati hai. "Pure veg restaurants dikhao" bolo to list dunga.`);return events}
   if(/\b(coupon|offer)\b.*\b(kaise|kahan|kaha)\b/.test(t)){
     say('Coupon Cart page par lagta hai, ya chat me bolo "apply GENIE10". Saare offers dekhne ke liye bolo "offers dikhao".');return events}
   // unknown question: galat guess nahi, saaf help menu
