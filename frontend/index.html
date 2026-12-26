@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Twiggy Genie — safe food ordering with AI chat and MCP. Diet, allergy and budget checked on the server. Demo payment only.">
 <meta name="theme-color" content="#ff8a2a">
-<meta name="twiggy-version" content="2026-12-26.27">
+<meta name="twiggy-version" content="2026-12-26.28">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Twiggy Genie — order food safely with AI">
 <meta property="og:description" content="AI chat se khana order karo. Diet, allergy aur budget server par check hota hai. Payment DEMO hai.">
@@ -730,7 +730,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 @media(max-width:640px){main{padding:16px 12px 24px}.card{padding:16px}
  body::before{background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,250,243,.80)),var(--page-bg)}}
 
-/* ===== Order + transaction history saaf UI (v2026-12-26.27) ===== */
+/* ===== Order + transaction history saaf UI (v2026-12-26.28) ===== */
 .hist-tools{display:grid;gap:10px;margin:12px 0}
 .hist-search{min-height:46px}
 .hist-filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -774,7 +774,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
  <button type="button" onclick="hideSplash()">Get started →</button>
  <span class="mut small">Login, search, order, track.</span>
 </div>
-<script>/* Splash safety (v2026-12-26.27): main script me error ho tab bhi website atki na rahe */
+<script>/* Splash safety (v2026-12-26.28): main script me error ho tab bhi website atki na rahe */
 function hideSplash(){var sp=document.getElementById('splash');if(sp)sp.classList.add('hide')}
 setTimeout(hideSplash,2200);</script>
 <header>
@@ -1158,7 +1158,7 @@ window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.mes
 /* Sharp feedback: har button dabte hi turant pressed dikhe */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('pressed')},true);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.remove('pressed')},true));
-let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.27): backend band par request loop nahi */
+let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.28): backend band par request loop nahi */
 function setBackendOnline(online,version){
  const was=backendOnline;backendOnline=online;
  const banner=$('connectionBanner');if(banner)banner.classList.toggle('show',!online);
@@ -1541,7 +1541,7 @@ async function addAddress(){if(!$('addr-line').value.trim()){toast('❌ Please e
 async function defaultAddress(id){try{await api('/api/addresses/'+id+'/default',{method:'POST',body:'{}'});loadAddresses();loadProfile();toast('✅ Delivery address updated.','ok')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function delAddress(id){if(!confirm('Delete this address?'))return;
  try{await api('/api/addresses/'+id,{method:'DELETE'});loadAddresses();toast('✅ Address deleted.','ok');add('msg bot','Address deleted.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
-/* ===== Order + transaction history (v2026-12-26.27): saaf card, filter, search ===== */
+/* ===== Order + transaction history (v2026-12-26.28): saaf card, filter, search ===== */
 let historyOrders=[],historyTxns=[],txnMeta=null,orderFilter='all',txnFilter='all',historyQuery='',txnQuery='',historyShowAll=false,txnShowAll=false;
 function fmtIST(s){if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(!m)return esc(String(s).slice(0,16));
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
