@@ -1,0 +1,13 @@
+{
+  "name": "Twiggy Genie",
+  "short_name": "Twiggy",
+  "description": "Safe food ordering with AI chat and MCP. Demo payment only.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0e13",
+  "theme_color": "#ff8a2a",
+  "icons": [
+    { "src": "/images/splash.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

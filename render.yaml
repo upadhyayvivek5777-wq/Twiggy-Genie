@@ -3,7 +3,7 @@ services:
     name: twiggy-genie
     runtime: node
     plan: free
-    buildCommand: cd backend && npm install
+    buildCommand: cd backend && npm ci
     startCommand: cd backend && npm start
     healthCheckPath: /api/health
     envVars:

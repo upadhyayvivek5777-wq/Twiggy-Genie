@@ -1,11 +1,11 @@
 @echo off
 setlocal EnableExtensions
-title Twiggy Genie Start - Version 2026-12-26.23
+title Twiggy Genie Start - Version 2026-12-26.24
 cd /d "%~dp0"
 if errorlevel 1 goto wrongfolder
 echo ============================================
 echo Twiggy Genie start ho raha hai...
-echo Version: 2026-12-26.23
+echo Version: 2026-12-26.24
 echo Backend: http://127.0.0.1:3000
 echo Frontend: http://127.0.0.1:5173
 echo Dono kaali window band mat karna.
@@ -59,7 +59,7 @@ if %tries% GEQ 45 goto backendfailed
 timeout /t 1 /nobreak >nul
 goto waitbackend
 :backendready
-echo Backend ready hai. Version 2026-12-26.23 sahi hai.
+echo Backend ready hai. Version 2026-12-26.24 sahi hai.
 call :frontendhealth
 if not errorlevel 1 goto frontendready
 call :portbusy 5173
@@ -147,7 +147,7 @@ if not exist "frontend\node_modules\vite\bin\vite.js" exit /b 1
 node "frontend\node_modules\vite\bin\vite.js" --version >nul 2>&1
 exit /b %errorlevel%
 :backendhealth
-powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-RestMethod -TimeoutSec 2 http://127.0.0.1:3000/api/health; if ($r.ok -eq $true -and $r.service -eq 'twiggy-genie' -and $r.version -eq '2026-12-26.23') { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-RestMethod -TimeoutSec 2 http://127.0.0.1:3000/api/health; if ($r.ok -eq $true -and $r.service -eq 'twiggy-genie' -and $r.version -eq '2026-12-26.24') { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1
 exit /b %errorlevel%
 :frontendhealth
 powershell -NoProfile -ExecutionPolicy Bypass -Command "try { $r=Invoke-WebRequest -UseBasicParsing -TimeoutSec 2 http://127.0.0.1:5173/; if ($r.StatusCode -eq 200 -and $r.Content -match 'Twiggy Genie') { exit 0 } else { exit 1 } } catch { exit 1 }" >nul 2>&1

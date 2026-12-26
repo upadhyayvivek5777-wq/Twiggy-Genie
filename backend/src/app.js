@@ -7,15 +7,52 @@ const {handleMessage}=require('./chat');
 const {ApiError,istNow}=require('./util');
 const {googleClientId}=require('./googleConfig');
 const {verifyGoogleIdToken}=require('./googleAuth');
-const VERSION='2026-12-26.23';
+const VERSION='2026-12-26.24';
 
 const app=express();
 app.disable('x-powered-by');
-app.use((req,res,next)=>{res.set({'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer'});next()});
+app.set('trust proxy',1); // Render jaise proxy ke peeche asli IP/protocol mile
+const crypto=require('crypto');
+// Industry-level security headers. CSP me Google login script allowed hai,
+// baki sab same-site. Inline style/script app ke andar hai isliye unsafe-inline chahiye.
+app.use((req,res,next)=>{
+  req.id=crypto.randomUUID().slice(0,8);
+  const h={'X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer',
+    'Permissions-Policy':'camera=(), geolocation=(), payment=(), microphone=(self)',
+    'Cross-Origin-Opener-Policy':'same-origin-allow-popups','X-Request-Id':req.id,
+    'Content-Security-Policy':"default-src 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://accounts.google.com; img-src 'self' data: https://*.googleusercontent.com; font-src 'self' data:; connect-src 'self' https://accounts.google.com; frame-src https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"};
+  if(process.env.NODE_ENV==='production'&&(req.secure||req.headers['x-forwarded-proto']==='https'))
+    h['Strict-Transport-Security']='max-age=31536000; includeSubDomains';
+  res.set(h);next()});
+// Halka rate-limit (koi naya package nahi): login/OTP par sakht, baki API par naram.
+// Asli user/eval ko rokna maksad nahi, sirf spam/brute-force rokna hai.
+function rateLimit(max,windowMs){
+  const hits=new Map();
+  return (req,res,next)=>{
+    const now=Date.now(),key=(req.ip||'unknown')+'|'+req.baseUrl+req.path;
+    let arr=(hits.get(key)||[]).filter(t=>now-t<windowMs);
+    arr.push(now);hits.set(key,arr);
+    if(hits.size>5000)for(const[k,v]of hits)if(!v.length||now-v[v.length-1]>windowMs)hits.delete(k);
+    res.set({'RateLimit-Limit':String(max),'RateLimit-Remaining':String(Math.max(0,max-arr.length))});
+    if(arr.length>max)return res.status(429).json({error:{code:'RATE_LIMITED',
+      message:'Bahut zyada try ho gaya. Ek minute ruk kar phir try karo.',details:{}}});
+    next()};
+}
+app.use('/api/auth',rateLimit(60,15*60*1000));
+app.use('/api',rateLimit(1200,15*60*1000));
+app.use('/mcp',rateLimit(1200,15*60*1000));
+// Safe request log: sirf method/path/status/time, body/password/secret kabhi nahi
+app.use((req,res,next)=>{const t0=Date.now();res.on('finish',()=>{
+  if(process.env.NODE_ENV==='production')
+    console.log(`${req.id} ${req.method} ${req.path} ${res.statusCode} ${Date.now()-t0}ms`)});next()});
 app.use(express.json({limit:'256kb'}));
 app.use('/api',(req,res,next)=>{if(['POST','PUT','PATCH'].includes(req.method)&&req.body!=null&&(typeof req.body!=='object'||Array.isArray(req.body)))
   return res.status(400).json({error:{code:'VALIDATION',message:'Please fill the form and try again.',details:{}}});next()});
-app.use(express.static(path.join(__dirname,'..','..','frontend')));
+app.use(express.static(path.join(__dirname,'..','..','frontend'),{
+  setHeaders(res,filePath){
+    if(/\.(svg|png|jpg|jpeg|webp|ico)$/i.test(filePath))res.set('Cache-Control','public, max-age=604800');
+    else if(/\.html$/i.test(filePath)||filePath.endsWith('manifest.webmanifest'))res.set('Cache-Control','no-cache');
+  }}));
 
 function auth(req,res,next){
   try{const h=req.headers.authorization||'';
@@ -24,7 +61,7 @@ function auth(req,res,next){
 }
 const wrap=fn=>(req,res,next)=>{try{res.json(fn(req))}catch(e){next(e)}};
 
-app.get('/api/health',(req,res)=>res.json({ok:true,service:'twiggy-genie',version:VERSION,googleOAuth:googleClientId()?'configured':'not configured',time:istNow(),...C.stats()}));
+app.get('/api/health',(req,res)=>res.json({ok:true,service:'twiggy-genie',version:VERSION,googleOAuth:googleClientId()?'configured':'not configured',time:istNow(),uptimeSeconds:Math.floor(process.uptime()),environment:process.env.NODE_ENV||'development',...C.stats()}));
 app.get('/api/stats',(req,res)=>res.json(C.publicStats()));
 app.get('/api/config',(req,res)=>res.json({googleClientId:googleClientId()||null,googleConfigured:!!googleClientId(),version:VERSION}));
 app.post('/api/auth/register',wrap(req=>C.register(req.body||{})));
@@ -134,6 +171,12 @@ app.post('/api/chat',auth,(req,res)=>{
   step();
 });
 
+// Production me seedha /login jaisa page khule to app hi dikhe, JSON 404 nahi
+app.get('*',(req,res,next)=>{
+  if(req.path.startsWith('/api')||req.path.startsWith('/mcp'))return next();
+  res.set('Cache-Control','no-cache');
+  res.sendFile(path.join(__dirname,'..','..','frontend','index.html'));
+});
 app.use((req,res)=>res.status(404).json({error:{code:'NOT_FOUND',message:'This page or action was not found. Please go back and try again.'}}));
 app.use((e,req,res,next)=>{ // structured errors everywhere, plain English for the user
   const isApi=e instanceof ApiError;

@@ -1,6 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Twiggy Genie — safe food ordering from an AI assistant over MCP">
+<meta name="description" content="Twiggy Genie — safe food ordering with AI chat and MCP. Diet, allergy and budget checked on the server. Demo payment only.">
+<meta name="theme-color" content="#ff8a2a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Twiggy Genie — order food safely with AI">
+<meta property="og:description" content="AI chat se khana order karo. Diet, allergy aur budget server par check hota hai. Payment DEMO hai.">
+<meta property="og:image" content="/images/splash.svg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
 <title>Twiggy Genie — order food from any AI assistant</title>
 <link rel="preload" as="image" href="/images/splash.svg">
 <link rel="preload" as="image" href="/images/login.svg">
@@ -18,6 +26,7 @@ body{margin:0;min-height:100vh;font-family:Inter,ui-sans-serif,system-ui,-apple-
 button,input,select{font:inherit}
 button{cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,.rest:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;background:var(--acc);color:var(--acc-ink);padding:10px 16px;border-radius:0 0 12px 0;font-weight:800;z-index:99}.skip-link:focus{left:0}
 header{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:14px;flex-wrap:wrap;
  padding:14px clamp(14px,3vw,28px);background:rgba(11,14,19,.88);backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.1)}
 .logo{display:grid;place-items:center;width:52px;height:52px;border-radius:16px;font-size:29px;
@@ -720,7 +729,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
 @media(max-width:640px){main{padding:16px 12px 24px}.card{padding:16px}
  body::before{background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,250,243,.80)),var(--page-bg)}}
 
-/* ===== Order + transaction history saaf UI (v2026-12-26.23) ===== */
+/* ===== Order + transaction history saaf UI (v2026-12-26.24) ===== */
 .hist-tools{display:grid;gap:10px;margin:12px 0}
 .hist-search{min-height:46px}
 .hist-filters{display:flex;flex-wrap:wrap;gap:8px}
@@ -753,6 +762,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
  .hist-actions button{flex-basis:calc(50% - 4px)}.hist-filter{flex:1 1 auto}}
 @media(prefers-reduced-motion:reduce){.hist-card{transition:none}}
 </style></head><body data-view="login">
+<a class="skip-link" href="#mainContent">Skip to main content</a>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
 <div id="splash" role="dialog" aria-label="Welcome to Twiggy Genie">
@@ -788,7 +798,7 @@ button{min-height:48px;font-size:15.5px;padding:12px 18px}
  <button type="button" data-step="tracking" onclick="showView('tracking')">7 📍 Tracking</button>
  <button type="button" data-step="admin" onclick="showView('admin')">🛠 Admin</button>
 </nav>
-<main>
+<main id="mainContent" tabindex="-1">
 <div class="view" id="view-login"><div class="ai-strip" data-ai-page="login"><b>🧞 Genie AI</b><span>Diet, allergy aur budget yaad rakhta hai.</span></div><div class="view-narrow"><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="loginGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
  <p class="help">Login → Search → Cart → Pay (DEMO) → Track.</p>
@@ -1140,7 +1150,7 @@ window.addEventListener('unhandledrejection',e=>{const m=(e.reason&&e.reason.mes
 /* Sharp feedback: har button dabte hi turant pressed dikhe */
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled)b.classList.add('pressed')},true);
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>document.addEventListener(ev,e=>{const b=e.target.closest&&e.target.closest('button');if(b)b.classList.remove('pressed')},true));
-let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.23): backend band par request loop nahi */
+let backendOnline=null,reconnectTimer=null,backendCheckBusy=false; /* Har page check (v2026-12-26.24): backend band par request loop nahi */
 function setBackendOnline(online,version){
  const was=backendOnline;backendOnline=online;
  const banner=$('connectionBanner');if(banner)banner.classList.toggle('show',!online);
@@ -1523,7 +1533,7 @@ async function addAddress(){if(!$('addr-line').value.trim()){toast('❌ Please e
 async function defaultAddress(id){try{await api('/api/addresses/'+id+'/default',{method:'POST',body:'{}'});loadAddresses();loadProfile();toast('✅ Delivery address updated.','ok')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
 async function delAddress(id){if(!confirm('Delete this address?'))return;
  try{await api('/api/addresses/'+id,{method:'DELETE'});loadAddresses();toast('✅ Address deleted.','ok');add('msg bot','Address deleted.')}catch(e){toast('❌ '+e.message,'err');add('msg bot',e.message)}}
-/* ===== Order + transaction history (v2026-12-26.23): saaf card, filter, search ===== */
+/* ===== Order + transaction history (v2026-12-26.24): saaf card, filter, search ===== */
 let historyOrders=[],historyTxns=[],txnMeta=null,orderFilter='all',txnFilter='all',historyQuery='',txnQuery='',historyShowAll=false,txnShowAll=false;
 function fmtIST(s){if(!s)return '';const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})/);if(!m)return esc(String(s).slice(0,16));
  const months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
