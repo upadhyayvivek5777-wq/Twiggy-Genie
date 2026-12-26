@@ -143,6 +143,7 @@ function verify(token){
   let p;try{p=JSON.parse(Buffer.from(b,'base64url').toString())}catch{throw err(401,'UNAUTHORIZED','Your login has expired. Please log in again.')}
   if(p.exp&&Date.now()>p.exp)throw err(401,'TOKEN_EXPIRED','Your login has expired. Please log in again.');
   const u=users.get(p.sub);if(!u)throw err(401,'UNAUTHORIZED','Your login has expired. Please log in again.');
+  if((p.tv||0)!==(u.tokenVersion||0))throw err(401,'TOKEN_REVOKED','Your password was changed. Please log in again.');
   return u;
 }
 function publicProfile(u){return{id:u.id,name:u.name,email:u.email,phone:u.phone||null,
@@ -193,26 +194,28 @@ function normalizePhone(raw){
 }
 function createUser({name,email,phone,password,profile,googleId,emailVerified,phoneVerified}={}){
   if(email&&byEmail.has(String(email).trim().toLowerCase()))throw err(409,'EMAIL_EXISTS','This email is already registered. Please log in instead.');
-  const cleanPhone=phone?(normalizePhone(phone)||String(phone).trim()):null;
+  const cleanPhone=phone?normalizePhone(phone):null;
+  if(phone&&!cleanPhone)throw err(400,'VALIDATION','Enter a valid 10-digit Indian mobile number, or leave it blank.');
   if(cleanPhone&&byPhone.has(cleanPhone))throw err(409,'PHONE_EXISTS','This mobile number is already registered. Please log in with OTP instead.');
   const u={id:`user_${++userSeq}`,name:String(name||'Guest').trim()||'Guest',email:email?String(email).trim().toLowerCase():null,phone:cleanPhone,phoneVerified:!!phoneVerified,
-    passwordHash:password?hashPassword(password):null,googleId:googleId||null,emailVerified:!!emailVerified,
+    passwordHash:password?hashPassword(password):null,googleId:googleId||null,emailVerified:!!emailVerified,tokenVersion:0,
     profile:normalizeProfile(profile),addresses:[],defaultAddressId:null,createdAt:istNow()};
   users.set(u.id,u);if(u.email)byEmail.set(u.email,u.id);if(u.googleId)byGoogleId.set(u.googleId,u.id);if(u.phone)byPhone.set(u.phone,u.id);
   carts.set(u.id,{restaurantId:null,items:new Map(),couponCode:null});
   const a={id:`addr_${++addrSeq}`,label:'Home',line:u.profile.address,city:u.profile.city};u.addresses.push(a);u.defaultAddressId=a.id;
   persist();return u;
 }
-function issueToken(u){return sign({sub:u.id,iat:Date.now(),exp:Date.now()+7*24*3600*1000})}
+function issueToken(u){return sign({sub:u.id,tv:u.tokenVersion||0,iat:Date.now(),exp:Date.now()+7*24*3600*1000})}
 function register(body={}){
   if(!String(body.name||'').trim())throw err(400,'VALIDATION','Please enter your name.');
+  if(String(body.name).trim().length>80)throw err(400,'VALIDATION','Name is too long. Please use 80 characters or less.');
   if(!validEmail(body.email))throw err(400,'VALIDATION','Please enter a valid email address, like name@example.com.');
-  if(!body.password||String(body.password).length<6)throw err(400,'VALIDATION','Password must be at least 6 characters');
+  if(typeof body.password!=='string'||body.password.length<6||body.password.length>72)throw err(400,'VALIDATION','Password must be at least 6 characters (maximum 72)');
   const u=createUser({name:body.name,email:body.email,phone:body.phone,password:body.password,profile:body.profile||body});
   return{token:issueToken(u),user:publicProfile(u)};
 }
 function login(body={}){
-  if(!String(body.email||'').trim()||!body.password)
+  if(!String(body.email||'').trim()||typeof body.password!=='string'||!body.password)
     throw err(400,'VALIDATION','Enter both email and password. Demo: demo@twiggy.in / demo1234');
   const id=byEmail.get(String(body.email).trim().toLowerCase());
   const u=id?users.get(id):null;
@@ -300,14 +303,14 @@ function forgotPassword(body={}){
 }
 function resetPassword(body={}){
   const token=String(body.token||body.resetToken||'');
-  if(!body.newPassword||String(body.newPassword).length<6)
-    throw err(400,'VALIDATION','New password must be at least 6 characters');
+  if(typeof body.newPassword!=='string'||body.newPassword.length<6||body.newPassword.length>72)
+    throw err(400,'VALIDATION','New password must be at least 6 characters (maximum 72)');
   const key=crypto.createHash('sha256').update(token).digest('hex');
   const rec=resetTokens.get(key);
   if(!rec||Date.now()>rec.expiresAt){resetTokens.delete(key);
     throw err(422,'RESET_TOKEN_INVALID','Reset link is invalid or expired. Request a new one.');}
   const u=users.get(rec.userId);if(!u)throw err(422,'RESET_TOKEN_INVALID','Reset link is invalid.');
-  u.passwordHash=hashPassword(body.newPassword);persist();
+  u.passwordHash=hashPassword(body.newPassword);u.tokenVersion=(u.tokenVersion||0)+1;persist(); // purana session band
   for(const[k,v]of resetTokens)if(v.userId===u.id)resetTokens.delete(k);
   // single-use + revoke siblings
   return{ok:true,message:'Password updated. Please log in with your new password.'};
@@ -801,7 +804,7 @@ function addToCart(u,{dishId,quantity=1,replaceCart=false}={}){
     if(!replaceCart)throw err(409,'CART_RESTAURANT_CONFLICT',
       `Cart already has items from ${restById.get(c.restaurantId).name}. Clear it or pass replaceCart:true to switch.`,
       {currentRestaurantId:c.restaurantId,newRestaurantId:d.restaurantId});
-    c.items.clear();
+    c.items.clear();c.couponCode=null;
   }
   c.restaurantId=d.restaurantId;
   const next=(c.items.get(dishId)||0)+qty;
@@ -815,10 +818,11 @@ function setQty(u,{dishId,quantity}={}){
   if(!c.items.has(dishId))throw err(404,'NOT_IN_CART','This dish is not in your cart.');
   if(qty>(c.items.get(dishId)||0)){const d=dishById.get(dishId);const rest=d?restById.get(d.restaurantId):null;
     if(rest&&!rest.isOpen)throw err(422,'RESTAURANT_CLOSED',`${rest.name} is closed and cannot take orders.`,{restaurantId:rest.id});
+    if(d&&!d.available)throw err(422,'DISH_UNAVAILABLE',`${d.name} is currently unavailable`);
     if(d)guardDish(u,d);} // increasing qty re-checks current diet/allergy rules
   if(qty<=0)c.items.delete(dishId);else if(qty>10)throw err(422,'QUANTITY_LIMIT','You can order at most 10 of one dish.');
   else c.items.set(dishId,qty);
-  if(c.items.size===0)c.restaurantId=null;
+  if(c.items.size===0){c.restaurantId=null;c.couponCode=null;}
   persist();return cartView(u);
 }
 function clearCart(u){const c=cartOf(u);c.items.clear();c.restaurantId=null;c.couponCode=null;persist();return cartView(u)}
@@ -993,7 +997,7 @@ function listTransactions(u){
       orderStatus:o?o.status:null,orderDeleted:!!(p.orderId&&!o),
       provider:p.provider,method:p.method,
       amountPaise:p.amountPaise,currency:p.currency,status:p.status,demo:true,
-      createdAt:p.createdAt,refundedAt:p.refundedAt||null,cancelledAt:p.cancelledAt||null,
+      createdAt:p.createdAt,refundedAt:p.refundedAt||null,cancelledAt:p.cancelledAt||null,expiredAt:p.expiredAt||null,
       note:'DEMO transaction — no real money was charged.'};});
   const sum=st=>txns.filter(t=>t.status===st).reduce((s,t)=>s+t.amountPaise,0);
   return{transactions:txns,count:txns.length,
@@ -1001,7 +1005,8 @@ function listTransactions(u){
     totalPaidPaise:sum('demo_paid'),totalRefundedPaise:sum('demo_refunded'),
     paidCount:txns.filter(t=>t.status==='demo_paid').length,
     pendingCount:txns.filter(t=>t.status==='demo_pending').length,
-    refundedCount:txns.filter(t=>t.status==='demo_refunded').length};
+    refundedCount:txns.filter(t=>t.status==='demo_refunded').length,
+    expiredCount:txns.filter(t=>t.status==='demo_expired').length};
 }
 function listOrders(u){return[...orders.values()].filter(o=>o.userId===u.id).sort((a,b)=>b.id.localeCompare(a.id)).map(orderView)}
 function getOrderDetail(u,orderId){return orderView(getOrder(u,orderId))} // full receipt data
@@ -1137,6 +1142,15 @@ function groupCheckout(u,code){const g=getGroup(code);if(g.hostId!==u.id)throw e
 
 // ---------- DEMO payment (Paytm-style UI; NO real money moves) ----------
 const PAY_METHODS={paytm:'Paytm (DEMO)',upi:'UPI (DEMO)',card:'Card (DEMO)',cod:'Cash on Delivery (DEMO)'};
+function expireStalePending(u,keepConfirmationId){
+  // Purana bill chhod kar naya bill pay karne par purana pending hamesha
+  // pending na atke — expired mark karo, paisa kata nahi tha.
+  let changed=false;
+  for(const p of payments.values())
+    if(p.userId===u.id&&!p.used&&p.status==='demo_pending'&&p.confirmationId!==keepConfirmationId){
+      p.status='demo_expired';p.expiredAt=istNow();changed=true;}
+  if(changed)persist();
+}
 function payDemo(u,args={}){
   const method=String(args.method||'paytm').toLowerCase();
   if(!PAY_METHODS[method])throw err(400,'VALIDATION','Please choose a payment method: Paytm, UPI, Card or Cash on Delivery.');
@@ -1147,6 +1161,7 @@ function payDemo(u,args={}){
   // Ek bill = ek hi payment record. Dobara Pay dabane ya method badalne par
   // wahi record update hota hai, duplicate transaction nahi banta. Order
   // bane tak status pending rehta hai — paid tabhi jab order place ho jaye.
+  expireStalePending(u,confirmation_id);
   const existing=[...payments.values()].find(p=>p.userId===u.id&&!p.used&&p.confirmationId===confirmation_id);
   if(existing){existing.method=method;existing.provider=PAY_METHODS[method];
     existing.amountPaise=conf.totalPaise;existing.status='demo_pending';existing.restaurantName=conf.restaurantName||existing.restaurantName||null;existing.items=conf.items||existing.items||[];persist();return existing}
