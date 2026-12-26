@@ -666,6 +666,57 @@ header{background:rgba(255,255,255,.88);backdrop-filter:blur(16px) saturate(1.35
 @media(max-width:640px){body::before{background-image:linear-gradient(rgba(255,255,255,.46),rgba(255,247,237,.62)),var(--page-bg)}}
 @media(prefers-reduced-motion:reduce){body::before{animation:none}}
 @media print{body::after{display:none!important}}
+
+/* ===== Concise saaf UI (v2026-12-26.19) — kam box, zyada saans, ek main action ===== */
+body::before{background-image:linear-gradient(rgba(255,255,255,.55),rgba(255,250,243,.72)),var(--page-bg);animation:none}
+body::after{background:radial-gradient(560px 340px at 6% 2%,rgba(255,138,42,.14),transparent 62%),radial-gradient(620px 380px at 96% 6%,rgba(0,194,168,.12),transparent 62%)}
+main{padding:26px 20px 30px}
+.view-narrow{max-width:520px}
+.card{padding:20px;border-radius:16px;box-shadow:0 8px 24px rgba(15,45,90,.08)}
+.grid2{gap:22px}aside{gap:18px}
+header{padding:10px clamp(14px,3vw,26px);gap:10px}
+.logo{width:42px;height:42px;border-radius:13px;font-size:23px}
+h1{font-size:22px}.sub{font-size:12px;margin-top:1px}
+.top-search .search-box{min-height:44px}
+.stepper{padding:10px 20px 0;gap:5px}
+.stepper button{flex:1 1 104px;padding:7px 4px;font-size:12.5px;min-height:38px}
+button{min-height:48px;font-size:15.5px;padding:12px 18px}
+.page-guide,.ai-strip{background:transparent!important;border:0!important;box-shadow:none!important;
+ padding:2px 4px;margin:0 auto 10px;max-width:1240px;font-size:13px;color:#5b6b82;backdrop-filter:none}
+.page-guide b{color:#0848b8}.ai-strip b{color:#047857}
+.view .page-guide,.view .ai-strip{margin-left:0;margin-right:0}
+.backend-status{font-size:13px;font-weight:650;padding:8px 12px;border-radius:10px;margin:0 0 12px}
+.backend-status.ok{background:#eefaf2;border:1px solid #c9ecd6;color:#126b36}
+.auth-msg{font-size:14px;padding:10px 13px;border-radius:11px;margin-top:10px}
+.login-help{border:1.5px solid #f0c98f;border-radius:14px;padding:12px;margin-top:10px}
+.login-help b{font-size:15px;margin-bottom:8px}
+.login-help button{font-size:15px;padding:12px 10px;min-height:50px}
+.demo-box{border:0;background:transparent;padding:12px 0 0;margin-top:6px}
+.demo-login-big{min-height:54px;font-size:16.5px!important;padding:14px!important}
+.auth-divider{margin:16px 0 8px}
+.google-fallback{min-height:50px;font-size:16px}
+#view-login .welcome-hero{padding:20px 18px 16px;margin-bottom:16px}
+#view-login .welcome-hero .big-emoji{font-size:42px}
+#view-login .welcome-hero h2{font-size:23px!important}
+#view-login .welcome-hero .next-row{margin-top:10px}
+#view-login .welcome-hero .next-row button{flex:1 1 130px;min-height:42px;font-size:14px;padding:9px 10px}
+.welcome-hero .big-emoji{font-size:52px}
+.fast-strip{background:#eaf4ff;color:#10233f;box-shadow:none;border:1px solid #d3e6ff;padding:10px 14px}
+.fast-strip .eta-chip{background:#0b6bff;color:#fff}
+.trust-strip{gap:8px}
+.trust-item{border:1px solid #d9f2e6;background:rgba(255,255,255,.85);box-shadow:none;padding:9px 12px;font-size:13px}
+.trust-item .trust-ico{font-size:19px}.trust-item small{display:none}
+.cat{width:76px;font-size:12.5px}.cat .circle{width:58px;height:58px;font-size:29px;border-width:1.5px}
+.dish-card{width:124px;padding:13px 8px 10px}
+.dish-card .dish-emoji{font-size:44px}
+.offer-banner{padding:16px 19px}
+.offer-banner b{font-size:20px}
+.step{padding:9px 12px;font-size:14px}
+.mood-thali,.wish-jar{border-width:1.5px;margin:18px 0}
+.bottom-nav button{min-height:52px}
+.next-row{margin-top:14px}
+@media(max-width:640px){main{padding:16px 12px 24px}.card{padding:16px}
+ body::before{background-image:linear-gradient(rgba(255,255,255,.66),rgba(255,250,243,.80)),var(--page-bg)}}
 </style></head><body data-view="login">
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="connectionBanner" class="connection-banner" role="alert" aria-live="assertive"><span>❌ Backend band hai — backend terminal me <b>npm run dev</b> chalao. App har 5 second me khud check karega.</span><button type="button" onclick="checkBackend(true)">🔄 Retry now</button></div>
@@ -703,9 +754,9 @@ header{background:rgba(255,255,255,.88);backdrop-filter:blur(16px) saturate(1.35
  <button type="button" data-step="admin" onclick="showView('admin')">🛠 Admin</button>
 </nav>
 <main>
-<div class="ai-strip" data-ai-page="login"><b>🧞 Genie AI here</b><span>Genie remembers your diet, allergy and budget.</span></div><div class="view" id="view-login"><div class="view-narrow"><section class="card welcome-hero"><span class="big-emoji">🧞</span>
+<div class="view" id="view-login"><div class="ai-strip" data-ai-page="login"><b>🧞 Genie AI</b><span>Diet, allergy aur budget yaad rakhta hai.</span></div><div class="view-narrow"><section class="card welcome-hero"><span class="big-emoji">🧞</span>
  <h2 id="loginGreeting" style="font-size:26px">Welcome to Twiggy Genie!</h2>
- <p class="help">Order food safely with AI.<br>Login → Search → Cart → Pay (DEMO) → Track.</p>
+ <p class="help">Login → Search → Cart → Pay (DEMO) → Track.</p>
  <div class="next-row"><button type="button" onclick="showView('search')">🔎 Search food →</button>
  <button type="button" class="ghost" onclick="showView('chat')">🧞 Ask the AI</button>
  <button type="button" class="ghost" onclick="showView('admin')">🛠 Admin dashboard</button></div></section><section class="card" aria-labelledby="account-title"><h2 id="account-title">🔐 Login</h2><p class="help" id="accountHelp">Enter email and password.</p>
@@ -718,7 +769,7 @@ header{background:rgba(255,255,255,.88);backdrop-filter:blur(16px) saturate(1.35
    <div class="form-action"><button type="submit" id="loginBtn">✅ Login →</button></div>
    <div class="auth-choice"><button type="button" class="ghost" onclick="authTab('otp')">📱 Login with mobile OTP</button><button type="button" class="ghost" onclick="authTab('signup')">New here? Create account</button></div>
    <div class="auth-links"><button type="button" onclick="authTab('forgot')">Forgot password?</button></div>
-   <div class="demo-box"><b>Demo account is ready</b><br><span class="mut small">demo@twiggy.in / demo1234 — already filled above, just tap Login. Or one click:</span>
+   <div class="demo-box"><span class="mut small">Demo ready hai — upar bhara hai, bas Login dabao. Ya:</span>
    <div class="form-action"><button type="button" class="demo-login-big" onclick="demoLogin()">⚡ Demo login — one click</button></div></div>
   </form>
   <form id="auth-signup" class="hidden" onsubmit="event.preventDefault();doSignup()">
@@ -752,9 +803,9 @@ header{background:rgba(255,255,255,.88);backdrop-filter:blur(16px) saturate(1.35
   <div class="auth-divider">or continue with</div>
   <div id="googleBtn" style="display:flex;justify-content:center;min-height:44px" aria-label="Continue with Google"></div>
   <button type="button" class="google-fallback" id="googleFallbackBtn" onclick="googleFallbackClick()"><span class="gmark">G</span> Continue with Google</button>
-  <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Google button load ho raha hai… na khule to upar wala bada button dabao.</p>
+  <p class="mut small" id="googleNote" aria-live="polite" style="text-align:center">Google na khule to Demo login dabao.</p>
   <div class="google-help" id="googleHelp" aria-live="polite"></div>
-  <p class="mut small">Demo only. No real email or SMS.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
+  <p class="mut small" style="text-align:center;margin:10px 0 0">Demo only — no real email/SMS.</p></section><div class="next-row"><button type="button" class="ghost" id="alreadyBtn" onclick="showView('dashboard')" style="display:none">✅ You are logged in — Go to Welcome Dashboard →</button><button type="button" class="ghost" onclick="showView('search')">Browse search as guest →</button></div></div></div>
 <div class="view" id="view-dashboard"><div class="page-guide"><b>✨ Genie Path · Step 2</b><span><b>Home:</b> pick city, food, or a Genie card below.</span></div>
 <div class="ai-strip" data-ai-page="dashboard"><b>🧞 Genie AI here</b><span>Mood Thali, Wish Jar and Meal Planner are here.</span></div>
 <div class="fast-strip" aria-label="Fast delivery"><b>⚡ Genie-fast delivery</b><span class="eta-chip">Hot food in minutes</span><span>Safe order. Demo pay. Live track.</span></div>
